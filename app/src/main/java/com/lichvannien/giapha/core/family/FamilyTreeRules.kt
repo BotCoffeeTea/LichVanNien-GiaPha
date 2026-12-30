@@ -17,8 +17,8 @@ object FamilyTreeRules {
     }
 
     /**
-     * True when [possibleAncestorId] is [personId] or one of their parents,
-     * grandparents, etc. Stops safely on malformed cycles.
+     * True when [possibleAncestorId] is [personId] or one of their ancestors through any parent
+     * line (father or mother). Stops safely on malformed cycles.
      */
     fun isAncestorOrSelf(
         members: List<FamilyMember>,
@@ -27,11 +27,16 @@ object FamilyTreeRules {
     ): Boolean {
         val byId = members.associateBy { it.id }
         val seen = HashSet<String>()
-        var current: String? = personId
-        while (current != null && seen.add(current)) {
+        val pending = ArrayDeque<String>()
+        pending += personId
+        while (pending.isNotEmpty()) {
+            val current = pending.removeFirst()
+            if (!seen.add(current)) continue
             if (current == possibleAncestorId) return true
-            val member = byId[current] ?: break
-            current = member.fatherId ?: member.motherId
+            val member = byId[current] ?: continue
+            listOfNotNull(member.fatherId, member.motherId).forEach { parent ->
+                if (parent !in seen) pending += parent
+            }
         }
         return false
     }

@@ -39,6 +39,19 @@ class FamilyTreeRulesTest {
     }
 
     @Test
+    fun isAncestorOrSelf_followsBothParentLines() {
+        val root = FamilyMember(id = "r", fullName = "Cụ Tổ")
+        val stepFather = FamilyMember(id = "s", fullName = "Cha Khác")
+        val mother = FamilyMember(id = "mo", fullName = "Mẹ", fatherId = "r")
+        val kid = FamilyMember(id = "k", fullName = "Con", fatherId = "s", motherId = "mo")
+        val family = listOf(root, stepFather, mother, kid)
+
+        assertTrue(FamilyTreeRules.isAncestorOrSelf(family, "r", "k"))
+        // Adding k as a parent of r would loop through the mother line.
+        assertFalse(FamilyTreeRules.canBeParent(family, childId = "r", candidateId = "k"))
+    }
+
+    @Test
     fun generationDepths_mapsEachMemberToTheirGeneration() {
         val depths = FamilyTreeRules.generationDepths(members)
         assertEquals(1, depths["g"])
