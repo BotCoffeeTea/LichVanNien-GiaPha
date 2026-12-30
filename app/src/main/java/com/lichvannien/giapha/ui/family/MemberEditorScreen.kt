@@ -138,6 +138,16 @@ fun MemberEditorScreen(
             errorMessage = "Cha và mẹ không thể là cùng một người."
             return
         }
+        if (spouseId.isNotBlank()) {
+            if (spouseId == fatherId || spouseId == motherId) {
+                errorMessage = "Vợ/chồng không thể đồng thời là cha hoặc mẹ."
+                return
+            }
+            if (childId.isNotBlank() && !viewModel.canBeSpouse(members, childId, spouseId)) {
+                errorMessage = "Vợ/chồng không thể đồng thời là cha, mẹ hoặc con của cùng một người."
+                return
+            }
+        }
         if (childId.isNotBlank()) {
             listOf(fatherId, motherId).filter { it.isNotBlank() }.forEach { parent ->
                 if (!viewModel.canBeParent(members, childId, parent)) {
@@ -330,7 +340,7 @@ fun MemberEditorScreen(
                         text = if (existing == null) {
                             "Quan hệ vợ/chồng được ghi nhận hai chiều."
                         } else {
-                            "Kiểm tra vòng lặp cha/mẹ trước khi lưu."
+                            "Kiểm tra quan hệ cha/mẹ và vợ/chồng trước khi lưu."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

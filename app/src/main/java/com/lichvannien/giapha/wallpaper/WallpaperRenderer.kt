@@ -220,18 +220,20 @@ object WallpaperRenderer {
             canvas.drawText(CalendarFormat.solar(event.date), margin + 30f, 1872f, textPaint)
         }
 
-        textPaint.color = p.muted
-        textPaint.typeface = Typeface.create("serif", Typeface.ITALIC)
-        textPaint.textSize = 32f
-        drawParagraph(
-            canvas,
-            quote,
-            margin + 28f,
-            2020f,
-            w - margin * 2f - 20f,
-            textPaint,
-            3,
-        )
+        if (holiday != null) {
+            textPaint.color = p.muted
+            textPaint.typeface = Typeface.create("serif", Typeface.ITALIC)
+            textPaint.textSize = 32f
+            drawParagraph(
+                canvas,
+                quote,
+                margin + 28f,
+                2020f,
+                w - margin * 2f - 20f,
+                textPaint,
+                3,
+            )
+        }
 
         textPaint.color = p.accent
         textPaint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -328,11 +330,21 @@ object WallpaperRenderer {
         preferredSize: Float,
     ) {
         paint.textSize = preferredSize
-        if (paint.measureText(text) > maxWidth) {
-            val ratio = maxWidth / paint.measureText(text)
-            paint.textSize = maxOf(minSize, preferredSize * ratio)
+        val full = paint.measureText(text)
+        if (full > maxWidth) {
+            paint.textSize = maxOf(minSize, preferredSize * maxWidth / full)
         }
-        canvas.drawText(text, x, y, paint)
+        canvas.drawText(ellipsize(text, paint, maxWidth), x, y, paint)
+    }
+
+    /** Keeps text inside [maxWidth] even when the smallest allowed size is still too wide. */
+    private fun ellipsize(text: String, paint: Paint, maxWidth: Float): String {
+        if (paint.measureText(text) <= maxWidth) return text
+        var end = text.length
+        while (end > 1 && paint.measureText(text.substring(0, end) + "…") > maxWidth) {
+            end -= 1
+        }
+        return text.substring(0, end).trimEnd() + "…"
     }
 
     private fun drawParagraph(
@@ -353,15 +365,17 @@ object WallpaperRenderer {
             if (paint.measureText(candidate) <= maxWidth) {
                 line = candidate
             } else {
-                canvas.drawText(line, x, y, paint)
-                lines += 1
-                if (lines >= maxLines) return
+                if (line.isNotEmpty()) {
+                    canvas.drawText(ellipsize(line, paint, maxWidth), x, y, paint)
+                    lines += 1
+                    if (lines >= maxLines) return
+                    y += paint.textSize + 8f
+                }
                 line = word
-                y += paint.textSize + 8f
             }
         }
         if (line.isNotEmpty() && lines < maxLines) {
-            canvas.drawText(line, x, y, paint)
+            canvas.drawText(ellipsize(line, paint, maxWidth), x, y, paint)
         }
     }
 }

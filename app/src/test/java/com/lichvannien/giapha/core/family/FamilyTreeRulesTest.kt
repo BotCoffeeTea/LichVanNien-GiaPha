@@ -52,6 +52,16 @@ class FamilyTreeRulesTest {
     }
 
     @Test
+    fun canBeSpouse_rejectsParentChildAndSelf() {
+        assertTrue(FamilyTreeRules.canBeSpouse(members, "f", "m"))
+        assertTrue(FamilyTreeRules.canBeSpouse(members, "g", "m"))
+        assertFalse(FamilyTreeRules.canBeSpouse(members, "f", "f"))
+        assertFalse(FamilyTreeRules.canBeSpouse(members, "f", "g"))
+        assertFalse(FamilyTreeRules.canBeSpouse(members, "f", "c"))
+        assertTrue(FamilyTreeRules.canBeSpouse(members, "", "f"))
+    }
+
+    @Test
     fun generationDepths_mapsEachMemberToTheirGeneration() {
         val depths = FamilyTreeRules.generationDepths(members)
         assertEquals(1, depths["g"])

@@ -47,6 +47,20 @@ object FamilyTreeRules {
     }
 
     /**
+     * True when [candidateId] is not [personId] and neither their parent nor their child, so a
+     * spouse link never doubles as a parent link. Unknown ids are allowed until saved.
+     */
+    fun canBeSpouse(members: List<FamilyMember>, personId: String, candidateId: String): Boolean {
+        if (personId.isBlank()) return candidateId.isNotBlank()
+        if (candidateId.isBlank() || candidateId == personId) return false
+        val person = members.firstOrNull { it.id == personId } ?: return true
+        val candidate = members.firstOrNull { it.id == candidateId } ?: return true
+        val isParent = candidate.id == person.fatherId || candidate.id == person.motherId
+        val isChild = candidate.fatherId == personId || candidate.motherId == personId
+        return !isParent && !isChild
+    }
+
+    /**
      * Maps each member id to their generation (1-based). A member with no parents in the family
      * is generation 1; otherwise the generation is one more than the deepest parent. Safe on
      * malformed cycles.

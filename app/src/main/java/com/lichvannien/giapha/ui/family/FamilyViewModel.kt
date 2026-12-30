@@ -50,4 +50,7 @@ class FamilyViewModel(
 
     fun canBeParent(members: List<FamilyMember>, childId: String, candidateId: String): Boolean =
         FamilyTreeRules.canBeParent(members, childId, candidateId)
+
+    fun canBeSpouse(members: List<FamilyMember>, personId: String, candidateId: String): Boolean =
+        FamilyTreeRules.canBeSpouse(members, personId, candidateId)
 }
