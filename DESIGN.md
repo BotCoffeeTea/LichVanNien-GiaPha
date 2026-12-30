@@ -40,12 +40,13 @@ In `ui/components/`:
 
 ## Screens and ownership
 
-- `ui/calendar`: read today, browse month, inspect a day and its auspicious hours (navy hero card, red header on day detail, cinnabar selected day).
-- `ui/family`: tree/list of members, member detail, member form.
-- `ui/events`: event list (red header) and event form with reminder settings.
+- `ui/calendar`: read today, browse month (navy hero card, red header on day detail, cinnabar selected day); month/year picker dialog (A02) and holiday detail dialog (A04).
+- `ui/family`: family overview tab (B01: stats, generation list, upcoming family events, quick actions), tree (B02) and searchable/filterable member list (B03), member detail and form.
+- `ui/events`: event list (red header), event detail with confirm-delete (C02), and event form with reminder settings.
 - `ui/prayers`: prayer library and reader with copy/share (paper header, LightPaper reading surface).
-- `ui/settings`: fifth bottom tab — appearance, wallpaper automation, notification and alarm permissions.
-- `ui/wallpaper`: preview and set lock-screen wallpaper; `WallpaperRenderer` paints with the VHM palette.
+- `ui/settings`: fifth bottom tab — setting groups, appearance screen (F02), notification & permission screen (F03), auto-wallpaper settings (E04).
+- `ui/wallpaper`: preview and set lock-screen wallpaper (E01), template chooser (E02) with four renderer templates persisted in settings.
+- `WallpaperRenderer` paints in the 1080×2400 design space scaled to any output size, with palettes for Giấy dó, Hoàng gia, Đông Sơn and Tối giản; `WallpaperService` reads the saved template.
 
 ## Rules for new features
 
