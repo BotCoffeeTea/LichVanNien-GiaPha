@@ -28,6 +28,7 @@ BootReceiver ── ReminderScheduler + DailyWallpaperWorker
 - **AlarmManager**: nhắc theo giờ người dùng chọn; WorkManager chỉ dùng cho ảnh nền hằng ngày vì không cần chính xác đến giây.
 - **Canvas cho ảnh khóa**: worker không cần dựng Compose, ảnh ổn định và nhanh.
 - **Cây gia phả tính layout thuần**: dễ test, không phụ thuộc thư viện đồ thị.
+- **Thông báo mở thẳng màn hình liên quan**: intent của thông báo mang `eventId` (mở chi tiết sự kiện) hoặc `openWallpaper` (mở ảnh lịch); `MainActivity` đọc cả khi khởi động lẫn trong `onNewIntent`, rồi xóa extra để xoay màn hình không mở lại.
 
 ## Rủi ro
 
