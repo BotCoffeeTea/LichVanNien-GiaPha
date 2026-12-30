@@ -49,6 +49,6 @@ Bộ hồ sơ thiết kế **Vietnamese Heritage Modern** cho ứng dụng Andro
 
 - Đây là **design handoff**, chưa thay đổi code Compose trong `app/`.
 - Không thay đổi thuật toán lịch, dữ liệu, repository, WorkManager, thông báo hay cơ chế đặt màn hình khóa.
-- Các màn hình A02, A04, B01, C02, E02, E04, F02, F03 được thiết kế như đề xuất; khi triển khai cần cập nhật navigation/UI tương ứng.
+- Các màn hình A02, A04, B01, C02, E02, E04, F02, F03 đã được dựng trong ứng dụng Compose (dialog chọn tháng/năm, dialog chi tiết ngày lễ, tổng quan gia phả, chi tiết sự kiện, chọn mẫu ảnh lịch với 4 mẫu renderer thật, cài đặt tự động thay ảnh, cài đặt giao diện, thông báo & quyền).
 - Nhánh làm việc: `design/heritage-modern`.
 - QA vector: đã mở và kiểm tra toàn bộ 26 mockup, 4 preview, 4 ảnh nền lịch, 3 texture WebP và showcase trên trình duyệt; các lỗi tràn chữ/chồng lớp/mối ghép nền đã được sửa (xem `12_DESIGN_QA_CHECKLIST.md`, mục 7). QA trên thiết bị/emulator sẽ làm sau khi dựng Compose.
