@@ -116,7 +116,7 @@ fun MonthYearPickerDialog(
                         )
                     }
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val columns = if (maxWidth < 280.dp) 3 else 4
+                        val columns = if (maxWidth < 250.dp) 3 else 4
                         val months = (1..12).toList()
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             months.chunked(columns).forEach { rowMonths ->
