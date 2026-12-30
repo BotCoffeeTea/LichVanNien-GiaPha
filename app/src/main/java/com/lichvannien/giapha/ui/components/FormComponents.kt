@@ -145,11 +145,16 @@ fun HeritageTextField(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
+    val placeholderContent: (@Composable () -> Unit)? = if (placeholder != null) {
+        { Text(placeholder) }
+    } else {
+        null
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        placeholder = placeholder?.let { { Text(it) } },
+        placeholder = placeholderContent,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         singleLine = singleLine,
