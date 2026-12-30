@@ -23,10 +23,11 @@ class DailyWallpaperWorker(
     override suspend fun doWork(): Result {
         val app = applicationContext as LichGiaApp
         val settings = app.container.settingsRepository.settings.value
-        if (!settings.autoWallpaper) return Result.success()
+        val force = inputData.getBoolean(KEY_FORCE, false)
+        if (!settings.autoWallpaper && !force) return Result.success()
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = LocalDate.now().toString()
-        if (prefs.getString(KEY_LAST_DATE, null) == today) return Result.success()
+        if (!force && prefs.getString(KEY_LAST_DATE, null) == today) return Result.success()
         return try {
             app.container.eventRepository.refresh()
             val result = app.container.wallpaperService.generateAndSet()
@@ -49,6 +50,7 @@ class DailyWallpaperWorker(
         const val PREFS = "daily_wallpaper"
         const val KEY_LAST_DATE = "last_date"
         const val KEY_LAST_RESULT = "last_result"
+        const val KEY_FORCE = "force"
     }
 }
 
@@ -73,8 +75,10 @@ object WallpaperWorkScheduler {
         }
     }
 
-    fun enqueueNow(context: Context) {
-        val request = OneTimeWorkRequestBuilder<DailyWallpaperWorker>().build()
+    fun enqueueNow(context: Context, force: Boolean = false) {
+        val request = OneTimeWorkRequestBuilder<DailyWallpaperWorker>()
+            .setInputData(androidx.work.workDataOf(DailyWallpaperWorker.KEY_FORCE to force))
+            .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             UNIQUE_NOW,
             ExistingWorkPolicy.REPLACE,

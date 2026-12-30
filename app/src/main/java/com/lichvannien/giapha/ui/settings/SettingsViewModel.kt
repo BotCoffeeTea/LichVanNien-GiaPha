@@ -40,8 +40,12 @@ class SettingsViewModel(
     }
 
     fun runWallpaperNow(onResult: (String) -> Unit) {
-        WallpaperWorkScheduler.enqueueNow(context)
+        WallpaperWorkScheduler.enqueueNow(context, force = true)
         onResult("Đã yêu cầu cập nhật ảnh lịch hôm nay.")
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(1500)
+            refreshWallpaperStatus()
+        }
     }
 
     fun setAutoWallpaper(enabled: Boolean, onResult: (String) -> Unit) {
