@@ -1,0 +1,12 @@
+LUNAR PORT REFERENCE CHECK
+Method: JavaScript port of the exact Kotlin algorithm executed in the in-app browser, compared against vanng822/amlich lib/amlich-aa98.js (Ho Ngoc Duc / Meeus) convertSolar2Lunar with timezone 7.
+Sample: all months 2020-2030 at days 1, 10, 15, 28 (valid dates), 528 dates total.
+Result: checked=528, mismatch=[] (0 mismatches).
+Known values:
+- 10/02/2024 -> lunar 01/01/2024
+- 09/02/2024 -> lunar 30/12/2023
+- 01/04/2023 -> lunar 11/02/2023 leap
+- 18/04/2024 -> lunar 10/03/2024
+- 29/01/2025 -> lunar 01/01/2025
+- 17/02/2026 -> lunar 01/01/2026
+- 17/09/2024 -> lunar 15/08/2024

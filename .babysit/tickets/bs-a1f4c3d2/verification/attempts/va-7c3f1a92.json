@@ -1,0 +1,19 @@
+{
+  "id": "va-7c3f1a92",
+  "gate": "review-pr",
+  "ticket": "bs-a1f4c3d2",
+  "state": "recorded",
+  "revision": 1,
+  "opened_at": null,
+  "closed_at": null,
+  "session_id": "se-c7d21a4f",
+  "owner": "freemilk",
+  "handle": "se-c7d21a4f",
+  "transport": "freemilk",
+  "harness": "freemilk",
+  "subject": {
+    "requirement": "requirement.md",
+    "plan": "plan.md",
+    "design": "design.md"
+  }
+}

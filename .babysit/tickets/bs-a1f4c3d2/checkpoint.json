@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "ticket": "bs-a1f4c3d2",
+  "mode": "implement",
+  "step": "handoff",
+  "next": "Run ./gradlew :app:testDebugUnitTest :app:assembleDebug or push to GitHub for the CI APK build",
+  "revision": 2,
+  "updated_at": null,
+  "base_branch": "main",
+  "starting_head": "",
+  "active_attempt_id": null,
+  "gates": {
+    "review-pr": "limited",
+    "qa": "limited"
+  },
+  "notes": {
+    "source": "plan-draft, design-ui and implement run in session; no subagent tool",
+    "verification": "Static review and lunar algorithm port check (528 dates, 0 mismatches). Android SDK/JDK unavailable; Gradle build and emulator QA not run.",
+    "next_check": "./gradlew :app:testDebugUnitTest :app:assembleDebug"
+  },
+  "cleanup": []
+}

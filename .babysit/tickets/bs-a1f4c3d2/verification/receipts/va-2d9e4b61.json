@@ -1,0 +1,26 @@
+{
+  "id": "va-2d9e4b61",
+  "gate": "qa",
+  "ticket": "bs-a1f4c3d2",
+  "recorded_at": null,
+  "outcome": "limited",
+  "checks": [
+    {
+      "argv": ["static-qa", "app/src/main"],
+      "cwd": ".",
+      "exit_code": 0,
+      "log_path": "evidence/qa/qa.log"
+    },
+    {
+      "argv": ["lunar-port-vs-reference", "528-dates-2020-2030"],
+      "cwd": ".",
+      "exit_code": 0,
+      "log_path": "evidence/qa/lunar-reference.log"
+    }
+  ],
+  "unresolved_findings": [],
+  "limitations": [
+    "JVM unit tests and APK build were not executed on device; run ./gradlew :app:testDebugUnitTest :app:assembleDebug.",
+    "No Android emulator/device available; UI journeys, screenshots and accessibility pass were not executed."
+  ]
+}

@@ -1,0 +1,11 @@
+STATIC REVIEW LOG
+Target: working tree of project Lịch Vạn Niên & Gia Phả Việt (untracked, no Git repo)
+Scope: 52 Kotlin main sources, 5 Kotlin test sources, manifest, resources, Gradle config, CI workflow, docs.
+Checks performed:
+- Read/import pass over every source file.
+- Checked all navigation routes in AppNav.kt against Routes.kt.
+- Checked prayer suggestion ids in DayDetailScreen.kt against assets/prayers.json (all 7 used ids exist; 10 prayers total).
+- Checked manifest permissions against notification, wallpaper, boot, exact-alarm and legacy-storage code.
+- Checked Gradle wrapper files present and CI uses ./gradlew.
+- Lunar algorithm port executed in browser JS against vanng822/amlich reference; 528/528 dates matched.
+Result: 9 findings fixed (see review-pr.md); residual risk is compile/runtime because Android SDK is absent.

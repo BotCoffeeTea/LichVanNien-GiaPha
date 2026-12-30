@@ -1,0 +1,111 @@
+# Project execution contract
+
+Read at entry/cold resume with project-contract.md. The CLI owns mechanical
+validation; the lead owns product judgment and the Orca lifecycle. These commands
+read existing ticket/approval/DAG state and never create branches or dispatch.
+
+## Accepted scope and DAG admission
+
+Before publishing the parent project-plan approval, write `project.json` through
+`bbs team contract "$PARENT" --file <draft.json>`. The file is part of that
+approval's fingerprint. Stable seed keys exist before runtime ticket IDs:
+
+```json
+{
+  "version": 1,
+  "audience": "Small teams managing shared work",
+  "outcome": "Create a task, assign it, and recover it after reload",
+  "non_goals": ["Billing"],
+  "seeds": ["tasks", "assignments"],
+  "criteria": [
+    {"id":"AC1","text":"Tasks survive reload","owner":"tasks","checks":["behavior","failure"]},
+    {"id":"AC2","text":"Assign from a narrow screen","owner":"assignments","checks":["behavior","responsive"]}
+  ],
+  "first_journey": ["AC1"],
+  "product_review": true,
+  "phases": [
+    {"id":"p1","title":"Walking skeleton","seeds":["tasks"],"release":"ask"},
+    {"id":"p2","title":"Assignment","seeds":["assignments"],"release":"auto"}
+  ]
+}
+```
+
+`phases` is the release plan ([phases](phases.md#the-phase-plan)); the CLI
+rejects an uncovered or doubly-assigned seed and a `first_journey` criterion
+outside phase 1.
+
+Use relevant check names, including accessibility, persistence, packaging or
+operational checks where required. Set `product_review: true` for user-facing
+products. Optional `deadline` is an RFC3339 work budget: expiry blocks new
+dispatch; it cannot convert an incomplete project to success. A changed budget
+or scope revisits the project approval. Usage stays unknown without provider
+observations; do not invent cost or token totals.
+
+Allocate each phase's ticket and children when the phase opens (phases.md,
+topology.md), then bind each accepted seed with `bbs team bind "$PARENT" --seed <key> --child <ticket>`. One code
+repository per child keeps each evidence subject unambiguous; work across
+repos is one child per repo against a frozen interface, or a later phase. Every required leaf must have one accepted seed. A
+cancelled child leaves unmet scope until an explicit contract revision removes
+or replaces it.
+
+After parent approval, open phases as readiness allows and admit each open
+phase's tickets in one batch within resource bounds. Shared interfaces and
+edit ownership are fixed in the accepted plan; ordering between parts is the
+order of phases, never an edge inside one.
+
+At each full reconciliation use `bbs team snapshot "$PARENT" --json`. It returns
+scope coverage, finished tickets, current evidence, blockers, delivery, each
+phase's state, releases and problems, and observed time. Gate each phase step
+with `bbs team readiness "$PARENT" --action dispatch|integrate|land|release
+--phase <id> --json`; inspect each child's dependencies through the existing
+DAG as well. Before closing use `--action finish`. Each returns `ready`,
+specific reasons and, with `--phase`, the phase object; a zero exit code only
+means the read succeeded. Reads never reconcile or mutate ticket status.
+
+## Worker packet and verification
+
+Use the Task spec in [tickets](tickets.md) and the worker envelope in [topology](topology.md#worker-envelope).
+Autopilot honors its **Team ticket assignment** contract on the assigned checkout.
+
+Every ticket is created with a `schema_version: 2` checkpoint; an older one is
+refused by readiness and gates until migrated as the producer reference
+says, and its gates then run again. Autopilot's
+[verification producer](../autopilot/references/verification.md) records
+subjects for audit and archives logs.
+
+What a succeeded `task done` records and how later edits reach the phase:
+[delivery](delivery.md#ticket-close-out-and-phase-landing).
+
+Evidence-only projects explicitly approve `artifacts_only: true`. Their children
+keep the workflow verdict and durable outputs under the ticket directory and
+report with `bbs team task done … --artifacts <artifacts.json>`, containing
+`{"paths":["<absolute ticket output>"]}`. Code changes cannot be delivered
+through this path. Final acceptance checks still cover each criterion; there is
+no phase commit to integrate or land, and delivery reads `ARTIFACTS_READY`.
+
+## Evidence and product review
+
+Phase evidence (`bbs team evidence --begin`, results and review check JSON) is
+the phase QA worker's: [phase-qa.md](phase-qa.md#evidence). It begins the
+attempt with `"phase"` named; the CLI captures the phase subject (the contract
+plus every ticket of phases 1..k) and refuses a phase that is not ready or an
+integration worktree that is not clean at the phase commit.
+
+Release receipts and requests are [phases](phases.md#5-release): `bbs team release --request`
+and `--file` write `release-request.json` on the phase ticket and
+`project-releases/<id>.json` on the parent, and the snapshot reads them back.
+
+After the last phase is released (or landed and verified, for `none`), release settled
+workers, persist the report, then run `bbs team complete "$PARENT" --team "$FOREMAN_ID"`.
+It writes the completion receipt only when all assigned parents are verified. Status edits or a raw done
+heartbeat cannot replace this receipt.
+
+## Repair
+
+A ticket session repairs its own failures: autopilot's repair loop inside
+the session. One that ends without success follows the wake loop's
+follow-up rule (SKILL.md step 2) — no diagnosis worker. Preserve failure counts and work; never restart a live
+writer, expire its lease, blindly resend assignments or silently upgrade its
+model. Missing intent/authority
+escalates one User Challenge; unaffected work continues. Record telemetry and
+recovery evidence before retrying.

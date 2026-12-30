@@ -1,0 +1,20 @@
+{
+  "id": "va-7c3f1a92",
+  "gate": "review-pr",
+  "ticket": "bs-a1f4c3d2",
+  "recorded_at": null,
+  "outcome": "limited",
+  "checks": [
+    {
+      "argv": ["static-review", "app/src/main"],
+      "cwd": ".",
+      "exit_code": 0,
+      "log_path": "evidence/review-pr/review.log"
+    }
+  ],
+  "unresolved_findings": [],
+  "limitations": [
+    "Android SDK/JDK not available on device; Gradle compile and lint were not run.",
+    "No emulator/device; Compose UI rendering and gestures were reviewed statically only."
+  ]
+}

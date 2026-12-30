@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2build — Chi tiết vé</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6776;
+    --line: #dfe4ea;
+    --accent: #2557d6;
+    --ok-bg: #e2f5e9;
+    --ok-ink: #14633a;
+    --work-bg: #e4edff;
+    --work-ink: #1d44a8;
+    --wait-bg: #eceff3;
+    --wait-ink: #48566a;
+    --bad-bg: #fde7e6;
+    --bad-ink: #a1261d;
+    --warn-bg: #fff3d6;
+    --warn-ink: #855600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181f;
+      --panel: #1d232d;
+      --ink: #e8edf4;
+      --muted: #9aa7b8;
+      --line: #2c3441;
+      --accent: #7fa4ff;
+      --ok-bg: #12301f;
+      --ok-ink: #86d9a8;
+      --work-bg: #172647;
+      --work-ink: #9dbcff;
+      --wait-bg: #252c37;
+      --wait-ink: #b4bfcd;
+      --bad-bg: #3a1b18;
+      --bad-ink: #ff9c92;
+      --warn-bg: #35280e;
+      --warn-ink: #f0c36a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 48px; }
+  .top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .back { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+  .tid { color: var(--muted); font: 0.8rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .top .chip { margin-left: auto; }
+  h1.title { font-size: 1.35rem; line-height: 1.3; margin: 0 0 12px; overflow-wrap: anywhere; }
+  .chip {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tone-ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .tone-work { background: var(--work-bg); color: var(--work-ink); }
+  .tone-wait { background: var(--wait-bg); color: var(--wait-ink); }
+  .tone-bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .tone-warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .facts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+  .fact-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .fact-card .k { font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .fact-card .v { overflow-wrap: anywhere; font-size: 0.92rem; }
+  .gates { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; margin: 0 0 10px; -webkit-overflow-scrolling: touch; }
+  .tab {
+    flex: none;
+    font: inherit;
+    font-size: 0.86rem;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .empty { color: var(--muted); margin: 0; }
+  .fact { margin: 0 0 14px; }
+  .fact:last-child { margin-bottom: 0; }
+  .fact .k { font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .fact .v { overflow-wrap: anywhere; }
+  .entry { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .entry:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .entry-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .entry-title { font-weight: 600; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+  .subhead { font-size: 0.78rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+  .subhead:first-child { margin-top: 0; }
+  .check { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0; font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  .check div { white-space: pre-wrap; }
+  ul.plain { margin: 4px 0 0; padding-left: 18px; }
+  ul.plain li { overflow-wrap: anywhere; }
+  .md { overflow-wrap: anywhere; }
+  .md-p { white-space: pre-wrap; margin: 0 0 10px; }
+  .md-li { margin: 2px 0; padding-left: 4px; }
+  .md-h1 { font-size: 1.2rem; font-weight: 700; margin: 4px 0 8px; }
+  .md-h2 { font-size: 1.08rem; font-weight: 700; margin: 12px 0 6px; }
+  .md-h3, .md-h4, .md-h5, .md-h6 { font-size: 0.95rem; font-weight: 700; margin: 10px 0 4px; }
+  .md pre.code { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 6px 0 10px; font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ev { display: grid; grid-template-columns: 8.5rem 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .ev:first-child { border-top: 0; }
+  .ev-time { color: var(--muted); font-size: 0.78rem; }
+  .ev-name { font-weight: 600; overflow-wrap: anywhere; }
+  .ev-detail { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+  .notfound h1 { font-size: 1.2rem; margin: 0 0 8px; }
+  .notfound p { color: var(--muted); margin: 0 0 14px; overflow-wrap: anywhere; }
+  .error { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--bad-ink); margin: 0 0 12px; }
+  code { font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="back" href="index.html">‹ Board</a>
+    <span class="tid" id="tid"></span>
+    <a class="back" id="teamLink" hidden>Team</a>
+    <span class="chip tone-wait" id="statusChip" hidden></span>
+  </header>
+
+  <p id="error" class="error" hidden></p>
+
+  <section id="notfound" class="notfound" hidden>
+    <h1>Không tìm thấy vé này.</h1>
+    <p id="notfoundNote"></p>
+    <a class="back" href="index.html">‹ Quay lại bảng</a>
+  </section>
+
+  <div id="content" hidden>
+    <h1 class="title" id="title"></h1>
+    <div class="facts-row" id="factsRow"></div>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab" type="button" role="tab" data-tab="overview" aria-selected="true">Tổng quan</button>
+      <button class="tab" type="button" role="tab" data-tab="requirement" aria-selected="false">Yêu cầu</button>
+      <button class="tab" type="button" role="tab" data-tab="plan" aria-selected="false">Kế hoạch</button>
+      <button class="tab" type="button" role="tab" data-tab="handoffs" aria-selected="false">Bàn giao</button>
+      <button class="tab" type="button" role="tab" data-tab="verification" aria-selected="false">Kiểm chứng</button>
+      <button class="tab" type="button" role="tab" data-tab="history" aria-selected="false">Lịch sử</button>
+    </nav>
+    <section class="panel" id="panel" role="tabpanel"></section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var GATE_LABEL = { none: 'chưa chạy', open: 'đang chạy', passed: 'đạt', blocked: 'chặn', limited: 'hạn chế' };
+  var STATUS_LABEL = {
+    triage: 'mới vào', backlog: 'chờ làm', planned: 'đã lo kế hoạch', decomposed: 'đã chia việc',
+    in_progress: 'đang làm', in_review: 'đang duyệt', done: 'xong', blocked: 'bị chặn',
+    cancelled: 'đã huỷ', duplicate: 'trùng'
+  };
+  var GATES = ['review-pr', 'qa'];
+  var EMPTY = 'Chưa có gì trong mục này.';
+
+  var params = new URLSearchParams(location.search);
+  var rawId = (params.get('id') || '').trim();
+  var idOk = /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(rawId);
+
+  var tidEl = document.getElementById('tid');
+  var teamLinkEl = document.getElementById('teamLink');
+  var chipEl = document.getElementById('statusChip');
+  var errEl = document.getElementById('error');
+  var notFoundEl = document.getElementById('notfound');
+  var notFoundNote = document.getElementById('notfoundNote');
+  var contentEl = document.getElementById('content');
+  var titleEl = document.getElementById('title');
+  var factsRow = document.getElementById('factsRow');
+  var tabsEl = document.getElementById('tabs');
+  var panelEl = document.getElementById('panel');
+
+  var netFailed = false;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null && text !== '') n.textContent = String(text);
+    return n;
+  }
+
+  function fmtTime(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return String(s);
+    try { return d.toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }); }
+    catch (e) { return String(s); }
+  }
+
+  function statusTone(status) {
+    if (status === 'done') return 'tone-ok';
+    if (status === 'in_progress' || status === 'in_review') return 'tone-work';
+    if (status === 'blocked' || status === 'cancelled') return 'tone-bad';
+    return 'tone-wait';
+  }
+
+  function gateTone(state) {
+    if (state === 'passed') return 'tone-ok';
+    if (state === 'open') return 'tone-work';
+    if (state === 'blocked') return 'tone-bad';
+    if (state === 'limited') return 'tone-warn';
+    return 'tone-wait';
+  }
+
+  function gateName(g) {
+    return g === 'review-pr' ? 'duyệt mã' : g === 'qa' ? 'kiểm thử' : g;
+  }
+
+  function tpath(p) {
+    return '.babysit/tickets/' + encodeURIComponent(rawId) + '/' + p;
+  }
+
+  async function getText(p) {
+    try {
+      var r = await fetch(p, { cache: 'no-store' });
+      if (r.status === 404) return null;
+      if (!r.ok) { netFailed = true; return null; }
+      return await r.text();
+    } catch (e) {
+      netFailed = true;
+      return null;
+    }
+  }
+
+  async function getJSON(p) {
+    var t = await getText(p);
+    if (t === null) return null;
+    try { return JSON.parse(t); } catch (e) { return null; }
+  }
+
+  function parseJsonl(text) {
+    if (!text) return [];
+    var out = [];
+    text.split('\n').forEach(function (line) {
+      var s = line.trim();
+      if (!s) return;
+      try { var v = JSON.parse(s); if (v && typeof v === 'object') out.push(v); } catch (e) { /* ignore bad row */ }
+    });
+    return out;
+  }
+
+  var FENCE = String.fromCharCode(96, 96, 96);
+
+  function isFence(s) { return String(s).replace(/^\s+/, '').slice(0, 3) === FENCE; }
+  function isHeading(s) { return /^\s*#{1,6}\s+/.test(s); }
+  function isBullet(s) { return /^\s*([-*+]|\d+\.)\s+/.test(s); }
+
+  function mdBlock(text) {
+    var root = el('div', 'md');
+    var lines = String(text === null || text === undefined ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+    var i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (isFence(line)) {
+        var buf = [];
+        i++;
+        while (i < lines.length && !isFence(lines[i])) { buf.push(lines[i]); i++; }
+        if (i < lines.length) i++;
+        var pre = el('pre', 'code');
+        pre.textContent = buf.join('\n');
+        root.appendChild(pre);
+        continue;
+      }
+      if (isHeading(line)) {
+        var h = /^\s*(#{1,6})\s+(.*)$/.exec(line);
+        var hd = el('div', 'md-h' + h[1].length);
+        hd.textContent = h[2];
+        root.appendChild(hd);
+        i++;
+        continue;
+      }
+      if (line.trim() === '') { i++; continue; }
+      if (isBullet(line)) {
+        var li = el('div', 'md-li');
+        li.textContent = line.replace(/^\s+/, '');
+        root.appendChild(li);
+        i++;
+        continue;
+      }
+      var para = [line];
+      i++;
+      while (i < lines.length && lines[i].trim() !== '' &&
+        !isHeading(lines[i]) && !isFence(lines[i]) && !isBullet(lines[i])) {
+        para.push(lines[i]);
+        i++;
+      }
+      root.appendChild(el('p', 'md-p', para.join('\n')));
+    }
+    return root;
+  }
+
+  function snippet(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'string') return v;
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+
+  function listItems(items, root) {
+    if (!items || !items.length) return;
+    var ul = el('ul', 'plain');
+    items.forEach(function (it) {
+      var li = el('li');
+      if (it && typeof it === 'object' && !Array.isArray(it)) {
+        var bits = [];
+        Object.keys(it).forEach(function (k) { bits.push(k + ': ' + snippet(it[k])); });
+        li.textContent = bits.join(' · ');
+      } else {
+        li.textContent = snippet(it);
+      }
+      ul.appendChild(li);
+    });
+    root.appendChild(ul);
+  }
+
+  function factBlock(label, value) {
+    var wrap = el('div', 'fact');
+    wrap.appendChild(el('div', 'k', label));
+    var v = el('div', 'v');
+    if (value instanceof Node) v.appendChild(value);
+    else v.textContent = value || '—';
+    wrap.appendChild(v);
+    return wrap;
+  }
+
+  function factCard(label, value) {
+    var card = el('div', 'fact-card');
+    card.appendChild(el('div', 'k', label));
+    var v = el('div', 'v');
+    if (value instanceof Node) v.appendChild(value);
+    else v.textContent = value || '—';
+    card.appendChild(v);
+    return card;
+  }
+
+  function gatesChips(gates) {
+    var box = el('div', 'gates');
+    GATES.forEach(function (g) {
+      var state = gates[g] || 'none';
+      var c = el('span', 'chip ' + gateTone(state));
+      c.textContent = gateName(g) + ' (' + g + '): ' + (GATE_LABEL[state] || state);
+      box.appendChild(c);
+    });
+    return box;
+  }
+
+  function emptyMsg() {
+    return el('p', 'empty', EMPTY);
+  }
+
+  function showNotFound(reason) {
+    contentEl.hidden = true;
+    chipEl.hidden = true;
+    notFoundEl.hidden = false;
+    notFoundNote.textContent = reason || ('Không có vé nào với mã "' + rawId + '" dưới .babysit/tickets/.');
+  }
+
+  function showError(message) {
+    contentEl.hidden = true;
+    notFoundEl.hidden = true;
+    chipEl.hidden = true;
+    errEl.hidden = false;
+    errEl.textContent = message;
+  }
+
+  async function load() {
+    tidEl.textContent = rawId || '(thiếu mã vé)';
+    if (idOk) {
+      teamLinkEl.hidden = false;
+      teamLinkEl.setAttribute('href', 'team.html?id=' + encodeURIComponent(rawId));
+    }
+    if (!idOk) {
+      showNotFound('Địa chỉ trang cần có tham số ?id=<mã vé>, ví dụ ticket.html?id=bs-1a2b3c4d.');
+      return;
+    }
+
+    var index = await getJSON(tpath('index.json'));
+    if (!index) {
+      if (netFailed) {
+        showError('Không đọc được vé này. Hãy mở trang trong bản xem trước của FreeMilk.');
+      } else {
+        showNotFound();
+      }
+      return;
+    }
+
+    var checkpoint = await getJSON(tpath('checkpoint.json'));
+    var requirement = await getText(tpath('requirement.md'));
+    var plan = await getText(tpath('plan.md'));
+    var events = parseJsonl(await getText(tpath('timeline.jsonl')));
+
+    // Handoffs: the timeline names the files; LATEST is the fallback.
+    var handoffFiles = [];
+    events.forEach(function (ev) {
+      if (ev.event === 'handoff_added' && typeof ev.file === 'string' && ev.file.indexOf('handoffs/') === 0) {
+        handoffFiles.push(ev.file);
+      }
+    });
+    var latestName = await getText(tpath('handoffs/LATEST'));
+    if (latestName) {
+      var ln = latestName.trim();
+      if (ln && handoffFiles.indexOf('handoffs/' + ln) < 0) handoffFiles.push('handoffs/' + ln);
+    }
+    handoffFiles = handoffFiles.filter(function (f, i, a) { return a.indexOf(f) === i; });
+    if (handoffFiles.length > 5) handoffFiles = handoffFiles.slice(handoffFiles.length - 5);
+    var handoffs = [];
+    for (var hi = handoffFiles.length - 1; hi >= 0; hi--) {
+      var hf = handoffFiles[hi];
+      var htext = await getText(tpath(hf));
+      if (htext === null) continue;
+      var skill = '', status = '', body = htext;
+      var cm = /^\s*<!--\s*handoff\b([^>]*)-->/.exec(htext);
+      if (cm) {
+        var attr = cm[1];
+        var sm = /skill=([^\s]+)/.exec(attr); if (sm) skill = sm[1];
+        var stm = /status=([^\s]+)/.exec(attr); if (stm) status = stm[1];
+        body = htext.slice(cm[0].length).replace(/^\s+/, '');
+      }
+      if (!skill) {
+        var fm = /\/(\d+)-([^/]+)\.md$/.exec(hf);
+        if (fm) skill = fm[2];
+      }
+      handoffs.push({ file: hf, skill: skill || 'skill', status: status || '—', body: body });
+    }
+
+    // Reviews: only the two gate reports are read.
+    var reviews = [];
+    for (var gi = 0; gi < GATES.length; gi++) {
+      var g = GATES[gi];
+      var rtext = await getText(tpath('reviews/' + g + '.md'));
+      if (rtext) reviews.push({ gate: g, text: rtext });
+    }
+
+    // Receipts: attempt ids come from the timeline and the open checkpoint.
+    var attemptIds = [];
+    events.forEach(function (ev) {
+      if (typeof ev.event === 'string' && ev.event.indexOf('verification_') === 0 && typeof ev.attempt === 'string') {
+        attemptIds.push(ev.attempt);
+      }
+    });
+    if (checkpoint && typeof checkpoint.active_attempt_id === 'string' && checkpoint.active_attempt_id) {
+      attemptIds.push(checkpoint.active_attempt_id);
+    }
+    attemptIds = attemptIds.filter(function (a, i, arr) { return arr.indexOf(a) === i; });
+    var receipts = [];
+    for (var ai = 0; ai < attemptIds.length; ai++) {
+      var rec = await getJSON(tpath('verification/receipts/' + attemptIds[ai] + '.json'));
+      if (rec && typeof rec === 'object') receipts.push(rec);
+    }
+    receipts.sort(function (a, b) { return String(b.recorded_at || '').localeCompare(String(a.recorded_at || '')); });
+
+    var activeId = checkpoint && typeof checkpoint.active_attempt_id === 'string' ? checkpoint.active_attempt_id : '';
+    var activeAttempt = null;
+    if (activeId) {
+      activeAttempt = await getJSON(tpath('verification/attempts/' + activeId + '.json'));
+      if (!activeAttempt) activeAttempt = { id: activeId, gate: '', state: 'open' };
+    }
+
+    // Gate states: newest receipt outcome, else the open attempt, else none.
+    var gates = {};
+    GATES.forEach(function (gate) {
+      var latest = null;
+      for (var ri = 0; ri < receipts.length; ri++) {
+        if (receipts[ri].gate === gate) { latest = receipts[ri]; break; }
+      }
+      if (latest) gates[gate] = latest.outcome || 'none';
+      else if (activeAttempt && activeAttempt.gate === gate) gates[gate] = 'open';
+      else gates[gate] = 'none';
+    });
+
+    // Header
+    tidEl.textContent = rawId;
+    var status = index.status || 'triage';
+    chipEl.hidden = false;
+    chipEl.className = 'chip ' + statusTone(status);
+    chipEl.textContent = status + (STATUS_LABEL[status] ? ' · ' + STATUS_LABEL[status] : '');
+    titleEl.textContent = index.title || rawId;
+    document.title = (index.title || rawId) + ' — 2build';
+
+    // Header facts row
+    factsRow.replaceChildren();
+    var stepText = (checkpoint && checkpoint.step) ? checkpoint.step : 'chưa bắt đầu';
+    if (checkpoint && checkpoint.mode) stepText += ' (chế độ ' + checkpoint.mode + ')';
+    factsRow.appendChild(factCard('Bước hiện tại', stepText));
+    factsRow.appendChild(factCard('Cổng kiểm tra', gatesChips(gates)));
+    factsRow.appendChild(factCard('Cập nhật', fmtTime(index.updated_at || (checkpoint && checkpoint.updated_at) || '') || '—'));
+
+    // Panels
+    var overview = renderOverview(checkpoint, activeAttempt, receipts, handoffs, gates);
+    var requirementPanel = renderText(requirement);
+    var planPanel = renderText(plan);
+    var handoffsPanel = renderHandoffs(handoffs);
+    var verificationPanel = renderVerification(receipts, reviews);
+    var historyPanel = renderHistory(events);
+
+    var panels = {
+      overview: overview,
+      requirement: requirementPanel,
+      plan: planPanel,
+      handoffs: handoffsPanel,
+      verification: verificationPanel,
+      history: historyPanel
+    };
+
+    function selectTab(name) {
+      var buttons = tabsEl.querySelectorAll('.tab');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-selected', buttons[i].getAttribute('data-tab') === name ? 'true' : 'false');
+      }
+      panelEl.replaceChildren();
+      var node = panels[name] instanceof Node ? panels[name] : panels.overview;
+      panelEl.appendChild(node);
+    }
+
+    tabsEl.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== tabsEl && !(t.getAttribute && t.getAttribute('data-tab'))) t = t.parentNode;
+      if (t && t !== tabsEl && t.getAttribute) selectTab(t.getAttribute('data-tab'));
+    });
+
+    contentEl.hidden = false;
+    selectTab('overview');
+  }
+
+  function renderText(text) {
+    var box = el('div');
+    if (text && text.trim() !== '') box.appendChild(mdBlock(text));
+    else box.appendChild(emptyMsg());
+    return box;
+  }
+
+  function renderOverview(checkpoint, activeAttempt, receipts, handoffs, gates) {
+    var box = el('div');
+    box.appendChild(factBlock('Việc kế tiếp', (checkpoint && checkpoint.next) || '—'));
+
+    var runText = 'Không có cổng nào đang chạy.';
+    if (activeAttempt) {
+      var g = activeAttempt.gate || '?';
+      runText = gateName(g) + ' (' + g + ') · ' + (activeAttempt.id || '') + ' · ' + (GATE_LABEL[activeAttempt.state] || activeAttempt.state || 'đang chạy');
+    }
+    box.appendChild(factBlock('Cổng đang chạy', runText));
+
+    var evText = 'Chưa có bằng chứng nào được ghi.';
+    if (receipts.length) {
+      var r = receipts[0];
+      var parts = ['cổng ' + gateName(r.gate) + ' (' + r.gate + '): ' + (GATE_LABEL[r.outcome] || r.outcome || 'không rõ')];
+      var counts = [];
+      if (Array.isArray(r.checks)) counts.push(r.checks.length + ' kiểm tra');
+      if (Array.isArray(r.unresolved_findings)) counts.push(r.unresolved_findings.length + ' lỗi còn lại');
+      if (Array.isArray(r.limitations)) counts.push(r.limitations.length + ' hạn chế');
+      if (counts.length) parts.push(counts.join(', '));
+      if (r.recorded_at) parts.push(fmtTime(r.recorded_at));
+      evText = parts.join(' · ');
+    } else if (handoffs.length) {
+      var h = handoffs[0];
+      evText = 'bàn giao ' + h.skill + ': ' + h.status;
+    }
+    box.appendChild(factBlock('Bằng chứng gần nhất', evText));
+    return box;
+  }
+
+  function renderHandoffs(handoffs) {
+    var box = el('div');
+    if (!handoffs.length) {
+      box.appendChild(emptyMsg());
+      return box;
+    }
+    handoffs.forEach(function (h) {
+      var entry = el('div', 'entry');
+      var head = el('div', 'entry-head');
+      head.appendChild(el('span', 'entry-title', 'Bàn giao · ' + h.skill));
+      head.appendChild(el('span', 'meta', 'trạng thái: ' + h.status));
+      entry.appendChild(head);
+      entry.appendChild(el('p', 'meta', h.file));
+      entry.appendChild(mdBlock(h.body));
+      box.appendChild(entry);
+    });
+    return box;
+  }
+
+  function renderVerification(receipts, reviews) {
+    var box = el('div');
+    if (!receipts.length && !reviews.length) {
+      box.appendChild(emptyMsg());
+      return box;
+    }
+
+    if (receipts.length) {
+      box.appendChild(el('div', 'subhead', 'Bằng chứng đã ghi'));
+      receipts.forEach(function (r) {
+        var entry = el('div', 'entry');
+        var head = el('div', 'entry-head');
+        head.appendChild(el('span', 'entry-title', gateName(r.gate) + ' (' + r.gate + ')'));
+        var chip = el('span', 'chip ' + gateTone(r.outcome));
+        chip.textContent = GATE_LABEL[r.outcome] || r.outcome || 'không rõ';
+        head.appendChild(chip);
+        entry.appendChild(head);
+
+        var checks = Array.isArray(r.checks) ? r.checks : [];
+        var findings = Array.isArray(r.unresolved_findings) ? r.unresolved_findings : [];
+        var limits = Array.isArray(r.limitations) ? r.limitations : [];
+        entry.appendChild(el('p', 'meta',
+          'kiểm tra: ' + checks.length + ' · lỗi còn lại: ' + findings.length + ' · hạn chế: ' + limits.length +
+          (r.recorded_at ? ' · ' + fmtTime(r.recorded_at) : '') +
+          (r.id ? ' · ' + r.id : '')));
+
+        if (findings.length) {
+          entry.appendChild(el('div', 'subhead', 'Lỗi còn lại'));
+          listItems(findings, entry);
+        }
+        if (limits.length) {
+          entry.appendChild(el('div', 'subhead', 'Hạn chế'));
+          listItems(limits, entry);
+        }
+        if (checks.length) {
+          entry.appendChild(el('div', 'subhead', 'Các lần kiểm tra'));
+          checks.forEach(function (c) {
+            var block = el('div', 'check');
+            var argv = Array.isArray(c && c.argv) ? c.argv.join(' ') : snippet(c && c.argv);
+            block.appendChild(el('div', null, 'argv: ' + (argv || '—')));
+            block.appendChild(el('div', null, 'exit: ' + (c && c.exit_code !== undefined ? c.exit_code : '—')));
+            block.appendChild(el('div', null, 'cwd: ' + ((c && c.cwd) || '—')));
+            block.appendChild(el('div', null, 'log: ' + ((c && c.log_path) || '—')));
+            entry.appendChild(block);
+          });
+        }
+        box.appendChild(entry);
+      });
+    }
+
+    if (reviews.length) {
+      box.appendChild(el('div', 'subhead', 'Báo cáo duyệt'));
+      reviews.forEach(function (rv) {
+        var entry = el('div', 'entry');
+        var head = el('div', 'entry-head');
+        head.appendChild(el('span', 'entry-title', 'Báo cáo ' + gateName(rv.gate) + ' (' + rv.gate + ')'));
+        head.appendChild(el('span', 'meta', 'reviews/' + rv.gate + '.md'));
+        entry.appendChild(head);
+        entry.appendChild(mdBlock(rv.text));
+        box.appendChild(entry);
+      });
+    }
+
+    return box;
+  }
+
+  function renderHistory(events) {
+    var box = el('div');
+    if (!events.length) {
+      box.appendChild(emptyMsg());
+      return box;
+    }
+    var tail = events.slice(-20).reverse();
+    tail.forEach(function (ev) {
+      var row = el('div', 'ev');
+      row.appendChild(el('div', 'ev-time', fmtTime(ev.ts) || '—'));
+      var main = el('div');
+      main.appendChild(el('div', 'ev-name', ev.event || 'sự kiện'));
+      var parts = [];
+      ['gate', 'attempt', 'outcome', 'from', 'to', 'skill', 'status', 'file', 'revision', 'step', 'input', 'actor'].forEach(function (k) {
+        if (ev[k] !== undefined && ev[k] !== null && ev[k] !== '') {
+          parts.push(k + ': ' + snippet(ev[k]));
+        }
+      });
+      if (parts.length) main.appendChild(el('div', 'ev-detail', parts.join(' · ')));
+      row.appendChild(main);
+      box.appendChild(row);
+    });
+    return box;
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

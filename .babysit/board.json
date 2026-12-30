@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "updated_at": null,
+  "tickets": [
+    {
+      "id": "bs-a1f4c3d2",
+      "title": "Build Android Lịch Vạn Niên & Gia Phả Việt app",
+      "status": "in_review",
+      "phase": "handoff",
+      "mode": "implement",
+      "step": "handoff",
+      "next": "Run ./gradlew :app:testDebugUnitTest :app:assembleDebug or push to GitHub for the CI APK build",
+      "updated_at": null,
+      "active_attempt": null,
+      "gates": {
+        "review-pr": {
+          "state": "limited",
+          "outcome": "limited",
+          "attempt_id": "va-7c3f1a92",
+          "recorded_at": null,
+          "checks": 1,
+          "unresolved_findings": 0,
+          "limitations": 2,
+          "receipt": "verification/receipts/va-7c3f1a92.json"
+        },
+        "qa": {
+          "state": "limited",
+          "outcome": "limited",
+          "attempt_id": "va-2d9e4b61",
+          "recorded_at": null,
+          "checks": 2,
+          "unresolved_findings": 0,
+          "limitations": 2,
+          "receipt": "verification/receipts/va-2d9e4b61.json"
+        }
+      },
+      "last_evidence": {
+        "kind": "verification",
+        "gate": "qa",
+        "outcome": "limited",
+        "at": null,
+        "checks": 2,
+        "unresolved_findings": 0,
+        "limitations": 2,
+        "path": "verification/receipts/va-2d9e4b61.json"
+      }
+    }
+  ]
+}

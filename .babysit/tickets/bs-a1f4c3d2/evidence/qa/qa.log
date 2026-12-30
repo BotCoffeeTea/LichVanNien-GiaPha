@@ -1,0 +1,7 @@
+STATIC QA LOG
+- Inspected all UI screens for loading, empty, error and validation states.
+- Verified all bottom-tab routes and detail routes are registered in AppNav.kt.
+- Verified prayer ids used by DayDetailScreen exist in prayers.json.
+- Verified manifest declares POST_NOTIFICATIONS, SET_WALLPAPER, RECEIVE_BOOT_COMPLETED, SCHEDULE_EXACT_ALARM and WRITE_EXTERNAL_STORAGE (maxSdk 28).
+- Not run: ./gradlew :app:testDebugUnitTest :app:assembleDebug (no Android SDK/JDK/terminal on device).
+- Not run: emulator/device UI journey, screenshots, screen reader pass.

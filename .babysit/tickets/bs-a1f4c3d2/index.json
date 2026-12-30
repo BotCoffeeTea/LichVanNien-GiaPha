@@ -1,0 +1,16 @@
+{
+  "id": "bs-a1f4c3d2",
+  "title": "Build Android Lịch Vạn Niên & Gia Phả Việt app",
+  "status": "in_review",
+  "phase": "handoff",
+  "origin": {"type": "standalone"},
+  "pointers": {
+    "requirement": "requirement.md",
+    "plan": "plan.md",
+    "design": "design.md",
+    "ticket_size": "L",
+    "handoff": "handoffs/001-implement.md"
+  },
+  "labels": ["android", "kotlin", "compose"],
+  "updated_at": null
+}

@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2build — Dự án Team</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6776;
+    --line: #dfe4ea;
+    --accent: #2557d6;
+    --ok-bg: #e2f5e9;
+    --ok-ink: #14633a;
+    --work-bg: #e4edff;
+    --work-ink: #1d44a8;
+    --wait-bg: #eceff3;
+    --wait-ink: #48566a;
+    --bad-bg: #fde7e6;
+    --bad-ink: #a1261d;
+    --warn-bg: #fff3d6;
+    --warn-ink: #855600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181f;
+      --panel: #1d232d;
+      --ink: #e8edf4;
+      --muted: #9aa7b8;
+      --line: #2c3441;
+      --accent: #7fa4ff;
+      --ok-bg: #12301f;
+      --ok-ink: #86d9a8;
+      --work-bg: #172647;
+      --work-ink: #9dbcff;
+      --wait-bg: #252c37;
+      --wait-ink: #b4bfcd;
+      --bad-bg: #3a1b18;
+      --bad-ink: #ff9c92;
+      --warn-bg: #35280e;
+      --warn-ink: #f0c36a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 48px; }
+  .top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .back { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+  .tid { color: var(--muted); font: 0.8rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  h1.title { font-size: 1.3rem; line-height: 1.3; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .outcome { margin: 0 0 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .chip {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tone-ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .tone-work { background: var(--work-bg); color: var(--work-ink); }
+  .tone-wait { background: var(--wait-bg); color: var(--wait-ink); }
+  .tone-bad { background: var(--bad-bg); color: var(--bad-ink); }
+  .tone-warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .facts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0 0 16px; }
+  .fact-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .fact-card .k { font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .fact-card .v { overflow-wrap: anywhere; font-size: 0.92rem; }
+  .section-title { font-size: 0.78rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
+  .section-title:first-of-type { margin-top: 4px; }
+  .stack { display: grid; gap: 12px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .phase-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .phase-title { font-weight: 600; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+  .gates { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+  .seed { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .seed:first-of-type { border-top: 0; }
+  .seed-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .seed a { color: inherit; }
+  .mono { font: 0.82rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  .tlink { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+  .tlink:hover, .tlink:focus { text-decoration: underline; }
+  ul.plain { margin: 0; padding-left: 18px; }
+  ul.plain li { margin: 3px 0; overflow-wrap: anywhere; }
+  .empty-msg { margin: 0; color: var(--muted); }
+  .worker { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .worker:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .worker-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .dispatch { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0 0; font-size: 0.84rem; }
+  .dispatch div { overflow-wrap: anywhere; }
+  .empty-state { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; }
+  .empty-state h1 { font-size: 1.15rem; margin: 0 0 8px; }
+  .empty-state p { margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; }
+  .error { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--bad-ink); margin: 0 0 12px; }
+  code { font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="back" href="index.html">‹ Board</a>
+    <span class="tid" id="tid"></span>
+  </header>
+
+  <p id="error" class="error" hidden></p>
+
+  <section id="nostate" class="empty-state" hidden>
+    <h1>Chưa có dữ liệu Team cho dự án này.</h1>
+    <p id="nostateNote"></p>
+    <p class="meta">Thư mục cần có: <code id="nostatePath"></code></p>
+    <a class="back" href="index.html">‹ Quay lại bảng</a>
+  </section>
+
+  <div id="content" hidden>
+    <h1 class="title" id="title"></h1>
+    <p class="outcome" id="outcome"></p>
+    <div class="facts-row" id="factsRow"></div>
+
+    <h2 class="section-title">Pha</h2>
+    <div class="stack" id="phases"></div>
+
+    <h2 class="section-title">Sẵn sàng</h2>
+    <div class="panel" id="readiness"></div>
+
+    <h2 class="section-title">Vấn đề</h2>
+    <div class="panel" id="problems"></div>
+
+    <h2 class="section-title">Worker</h2>
+    <div class="panel" id="workers"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var GATE_LABEL = { none: 'chưa chạy', open: 'đang chạy', passed: 'đạt', blocked: 'chặn', limited: 'hạn chế' };
+  var STATUS_LABEL = {
+    triage: 'mới vào', backlog: 'chờ làm', planned: 'đã lo kế hoạch', decomposed: 'đã chia việc',
+    in_progress: 'đang làm', in_review: 'đang duyệt', done: 'xong', blocked: 'bị chặn',
+    cancelled: 'đã huỷ', duplicate: 'trùng'
+  };
+  var PHASE_STATE_LABEL = { pending: 'chưa mở', building: 'đang xây', built: 'đã xây xong', delivered: 'đã giao' };
+  var PHASE_STATE_TONE = { pending: 'tone-wait', building: 'tone-work', built: 'tone-warn', delivered: 'tone-ok' };
+  var TASK_STATE_LABEL = { created: 'mới tạo', launched: 'đang chạy', done: 'xong', failed: 'lỗi' };
+  var NEXT_LABEL = {
+    open: 'mở pha', dispatch: 'giao việc', wait: 'chờ worker', repair: 'sửa',
+    blocked: 'bị chặn', 'review-qa': 'duyệt và QA', finish: 'kết thúc'
+  };
+  var GATES = ['review-pr', 'qa'];
+
+  var params = new URLSearchParams(location.search);
+  var rawId = (params.get('id') || '').trim();
+  var idOk = /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(rawId);
+
+  var tidEl = document.getElementById('tid');
+  var errEl = document.getElementById('error');
+  var noStateEl = document.getElementById('nostate');
+  var noStateNote = document.getElementById('nostateNote');
+  var noStatePath = document.getElementById('nostatePath');
+  var contentEl = document.getElementById('content');
+  var titleEl = document.getElementById('title');
+  var outcomeEl = document.getElementById('outcome');
+  var factsRow = document.getElementById('factsRow');
+  var phasesEl = document.getElementById('phases');
+  var readinessEl = document.getElementById('readiness');
+  var problemsEl = document.getElementById('problems');
+  var workersEl = document.getElementById('workers');
+
+  var teamBase = '.babysit/team/projects/' + encodeURIComponent(rawId) + '/';
+  var netFailed = false;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null && text !== '') n.textContent = String(text);
+    return n;
+  }
+
+  function fmtTime(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return String(s);
+    try { return d.toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }); }
+    catch (e) { return String(s); }
+  }
+
+  function statusTone(status) {
+    if (status === 'done') return 'tone-ok';
+    if (status === 'in_progress' || status === 'in_review') return 'tone-work';
+    if (status === 'blocked' || status === 'cancelled') return 'tone-bad';
+    return 'tone-wait';
+  }
+
+  function gateTone(state) {
+    if (state === 'passed') return 'tone-ok';
+    if (state === 'open') return 'tone-work';
+    if (state === 'blocked') return 'tone-bad';
+    if (state === 'limited') return 'tone-warn';
+    return 'tone-wait';
+  }
+
+  function gateName(g) {
+    return g === 'review-pr' ? 'duyệt mã' : g === 'qa' ? 'kiểm thử' : g;
+  }
+
+  function ticketPath(tid, p) {
+    return '.babysit/tickets/' + encodeURIComponent(tid) + '/' + p;
+  }
+
+  async function getText(p) {
+    try {
+      var r = await fetch(p, { cache: 'no-store' });
+      if (r.status === 404) return null;
+      if (!r.ok) { netFailed = true; return null; }
+      return await r.text();
+    } catch (e) {
+      netFailed = true;
+      return null;
+    }
+  }
+
+  async function getJSON(p) {
+    var t = await getText(p);
+    if (t === null) return null;
+    try { return JSON.parse(t); } catch (e) { return null; }
+  }
+
+  function parseJsonl(text) {
+    if (!text) return [];
+    var out = [];
+    text.split('\n').forEach(function (line) {
+      var s = line.trim();
+      if (!s) return;
+      try { var v = JSON.parse(s); if (v && typeof v === 'object') out.push(v); } catch (e) { /* skip bad row */ }
+    });
+    return out;
+  }
+
+  function truncate(s, n) {
+    s = String(s || '');
+    if (s.length <= n) return s;
+    return s.slice(0, n - 1) + '…';
+  }
+
+  function factCard(label, value) {
+    var card = el('div', 'fact-card');
+    card.appendChild(el('div', 'k', label));
+    var v = el('div', 'v');
+    if (value instanceof Node) v.appendChild(value);
+    else v.textContent = value || '—';
+    card.appendChild(v);
+    return card;
+  }
+
+  function ticketLink(tid, label) {
+    var a = el('a', 'tlink', label || tid);
+    a.setAttribute('href', 'ticket.html?id=' + encodeURIComponent(tid));
+    return a;
+  }
+
+  function emptyPanel(text) {
+    return el('p', 'empty-msg', text || 'Chưa có gì trong mục này.');
+  }
+
+  var ticketCache = {};
+
+  async function loadTicket(tid) {
+    if (ticketCache[tid]) return ticketCache[tid];
+    ticketCache[tid] = (async function () {
+      var base = '.babysit/tickets/' + encodeURIComponent(tid) + '/';
+      var idx = await getJSON(base + 'index.json');
+      if (!idx) {
+        return { id: tid, exists: false, title: tid, status: '', step: '', next: '', gates: { 'review-pr': 'none', qa: 'none' }, activeAttempt: null };
+      }
+      var first = await Promise.all([
+        getJSON(base + 'checkpoint.json'),
+        getText(base + 'timeline.jsonl')
+      ]);
+      var cp = first[0];
+      var events = parseJsonl(first[1]);
+      var activeId = cp && typeof cp.active_attempt_id === 'string' ? cp.active_attempt_id : '';
+      var attemptIds = [];
+      events.forEach(function (ev) {
+        if (typeof ev.event === 'string' && ev.event.indexOf('verification_') === 0 && typeof ev.attempt === 'string') {
+          attemptIds.push(ev.attempt);
+        }
+      });
+      if (activeId) attemptIds.push(activeId);
+      attemptIds = attemptIds.filter(function (a, i, arr) { return arr.indexOf(a) === i; });
+      var loaded = await Promise.all(attemptIds.map(function (id) {
+        return Promise.all([
+          getJSON(base + 'verification/receipts/' + id + '.json'),
+          id === activeId ? getJSON(base + 'verification/attempts/' + id + '.json') : Promise.resolve(null)
+        ]);
+      }));
+      var receipts = [];
+      var activeGate = '';
+      loaded.forEach(function (pair) {
+        if (pair[0] && typeof pair[0] === 'object') receipts.push(pair[0]);
+        if (pair[1] && pair[1].gate) activeGate = pair[1].gate;
+      });
+      receipts.sort(function (a, b) { return String(b.recorded_at || '').localeCompare(String(a.recorded_at || '')); });
+      var gates = {};
+      GATES.forEach(function (gate) {
+        var latest = null;
+        for (var r = 0; r < receipts.length; r++) {
+          if (receipts[r].gate === gate) { latest = receipts[r]; break; }
+        }
+        if (latest) gates[gate] = latest.outcome || 'none';
+        else if (activeGate === gate) gates[gate] = 'open';
+        else gates[gate] = 'none';
+      });
+      return {
+        id: tid,
+        exists: true,
+        title: idx.title || tid,
+        status: idx.status || 'triage',
+        step: (cp && cp.step) || '',
+        next: (cp && cp.next) || '',
+        gates: gates,
+        activeAttempt: activeId ? { id: activeId, gate: activeGate } : null
+      };
+    })();
+    return ticketCache[tid];
+  }
+
+  function taskHasOpenDispatch(t) {
+    var ds = (t && Array.isArray(t.dispatches)) ? t.dispatches : [];
+    for (var i = 0; i < ds.length; i++) if (ds[i] && ds[i].state === 'open') return true;
+    return false;
+  }
+
+  function anyDispatch(t) {
+    return !!(t && Array.isArray(t.dispatches) && t.dispatches.length);
+  }
+
+  function taskSucceeded(t) {
+    if (!t) return false;
+    if (t.state === 'done') return true;
+    var ds = Array.isArray(t.dispatches) ? t.dispatches : [];
+    for (var i = 0; i < ds.length; i++) {
+      if (ds[i] && ds[i].report && ds[i].report.outcome === 'succeeded') return true;
+    }
+    return false;
+  }
+
+  function failedReports(t) {
+    var n = 0;
+    var ds = (t && Array.isArray(t.dispatches)) ? t.dispatches : [];
+    ds.forEach(function (d) { if (d && d.report && d.report.outcome === 'failed') n++; });
+    return n;
+  }
+
+  function lastReport(t) {
+    var ds = (t && Array.isArray(t.dispatches)) ? t.dispatches : [];
+    for (var i = ds.length - 1; i >= 0; i--) {
+      if (ds[i] && ds[i].report) return ds[i].report;
+    }
+    return null;
+  }
+
+  function latestTaskFor(tasks, tid) {
+    var best = null;
+    tasks.forEach(function (t) {
+      if (!t || t.ticket !== tid) return;
+      if (!best || String(t.updated_at || '') > String(best.updated_at || '')) best = t;
+    });
+    return best;
+  }
+
+  function ticketFinished(tasks, tid) {
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i] && tasks[i].ticket === tid && taskSucceeded(tasks[i])) return true;
+    }
+    return false;
+  }
+
+  function gateChips(gates) {
+    var box = el('div', 'gates');
+    GATES.forEach(function (g) {
+      var state = gates[g] || 'none';
+      var c = el('span', 'chip ' + gateTone(state));
+      c.textContent = gateName(g) + ' (' + g + '): ' + (GATE_LABEL[state] || state);
+      box.appendChild(c);
+    });
+    return box;
+  }
+
+  function readinessReasons(action, phase, phases, contractReleaseOf) {
+    var reasons = [];
+    if (action === 'finish') {
+      phases.forEach(function (p) {
+        if (p.state !== 'delivered') reasons.push('pha ' + p.id + ' đang ở trạng thái ' + p.state);
+      });
+      return reasons;
+    }
+    if (!phase) return reasons;
+    var earlier = [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i].id === phase.id) break;
+      if (phases[i].state !== 'delivered') earlier.push(phases[i]);
+    }
+    if (action === 'dispatch') {
+      if (!phase.phase_ticket) reasons.push('pha ' + phase.id + ': chưa gắn vé pha');
+      else if (!phase.ticketExists) reasons.push('pha ' + phase.id + ': không thấy vé pha ' + phase.phase_ticket);
+      phase.unboundSeeds.forEach(function (k) { reasons.push('pha ' + phase.id + ': seed ' + k + ' chưa gắn vé'); });
+      earlier.forEach(function (p) { reasons.push('pha ' + phase.id + ': pha trước ' + p.id + ' chưa giao xong'); });
+    } else if (action === 'integrate' || action === 'land') {
+      phase.seeds.forEach(function (s) {
+        if (!s.finished) {
+          reasons.push('pha ' + phase.id + ': seed ' + s.key + (s.ticket ? ' (' + s.ticket + ') chưa xong' : ' chưa gắn vé'));
+        }
+      });
+      earlier.forEach(function (p) { reasons.push('pha ' + phase.id + ': pha trước ' + p.id + ' chưa giao xong'); });
+    } else if (action === 'release') {
+      if (!phase.verified) {
+        var missing = GATES.filter(function (g) { return phase.gates[g] !== 'passed'; });
+        reasons.push('pha ' + phase.id + ': cổng chưa đạt (' + missing.join(', ') + ')');
+      }
+      phase.seeds.forEach(function (s) {
+        if (!s.finished) reasons.push('pha ' + phase.id + ': seed ' + s.key + ' chưa xong');
+      });
+      if (contractReleaseOf(phase.id) === 'none') reasons.push('pha ' + phase.id + ': chế độ phát hành là none');
+    }
+    return reasons;
+  }
+
+  async function load() {
+    tidEl.textContent = rawId || '(thiếu mã dự án)';
+    noStatePath.textContent = '.babysit/team/projects/' + (rawId || '<parent>') + '/';
+    if (!idOk) {
+      noStateEl.hidden = false;
+      noStateNote.textContent = 'Địa chỉ trang cần có mã vé cha: team.html?id=<mã vé cha>.';
+      return;
+    }
+
+    var top = await Promise.all([
+      getJSON(teamBase + 'project.json'),
+      getJSON(teamBase + 'bindings.json'),
+      getJSON(teamBase + 'tasks.json')
+    ]);
+    var project = top[0];
+    var bindings = top[1];
+    var taskIndex = top[2];
+    if (!project && !bindings && !taskIndex) {
+      if (netFailed) {
+        errEl.hidden = false;
+        errEl.textContent = 'Không đọc được dữ liệu Team. Hãy mở trang trong bản xem trước của FreeMilk.';
+      } else {
+        noStateEl.hidden = false;
+        noStateNote.textContent = 'Không có project.json, bindings.json hay tasks.json trong thư mục của dự án này.';
+      }
+      return;
+    }
+
+    var problems = [];
+    if (!project) problems.push('thiếu project.json — không rõ seed, tiêu chí và chế độ phát hành');
+    if (!bindings) problems.push('thiếu bindings.json — chưa có vé pha hay vé seed nào được gắn');
+    if (!taskIndex) problems.push('thiếu tasks.json — không liệt kê được danh sách task');
+
+    var taskIds = (taskIndex && Array.isArray(taskIndex.tasks)) ? taskIndex.tasks : [];
+    taskIds = taskIds.filter(function (x, i, a) { return typeof x === 'string' && a.indexOf(x) === i; });
+    var tasks = [];
+    var taskResults = await Promise.all(taskIds.map(function (tid) {
+      return getJSON(teamBase + 'tasks/' + encodeURIComponent(tid) + '.json');
+    }));
+    taskIds.forEach(function (tid, i) {
+      var tk = taskResults[i];
+      if (tk && typeof tk === 'object') tasks.push(tk);
+      else problems.push('không đọc được task ' + tid);
+    });
+    tasks.sort(function (a, b) { return String(b.updated_at || '').localeCompare(String(a.updated_at || '')); });
+
+    var bindingPhases = (bindings && bindings.phases && typeof bindings.phases === 'object') ? bindings.phases : {};
+    var bindingSeeds = (bindings && bindings.seeds && typeof bindings.seeds === 'object') ? bindings.seeds : {};
+    var phaseDefs = [];
+    if (project && Array.isArray(project.phases)) {
+      project.phases.forEach(function (p) {
+        if (p && p.id) phaseDefs.push({ id: p.id, title: p.title || '', seeds: Array.isArray(p.seeds) ? p.seeds : [], release: p.release || 'none' });
+      });
+    } else {
+      Object.keys(bindingPhases).forEach(function (pid) {
+        phaseDefs.push({ id: pid, title: '', seeds: [], release: 'none' });
+      });
+    }
+
+    // Fetch every referenced ticket at once; the phase loop below then reads them from cache.
+    var preload = [rawId];
+    phaseDefs.forEach(function (def) { if (bindingPhases[def.id]) preload.push(bindingPhases[def.id]); });
+    Object.keys(bindingSeeds).forEach(function (k) { if (bindingSeeds[k]) preload.push(bindingSeeds[k]); });
+    preload = preload.filter(function (x, i, a) { return typeof x === 'string' && a.indexOf(x) === i; });
+    await Promise.all(preload.map(function (tid) { return loadTicket(tid); }));
+    var parentTicket = await loadTicket(rawId);
+    var phases = [];
+    for (var pi = 0; pi < phaseDefs.length; pi++) {
+      var def = phaseDefs[pi];
+      var phaseTicket = bindingPhases[def.id] || null;
+      var phaseData = phaseTicket ? await loadTicket(phaseTicket) : null;
+      var ticketExists = !!(phaseData && phaseData.exists);
+      if (phaseTicket && !ticketExists) problems.push('pha ' + def.id + ': không thấy vé pha ' + phaseTicket);
+      if (!phaseTicket) problems.push('pha ' + def.id + ': chưa gắn vé pha');
+
+      var seeds = [];
+      var unboundSeeds = [];
+      for (var si = 0; si < def.seeds.length; si++) {
+        var key = def.seeds[si];
+        var seedTicket = bindingSeeds[key] || null;
+        if (!seedTicket) {
+          unboundSeeds.push(key);
+          problems.push('pha ' + def.id + ': seed ' + key + ' chưa gắn vé');
+          seeds.push({ key: key, ticket: null, title: '', status: '', task: null, finished: false, missing: false });
+          continue;
+        }
+        var seedData = await loadTicket(seedTicket);
+        if (!seedData.exists) problems.push('pha ' + def.id + ': không thấy vé seed ' + seedTicket + ' (' + key + ')');
+        var lt = latestTaskFor(tasks, seedTicket);
+        seeds.push({
+          key: key,
+          ticket: seedTicket,
+          title: seedData.title,
+          status: seedData.exists ? seedData.status : '',
+          missing: !seedData.exists,
+          task: lt,
+          finished: ticketFinished(tasks, seedTicket)
+        });
+      }
+
+      var gates = phaseTicket && phaseData ? phaseData.gates : { 'review-pr': 'none', qa: 'none' };
+      var verified = !!(phaseTicket && ticketExists && gates['review-pr'] === 'passed' && gates['qa'] === 'passed' && !(phaseData && phaseData.activeAttempt));
+      var allSeedsFinished = seeds.every(function (s) { return s.finished; });
+      var state;
+      if (!phaseTicket || !ticketExists) state = 'pending';
+      else if (!allSeedsFinished || unboundSeeds.length) state = 'building';
+      else if (!verified) state = 'built';
+      else state = 'delivered';
+
+      phases.push({
+        id: def.id,
+        title: def.title,
+        release: def.release,
+        phase_ticket: phaseTicket,
+        phaseTitle: phaseData ? phaseData.title : '',
+        phaseStatus: phaseData && phaseData.exists ? phaseData.status : '',
+        ticketExists: ticketExists,
+        seeds: seeds,
+        seedKeys: def.seeds.slice(),
+        unboundSeeds: unboundSeeds,
+        gates: gates,
+        verified: verified,
+        state: state
+      });
+    }
+
+    // Next step (same rules as `bbs team next`).
+    var next = null;
+    for (var oi = 0; oi < tasks.length && !next; oi++) {
+      if (tasks[oi] && tasks[oi].kind === 'phase' && taskHasOpenDispatch(tasks[oi])) {
+        var openTask = tasks[oi];
+        var op = null;
+        phases.forEach(function (p) { if (p.phase_ticket === openTask.ticket) op = p; });
+        next = { step: 'wait', phase: op ? op.id : '', task: openTask.id, ticket: openTask.ticket || '', reason: 'phiên pha đang mở' };
+      }
+    }
+    if (!next) {
+      for (var ni = 0; ni < phases.length; ni++) {
+        var ph = phases[ni];
+        if (ph.state === 'delivered') continue;
+        if (ph.state === 'pending') {
+          next = {
+            phase: ph.id, step: 'open',
+            reason: !ph.phase_ticket ? 'chưa gắn vé pha' : 'không thấy thư mục vé pha'
+          };
+          break;
+        }
+        if (ph.state === 'building') {
+          if (ph.unboundSeeds.length) {
+            next = { phase: ph.id, step: 'open', reason: 'seed ' + ph.unboundSeeds[0] + ' chưa gắn vé' };
+            break;
+          }
+          var decided = false;
+          for (var sj = 0; sj < ph.seeds.length; sj++) {
+            var sd = ph.seeds[sj];
+            if (sd.finished) continue;
+            var ltask = sd.task;
+            if (!ltask || ltask.state === 'created' || !anyDispatch(ltask)) {
+              next = { phase: ph.id, step: 'dispatch', ticket: sd.ticket || '', task: ltask ? ltask.id : '', reason: 'chưa giao việc' };
+              decided = true; break;
+            }
+            if (taskHasOpenDispatch(ltask)) {
+              next = { phase: ph.id, step: 'wait', ticket: sd.ticket || '', task: ltask.id, reason: 'worker đang chạy' };
+              decided = true; break;
+            }
+            var fails = failedReports(ltask);
+            if (fails >= 3) {
+              next = { phase: ph.id, step: 'blocked', ticket: sd.ticket || '', task: ltask.id, reason: 'ba lần báo lỗi' };
+              decided = true; break;
+            }
+            if (fails > 0) {
+              var rep = lastReport(ltask);
+              next = { phase: ph.id, step: 'repair', ticket: sd.ticket || '', task: ltask.id, reason: rep && rep.summary ? truncate(rep.summary, 120) : 'báo cáo lỗi' };
+              decided = true; break;
+            }
+            next = { phase: ph.id, step: 'dispatch', ticket: sd.ticket || '', task: ltask.id, reason: 'sẵn sàng để chạy' };
+            decided = true; break;
+          }
+          if (!decided) {
+            next = { phase: ph.id, step: 'dispatch', reason: 'chưa rõ seed của pha' };
+          }
+          if (next) break;
+        }
+        if (ph.state === 'built') {
+          var missingGates = GATES.filter(function (g) { return ph.gates[g] !== 'passed'; });
+          next = {
+            phase: ph.id, step: 'review-qa',
+            ticket: ph.phase_ticket || '',
+            reason: 'cổng của pha chưa ghi: ' + missingGates.join(', ')
+          };
+          break;
+        }
+      }
+    }
+    if (!next) next = { step: 'finish', reason: 'mọi pha đã giao xong' };
+
+    // Render header
+    titleEl.textContent = parentTicket.exists ? parentTicket.title : (project && project.outcome ? truncate(project.outcome, 80) : rawId);
+    document.title = titleEl.textContent + ' — 2build Team';
+    outcomeEl.textContent = (project && project.outcome) ? project.outcome : 'Chưa có kết quả dự án trong project.json.';
+    if (!project || !project.outcome) outcomeEl.hidden = true;
+
+    var deliveredCount = phases.filter(function (p) { return p.state === 'delivered'; }).length;
+    var ticketIds = [];
+    phases.forEach(function (p) {
+      if (p.phase_ticket) ticketIds.push(p.phase_ticket);
+      p.seeds.forEach(function (s) { if (s.ticket) ticketIds.push(s.ticket); });
+    });
+    ticketIds = ticketIds.filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var openCount = 0;
+    for (var ci = 0; ci < ticketIds.length; ci++) {
+      var td = ticketCache[ticketIds[ci]];
+      var st = td && td.exists ? td.status : '';
+      if (!td || !td.exists || (st !== 'done' && st !== 'cancelled' && st !== 'duplicate')) openCount++;
+    }
+
+    factsRow.replaceChildren();
+    factsRow.appendChild(factCard('Pha đã giao', deliveredCount + ' / ' + phases.length));
+    factsRow.appendChild(factCard('Vé đang mở', String(openCount)));
+    factsRow.appendChild(factCard('Bước kế tiếp', (NEXT_LABEL[next.step] || next.step) + (next.phase ? ' · pha ' + next.phase : '')));
+
+    // Phases
+    phasesEl.replaceChildren();
+    if (!phases.length) {
+      var ep = el('div', 'panel');
+      ep.appendChild(emptyPanel('Chưa có pha nào trong dự án này.'));
+      phasesEl.appendChild(ep);
+    }
+    phases.forEach(function (ph) {
+      var card = el('article', 'panel');
+      var head = el('div', 'phase-head');
+      var left = el('div');
+      left.appendChild(el('div', 'phase-title', (ph.title || ph.id) + ' · pha ' + ph.id));
+      if (ph.phase_ticket) {
+        var ptLine = el('div', 'meta', 'Vé pha: ');
+        ptLine.appendChild(ticketLink(ph.phase_ticket, ph.phase_ticket + (ph.phaseTitle ? ' · ' + ph.phaseTitle : '')));
+        left.appendChild(ptLine);
+      } else {
+        left.appendChild(el('div', 'meta', 'Vé pha: chưa gắn'));
+      }
+      head.appendChild(left);
+      var chip = el('span', 'chip ' + (PHASE_STATE_TONE[ph.state] || 'tone-wait'));
+      chip.textContent = ph.state + ' · ' + (PHASE_STATE_LABEL[ph.state] || ph.state);
+      head.appendChild(chip);
+      card.appendChild(head);
+
+      card.appendChild(gateChips(ph.gates));
+      card.appendChild(el('p', 'meta', 'Chế độ phát hành: ' + ph.release));
+
+      if (!ph.seeds.length) {
+        card.appendChild(el('p', 'empty-msg', 'Pha này chưa có seed hay vé nào.'));
+      } else {
+        ph.seeds.forEach(function (s) {
+          var row = el('div', 'seed');
+          var line = el('div', 'seed-line');
+          line.appendChild(el('span', 'mono', s.key));
+          if (s.ticket) line.appendChild(ticketLink(s.ticket, s.ticket));
+          var stat = s.missing ? 'không thấy vé' : (s.status || '—');
+          var sc = el('span', 'chip ' + (s.missing ? 'tone-bad' : statusTone(s.status)));
+          sc.textContent = s.missing ? stat : (stat + (STATUS_LABEL[s.status] ? ' · ' + STATUS_LABEL[s.status] : ''));
+          line.appendChild(sc);
+          if (s.finished) line.appendChild(el('span', 'chip tone-ok', 'đã xong'));
+          row.appendChild(line);
+
+          if (s.title) row.appendChild(el('div', 'meta', s.title));
+
+          if (s.task) {
+            var taskLine = 'Task ' + s.task.id + ' · ' + (TASK_STATE_LABEL[s.task.state] || s.task.state || '?');
+            var ds = Array.isArray(s.task.dispatches) ? s.task.dispatches : [];
+            var openD = null;
+            for (var d = 0; d < ds.length; d++) if (ds[d] && ds[d].state === 'open') openD = ds[d];
+            var last = lastReport(s.task);
+            if (openD) taskLine += ' · dispatch ' + openD.id + ' đang mở';
+            row.appendChild(el('div', 'meta', taskLine));
+            if (last) {
+              row.appendChild(el('div', 'meta',
+                'Báo cáo gần nhất: ' + (last.outcome || '?') + (last.summary ? ' · ' + truncate(last.summary, 140) : '') +
+                (last.at ? ' · ' + fmtTime(last.at) : '')));
+            }
+          } else {
+            row.appendChild(el('div', 'meta', 'Chưa có task cho vé này.'));
+          }
+          card.appendChild(row);
+        });
+      }
+      phasesEl.appendChild(card);
+    });
+
+    // Readiness for the next step
+    readinessEl.replaceChildren();
+    var nextPhase = null;
+    phases.forEach(function (p) { if (p.id === next.phase) nextPhase = p; });
+    var readinessAction =
+      next.step === 'finish' ? 'finish' :
+      next.step === 'review-qa' ? 'integrate' :
+      (next.step === 'open' || next.step === 'dispatch' || next.step === 'wait' || next.step === 'repair' || next.step === 'blocked') ? 'dispatch' :
+      'dispatch';
+    var reasons = readinessReasons(readinessAction, nextPhase, phases, function (id) {
+      var found = 'none';
+      phases.forEach(function (p) { if (p.id === id) found = p.release; });
+      return found;
+    });
+
+    var nextLine = el('p', 'meta',
+      'Bước kế tiếp: ' + (NEXT_LABEL[next.step] || next.step) +
+      (next.phase ? ' · pha ' + next.phase : '') +
+      (next.ticket ? ' · vé ' + next.ticket : '') +
+      (next.task ? ' · task ' + next.task : '') +
+      (next.reason ? ' — ' + next.reason : ''));
+    readinessEl.appendChild(nextLine);
+    readinessEl.appendChild(el('p', 'meta', 'Kiểm tra cho hành động «' + readinessAction + '»' + (nextPhase ? ' ở pha ' + nextPhase.id : '') + ':'));
+    if (!reasons.length) {
+      readinessEl.appendChild(el('p', 'empty-msg', 'Không có lý do cản trở.'));
+    } else {
+      var ul = el('ul', 'plain');
+      reasons.forEach(function (r) { ul.appendChild(el('li', null, r)); });
+      readinessEl.appendChild(ul);
+    }
+
+    // Problems
+    problemsEl.replaceChildren();
+    var uniq = problems.filter(function (p, i, a) { return a.indexOf(p) === i; });
+    if (!uniq.length) {
+      problemsEl.appendChild(emptyPanel('Không có vấn đề nào được ghi nhận.'));
+    } else {
+      var pul = el('ul', 'plain');
+      uniq.forEach(function (p) { pul.appendChild(el('li', null, p)); });
+      problemsEl.appendChild(pul);
+    }
+
+    // Workers
+    workersEl.replaceChildren();
+    if (!tasks.length) {
+      workersEl.appendChild(emptyPanel('Chưa có task nào.'));
+    } else {
+      tasks.forEach(function (t) {
+        var w = el('div', 'worker');
+        var wh = el('div', 'worker-head');
+        var left = el('div');
+        var name = 'Task ' + (t.id || '?');
+        left.appendChild(el('span', 'phase-title', name));
+        left.appendChild(el('span', 'meta', ' · ' + (t.kind || '?') + ' · '));
+        if (t.ticket) left.appendChild(ticketLink(t.ticket));
+        wh.appendChild(left);
+        var tstate = t.state || 'created';
+        var tc = el('span', 'chip ' + (tstate === 'done' ? 'tone-ok' : tstate === 'failed' ? 'tone-bad' : tstate === 'launched' ? 'tone-work' : 'tone-wait'));
+        tc.textContent = tstate + (TASK_STATE_LABEL[tstate] ? ' · ' + TASK_STATE_LABEL[tstate] : '');
+        wh.appendChild(tc);
+        w.appendChild(wh);
+
+        var ds = Array.isArray(t.dispatches) ? t.dispatches : [];
+        if (!ds.length) {
+          w.appendChild(el('p', 'meta', 'Chưa có dispatch nào.'));
+        } else {
+          ds.forEach(function (d) {
+            if (!d) return;
+            var box = el('div', 'dispatch');
+            var route = d.route || {};
+            box.appendChild(el('div', null, 'Dispatch ' + (d.id || '?') + ' · ' + (d.state || '?') +
+              (route.agent ? ' · agent ' + route.agent : '') +
+              (route.profile ? ' · ' + route.profile : '') +
+              (d.launched_at ? ' · ' + fmtTime(d.launched_at) : '')));
+            if (d.report) {
+              var rep = d.report;
+              box.appendChild(el('div', null, 'Báo cáo: ' + (rep.outcome || '?') + (rep.summary ? ' · ' + rep.summary : '') + (rep.at ? ' · ' + fmtTime(rep.at) : '')));
+              if (rep.gate) box.appendChild(el('div', null, 'Cổng: ' + rep.gate));
+            }
+            w.appendChild(box);
+          });
+        }
+        workersEl.appendChild(w);
+      });
+    }
+
+    contentEl.hidden = false;
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{"event":"created","actor":"bbs-local","input":"Build Android Lịch Vạn Niên & Gia Phả Việt app"}
+{"event":"status_set","actor":"bbs-local","from":"triage","to":"in_progress"}
+{"event":"pointer_set","actor":"bbs-local","field":"ticket_size","value":"L"}
+
+{"event":"checkpoint_refreshed","actor":"bbs-local","revision":2,"step":"handoff"}
+{"event":"handoff_added","actor":"bbs-local","skill":"implement","status":"done_with_concerns","file":"handoffs/001-implement.md"}
+{"event":"verification_begin","actor":"bbs-local","gate":"review-pr","attempt":"va-7c3f1a92"}
+{"event":"review_set","actor":"bbs-local","skill":"review-pr"}
+{"event":"verification_record","actor":"bbs-local","gate":"review-pr","attempt":"va-7c3f1a92","outcome":"limited"}
+{"event":"verification_begin","actor":"bbs-local","gate":"qa","attempt":"va-2d9e4b61"}
+{"event":"review_set","actor":"bbs-local","skill":"qa"}
+{"event":"verification_record","actor":"bbs-local","gate":"qa","attempt":"va-2d9e4b61","outcome":"limited"}
+{"event":"status_set","actor":"bbs-local","from":"in_progress","to":"in_review"}
+{"event":"phase_set","actor":"bbs-local","phase":"handoff"}
