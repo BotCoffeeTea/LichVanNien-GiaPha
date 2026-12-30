@@ -43,17 +43,20 @@
       <text x="42" y="318">19</text><text x="83" y="318">20</text><text x="124" y="318">21</text><text x="165" y="318">22</text><text x="206" y="318">23</text><text x="247" y="318">24</text><text x="288" y="318" fill="#A52624">25</text>
       <text x="42" y="356">26</text><text x="83" y="356">27</text><text x="124" y="356">28</text><text x="165" y="356">29</text>
     </g>
-    <rect x="14" y="404" width="302" height="108" rx="14" fill="#F8F0DC" stroke="#BDA77D"/>
-    <rect x="14" y="404" width="5" height="108" rx="2.5" fill="#A52624"/>
-    <text x="30" y="430" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" font-weight="700" fill="#806D53">NGÀY ĐANG CHỌN</text>
-    <text x="30" y="482" font-family="'Noto Serif',Georgia,serif" font-size="44" font-weight="700" fill="#172D49">10</text>
-    <text x="88" y="450" font-family="'Noto Serif',Georgia,serif" font-size="13" font-weight="700" fill="#102239">Mùng 1 Tết Nguyên Đán</text>
-    <text x="88" y="468" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#76502F">Thứ Bảy · Tháng 2, 2024</text>
-    <text x="88" y="486" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#172D49">Ngày Giáp Thìn · Tiết Lập xuân</text>
-    <text x="30" y="504" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#A52624">Xem chi tiết ngày →</text>
-    <rect x="14" y="522" width="302" height="30" rx="10" fill="#F3E7CA" stroke="#BDA77D"/>
-    <text x="26" y="541" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#102239">24/02 · Rằm tháng Giêng</text>
-    <rect y="550" width="330" height="14" fill="#F8F0DC"/>
+    <rect x="14" y="398" width="302" height="106" rx="14" fill="#F8F0DC" stroke="#BDA77D"/>
+    <rect x="14" y="398" width="5" height="106" rx="2.5" fill="#A52624"/>
+    <text x="30" y="420" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" font-weight="700" fill="#806D53">NGÀY ĐANG CHỌN</text>
+    <text x="30" y="470" font-family="'Noto Serif',Georgia,serif" font-size="42" font-weight="700" fill="#172D49">10</text>
+    <text x="88" y="440" font-family="'Noto Serif',Georgia,serif" font-size="13" font-weight="700" fill="#102239">Mùng 1 Tết Nguyên Đán</text>
+    <text x="88" y="457" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#76502F">Thứ Bảy · Tháng 2, 2024</text>
+    <text x="88" y="474" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#172D49">Ngày Giáp Thìn · Tiết Lập xuân</text>
+    <text x="30" y="494" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#A52624">Xem chi tiết ngày →</text>
+    <rect x="14" y="512" width="302" height="28" rx="10" fill="#F3E7CA" stroke="#BDA77D"/>
+    <text x="26" y="530" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#102239">24/02 · Rằm tháng Giêng</text>
+    <rect y="540" width="330" height="24" fill="#F8F0DC"/><path d="M0 540h330" stroke="#BDA77D"/>
+    <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" font-weight="600" text-anchor="middle">
+      <text x="33" y="556" fill="#A52624">Lịch</text><text x="99" y="556" fill="#172D49">Gia phả</text><text x="165" y="556" fill="#172D49">Sự kiện</text><text x="231" y="556" fill="#172D49">Văn khấn</text><text x="297" y="556" fill="#172D49">Cài đặt</text>
+    </g>
   </g>
   <text x="223" y="1036" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" fill="#172D49">A01 · Lịch tháng</text>
 
@@ -68,12 +71,12 @@
     <text x="196" y="115" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#F8F0DC">Cây gia phả</text>
     <rect x="12" y="138" width="306" height="302" rx="14" fill="#F3E7CA" stroke="#BDA77D"/>
     <g fill="none" stroke="#76502F" stroke-width="1.5" opacity=".75">
-      <path d="M165 250v22M165 272h-72v22M165 272h72v22M165 294v18M93 336h40v24M241 336h-40v24"/>
+      <path d="M165 250v22M80 272h170M80 272v22M250 272v22M80 336v24M250 336v24M67 360h191M67 360v24M160 360v24M258 360v24"/>
     </g>
-    <rect x="112" y="202" width="106" height="48" rx="11" fill="#F8F0DC" stroke="#A52624" stroke-width="2"/>
-    <circle cx="132" cy="226" r="12" fill="#A52624"/><text x="132" y="230" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" font-weight="700" fill="#F8F0DC">NT</text>
-    <text x="150" y="222" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="700" fill="#102239">Nguyễn Văn Tổ</text>
-    <text x="150" y="236" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#806D53">Đời 1</text>
+    <rect x="100" y="202" width="130" height="48" rx="11" fill="#F8F0DC" stroke="#A52624" stroke-width="2"/>
+    <circle cx="120" cy="226" r="12" fill="#A52624"/><text x="120" y="230" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" font-weight="700" fill="#F8F0DC">NT</text>
+    <text x="138" y="222" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" font-weight="700" fill="#102239">Nguyễn Văn Tổ</text>
+    <text x="138" y="236" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#806D53">Đời 1</text>
     <rect x="28" y="294" width="104" height="42" rx="10" fill="#F8F0DC" stroke="#BDA77D"/>
     <text x="80" y="312" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#102239">Nguyễn Văn An</text>
     <text x="80" y="326" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#806D53">Đời 2</text>

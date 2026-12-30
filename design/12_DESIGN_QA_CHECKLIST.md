@@ -6,6 +6,8 @@
 - Chấm theo 7 tiêu chí, tối đa 100 điểm; mỗi màn hình phải đạt **≥ 90**.
 - Đây là **tự chấm thiết kế** trên mockup vector; khi triển khai Compose phải kiểm tra lại trên thiết bị/emulator (ảnh chụp màn hình, font scale, dark mode, bàn phím).
 - Các mục chưa kiểm tra được trên thiết bị thật được ghi rõ bên dưới, không tuyên bố đã kiểm chứng runtime.
+- Đã mở và xem trực tiếp các tệp SVG qua trình duyệt (raw GitHub) ở bước QA vector: A01, D03 và 4 bảng preview; các lỗi tràn chữ/chồng lớp phát hiện được đã sửa và xem lại (xem mục 7).
+- Lưu ý kỹ thuật: raw.githubusercontent.com chặn `<image href="...">` trỏ ra ngoài nên toàn bộ preview đã được vẽ lại self-contained (không tham chiếu ảnh ngoài).
 
 ## 2. Bảng điểm từng màn hình
 
@@ -84,7 +86,19 @@
 - [ ] Kiểm tra memory/bitmap khi tạo ảnh 1080×2400.
 - [ ] Kiểm tra APK trên Xiaomi/Redmi/POCO Android 13 nếu có thiết bị.
 
-## 7. Visual QA cần làm trên thiết bị/emulator
+## 7. Visual QA
+
+### 7.1 Đã kiểm tra trên bản vẽ vector (trình duyệt, qua raw GitHub)
+
+- [x] A01 Lịch tháng: chụp và xem lại; đã sửa thẻ "Sắp tới" chồng lên bottom navigation (giảm chiều cao thẻ, dời tiêu đề lên).
+- [x] D03 Đọc văn khấn: chụp và xem lại; đã reflow nội dung văn khấn (13.2px, 21px dòng) để không tràn mép phải.
+- [x] `design/previews/all-screens-overview.svg`: viết lại self-contained (26 tile vẽ trực tiếp), đã chụp toàn bộ 3/4 chiều cao và kiểm tra không có tile trắng.
+- [x] `design/previews/heritage-overview.svg`: self-contained, đã sửa nút gốc cây gia phả bị cắt tên, đường nối thế hệ và thẻ "Ngày đang chọn" bị cắt chữ.
+- [x] `design/previews/wallpaper-collection.svg`: self-contained, hiển thị đủ 4 mẫu ảnh lịch.
+- [x] `design/previews/dark-mode-board.svg`: self-contained, đã sửa thẻ "Sắp tới" bị bottom navigation che và bổ sung hoạ tiết logo trên nền đỏ son.
+- [x] 3 texture `.webp` (paper_background, paper_card, paper_detail) được xuất tự động bởi GitHub Actions và nằm trong `design/assets/paper/`.
+
+### 7.2 Cần làm trên thiết bị/emulator (sau khi dựng Compose)
 
 Các mục sau **chưa thể chạy** trong môi trường thiết kế hiện tại (không có Android SDK/emulator trên thiết bị):
 
@@ -105,3 +119,4 @@ Các mục sau **chưa thể chạy** trong môi trường thiết kế hiện t
 4. B01 cần nguồn tên dòng họ/câu giới thiệu; nếu chưa có, hiển thị tiêu đề trung tính.
 5. C02 là màn hình mới; nếu không muốn thêm route, có thể dùng bottom sheet chi tiết thay thế.
 6. Chưa có tính năng yêu thích văn khấn, sao lưu/khôi phục, chính sách riêng tư dạng màn hình; không thiết kế chúng như tính năng đang hoạt động.
+7. `design/showcase.html` chưa được xem trực tiếp trên trình duyệt trong phiên này (raw GitHub trả HTML dạng văn bản); cần mở qua host tĩnh/preview. Trang dùng font Google Fonts (Noto Serif, Be Vietnam Pro) và đường dẫn ảnh tương đối nên cần mạng khi xem.
