@@ -40,10 +40,11 @@ class SettingsViewModel(
     }
 
     fun runWallpaperNow(onResult: (String) -> Unit) {
+        val previousStamp = WallpaperWorkScheduler.lastRunStamp(context)
         WallpaperWorkScheduler.enqueueNow(context, force = true)
         onResult("Đã yêu cầu cập nhật ảnh lịch hôm nay.")
         viewModelScope.launch {
-            WallpaperWorkScheduler.awaitNowFinished(context)
+            WallpaperWorkScheduler.awaitRunFinished(context, previousStamp)
             repository.refreshWallpaperStatus()
             _workStatus.value = WallpaperWorkScheduler.workStatus(context)
         }
@@ -56,7 +57,6 @@ class SettingsViewModel(
             WallpaperWorkScheduler.enqueueNow(context)
             onResult("Đã bật tự đổi ảnh lịch mỗi ngày.")
         } else {
-            WallpaperWorkScheduler.enqueueNow(context)
             onResult("Đã tắt tự đổi ảnh lịch.")
         }
         refreshWallpaperStatus()

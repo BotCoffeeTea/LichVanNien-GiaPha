@@ -29,7 +29,7 @@ class DailyWallpaperWorker(
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = LocalDate.now().toString()
         if (!force && prefs.getString(KEY_LAST_DATE, null) == today) return Result.success()
-        return try {
+        val outcome = try {
             app.container.eventRepository.refresh()
             val result = app.container.wallpaperService.generateAndSet()
             if (!result.lockSet) {
@@ -45,12 +45,16 @@ class DailyWallpaperWorker(
         } catch (_: Throwable) {
             Result.retry()
         }
+        // Records that this run actually happened, so the UI can wait for it instead of guessing.
+        prefs.edit().putLong(KEY_LAST_RUN, System.currentTimeMillis()).apply()
+        return outcome
     }
 
     companion object {
         const val PREFS = "daily_wallpaper"
         const val KEY_LAST_DATE = "last_date"
         const val KEY_LAST_RESULT = "last_result"
+        const val KEY_LAST_RUN = "last_run"
         const val KEY_FORCE = "force"
     }
 }
@@ -87,25 +91,32 @@ object WallpaperWorkScheduler {
         )
     }
 
-    /** Waits (bounded) for the forced one-time run to finish so the UI can refresh real state. */
-    suspend fun awaitNowFinished(context: Context, timeoutMs: Long = 10000L): Boolean =
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val deadline = System.currentTimeMillis() + timeoutMs
-            // Give WorkManager a moment to register the replaced request before polling.
-            Thread.sleep(400L)
-            while (System.currentTimeMillis() < deadline) {
-                val finished = runCatching {
-                    val infos = WorkManager.getInstance(context)
-                        .getWorkInfosForUniqueWork(UNIQUE_NOW)
-                        .get()
-                    val info = infos.firstOrNull()
-                    info != null && info.state.isFinished
-                }.getOrDefault(false)
-                if (finished) return@withContext true
-                Thread.sleep(350L)
+    /** Stamp of the last run that actually rendered a wallpaper, 0 when none has run yet. */
+    fun lastRunStamp(context: Context): Long =
+        context.applicationContext
+            .getSharedPreferences(DailyWallpaperWorker.PREFS, Context.MODE_PRIVATE)
+            .getLong(DailyWallpaperWorker.KEY_LAST_RUN, 0L)
+
+    /**
+     * Waits (bounded) until a run newer than [previousStamp] finishes, so the UI can refresh real
+     * state after a forced run instead of trusting a work state that may still be the old one.
+     */
+    suspend fun awaitRunFinished(
+        context: Context,
+        previousStamp: Long,
+        timeoutMs: Long = 15000L,
+    ): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val prefs = context.applicationContext
+            .getSharedPreferences(DailyWallpaperWorker.PREFS, Context.MODE_PRIVATE)
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (prefs.getLong(DailyWallpaperWorker.KEY_LAST_RUN, 0L) != previousStamp) {
+                return@withContext true
             }
-            false
+            Thread.sleep(200L)
         }
+        false
+    }
 
     /** Reads the real WorkManager state of the periodic daily wallpaper work. */
     suspend fun workStatus(context: Context): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

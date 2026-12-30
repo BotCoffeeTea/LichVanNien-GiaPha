@@ -1,14 +1,33 @@
 # Backlog
 
+## Tính năng còn lại
+
 - [ ] **Sao lưu và phục hồi dữ liệu gia phả/sự kiện** (R5, R7)
   Xuất một tệp JSON qua share sheet, nhập lại có xác nhận và kiểm tra trùng id.
-- [ ] **Ảnh lịch theo bộ màu và tỉ lệ màn hình** (R10)
-  Chọn 3 phong cách (giấy dó, xanh rêu, đêm trăng) và crop theo tỉ lệ 9:16 / 19.5:9 / 20:9.
+- [ ] **Cắt ảnh lịch theo tỉ lệ màn hình** (R10)
+  Mẫu ảnh đã có 4 phong cách (Giấy dó, Hoàng gia, Đông Sơn, Tối giản); còn thiếu chọn tỉ lệ 9:16 / 19.5:9 / 20:9 khi xuất ảnh.
 - [ ] **Nhắc giỗ từ thành viên gia phả** (R5, R7)
   Khi thành viên có ngày mất, tạo nhanh sự kiện giỗ âm lịch và chọn người được nhắc.
 - [ ] **Tìm kiếm và lọc nâng cao** (R6, R7, R9)
-  Lọc thành viên theo thế hệ/năm sinh; lọc sự kiện theo tháng/loại; lọc văn khấn theo dịp.
+  Đã có lọc thành viên theo giới/đã mất, lọc sự kiện theo trạng thái/loại, lọc văn khấn theo dịp; còn thiếu lọc thành viên theo thế hệ/năm sinh và lọc sự kiện theo tháng.
 - [ ] **Widget lịch âm 4×2** (R1, R2)
   Widget hiển thị ngày dương, ngày âm, can chi và mở app khi chạm.
 - [ ] **Xuất cây gia phả thành ảnh/PDF** (R6)
   Chia sẻ cây nhiều thế hệ với tiêu đề dòng họ và ngày lập.
+
+## Kiểm tra trên thiết bị (on-device QA)
+
+Chưa chạy trên máy thật trong môi trường hiện tại (không có thiết bị/emulator); CI chỉ build APK và chạy unit test JVM. Khi có máy Xiaomi/Redmi/POCO chạy Android 13, làm theo thứ tự sau:
+
+- [ ] Cài APK debug, mở app: nền giấy dó hiển thị, thanh trên navy, 5 tab dưới (Lịch, Gia phả, Sự kiện, Văn khấn, Cài đặt), không có chữ tràn.
+- [ ] **Lịch**: chuyển tháng bằng ‹ ›, mở hộp chọn tháng/năm, chọn ngày và xem thẻ "Ngày đang chọn"; nút camera mở màn ảnh lịch; "Sắp tới" chỉ hiện dữ liệu thật.
+- [ ] **Chi tiết ngày**: thẻ ngày lễ mở hộp "Ngày lễ"; "Giờ hoàng đạo" và gợi ý văn khấn mở đúng bài; "‹ Ngày trước"/"Ngày sau ›" đổi ngày liền mạch.
+- [ ] **Gia phả**: trạng thái rỗng hiện minh họa chùa; thêm thành viên đầu tiên; cây gia phả không tràn nhãn, zoom +/− và "Toàn cảnh" hoạt động; danh sách lọc Nam/Nữ/Đã mất; "Xem vị trí trong cây gia phả" từ hồ sơ mở đúng cây.
+- [ ] **Trình sửa thành viên**: không cho chọn cha/mẹ tạo vòng lặp; nút Hủy/Lưu nằm trên bàn phím khi bàn phím mở; xóa thành viên có hộp xác nhận.
+- [ ] **Sự kiện**: thêm sự kiện dương lịch và âm lịch, đặt nhắc trước/giờ nhắc, bật/tắt switch trên thẻ; chi tiết sự kiện sửa và xóa được; sau khi lưu kiểm tra thông báo thật.
+- [ ] **Văn khấn**: tìm theo từ khóa, lọc theo dịp, mở chi tiết, đổi cỡ chữ A−/A+, sao chép và chia sẻ qua ứng dụng khác.
+- [ ] **Ảnh lịch**: xem trước đúng mẫu đang chọn, "Đổi mẫu ảnh" hiện 4 ảnh xem trước thật, "Dùng mẫu này" đổi mẫu; "Đặt làm màn hình khóa" xin quyền đặt hình nền; "Lưu ảnh vào thư viện" lưu vào MediaStore.
+- [ ] **Tự động đổi ảnh**: bật switch, "Chạy cập nhật ngay" cập nhật trạng thái thật; trên Xiaomi bật Tự khởi động và tắt tối ưu pin để WorkManager chạy sau reboot.
+- [ ] **Quyền**: cấp/từ chối quyền thông báo Android 13, cấp "Báo thức chính xác", trạng thái đổi đúng sau khi quay lại app.
+- [ ] **Giao diện**: đổi Sáng/Tối/Theo hệ thống, khởi động lại app vẫn giữ lựa chọn; nền giấy chỉ ở chế độ Sáng.
+- [ ] **Dữ liệu**: thêm/sửa/xóa thành viên, sự kiện và khởi động lại app vẫn còn nguyên; không có dữ liệu tự bịa thêm.
