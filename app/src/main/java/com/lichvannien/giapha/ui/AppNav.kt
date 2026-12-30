@@ -352,7 +352,8 @@ private fun AppBottomBar(
     val dark = LocalDarkTheme.current
     val inactiveTint = if (dark) DarkSecondaryText else NavyBlue
     Surface(
-        color = MaterialTheme.colorScheme.surface,
+        color = if (dark) MaterialTheme.colorScheme.surface
+        else MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 0.dp,
     ) {
