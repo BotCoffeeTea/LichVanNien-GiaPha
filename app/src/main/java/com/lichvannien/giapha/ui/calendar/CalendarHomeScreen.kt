@@ -26,7 +26,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,13 +58,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.CalendarFormat
 import com.lichvannien.giapha.core.calendar.DayInfo
 import com.lichvannien.giapha.core.calendar.HolidayOccurrence
+import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
 import com.lichvannien.giapha.ui.components.SectionTitle
-import com.lichvannien.giapha.ui.theme.Gold
-import com.lichvannien.giapha.ui.theme.Jade
-import com.lichvannien.giapha.ui.theme.JadeDeep
+import com.lichvannien.giapha.ui.theme.AntiquePaper
+import com.lichvannien.giapha.ui.theme.CinnabarRed
+import com.lichvannien.giapha.ui.theme.DeepNavy
+import com.lichvannien.giapha.ui.theme.LightPaper
+import com.lichvannien.giapha.ui.theme.NavyBlue
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -72,7 +75,6 @@ import java.time.YearMonth
 fun CalendarHomeScreen(
     viewModel: CalendarViewModel,
     onOpenDay: (LocalDate) -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenWallpaper: () -> Unit,
     onOpenPrayers: () -> Unit,
     onAddEvent: (LocalDate) -> Unit,
@@ -94,14 +96,16 @@ fun CalendarHomeScreen(
     val upcomingHolidays = remember(today) { viewModel.upcomingHolidays(today, 3) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = "Lịch Vạn Niên",
-                subtitle = "Gia Phả Việt",
+                subtitle = "GÌN GIỮ TRUYỀN THỐNG",
+                style = HeritageTopBarStyle.Navy,
+                emblem = true,
                 actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Cài đặt")
+                    IconButton(onClick = onOpenWallpaper) {
+                        Icon(Icons.Outlined.Wallpaper, contentDescription = "Ảnh lịch màn hình khóa")
                     }
                 },
             )
@@ -195,19 +199,19 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().clip(shape).clickable(onClick = onClick),
         shape = shape,
-        color = JadeDeep,
+        color = DeepNavy,
     ) {
         Box(
             Modifier
-                .background(Brush.linearGradient(listOf(JadeDeep, Jade)))
+                .background(Brush.linearGradient(listOf(NavyBlue, DeepNavy)))
                 .drawBehind {
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.07f),
+                        color = AntiquePaper.copy(alpha = 0.10f),
                         radius = size.minDimension * 0.55f,
                         center = Offset(size.width * 0.92f, size.height * 0.05f),
                     )
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.05f),
+                        color = CinnabarRed.copy(alpha = 0.16f),
                         radius = size.minDimension * 0.42f,
                         center = Offset(size.width * 0.05f, size.height * 1.0f),
                     )
@@ -219,14 +223,14 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
                     Text(
                         text = "HÔM NAY",
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.78f),
+                        color = LightPaper.copy(alpha = 0.78f),
                         letterSpacing = 1.4.sp,
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = info.weekday,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.78f),
+                        color = LightPaper.copy(alpha = 0.78f),
                     )
                 }
                 Spacer(Modifier.height(6.dp))
@@ -234,7 +238,7 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
                     Text(
                         text = info.date.dayOfMonth.toString(),
                         style = MaterialTheme.typography.displayLarge,
-                        color = Color.White,
+                        color = LightPaper,
                         fontSize = 70.sp,
                         lineHeight = 72.sp,
                     )
@@ -243,23 +247,23 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
                         Text(
                             text = "${info.lunar.day}/${info.lunar.month} âm${if (info.lunar.isLeapMonth) " nhuận" else ""}",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color.White,
+                            color = LightPaper,
                         )
                         Text(
                             text = "Tháng ${info.date.monthValue} · ${info.date.year}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.78f),
+                            color = LightPaper.copy(alpha = 0.78f),
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = "Ngày ${info.dayCanChi}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.95f),
+                            color = LightPaper.copy(alpha = 0.95f),
                         )
                         Text(
                             text = "Tiết ${info.solarTerm} · ${info.monthCanChi}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.78f),
+                            color = LightPaper.copy(alpha = 0.78f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -268,8 +272,8 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
                 if (info.holidays.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     Surface(
-                        color = Color.White.copy(alpha = 0.15f),
-                        contentColor = Color.White,
+                        color = CinnabarRed,
+                        contentColor = LightPaper,
                         shape = MaterialTheme.shapes.small,
                     ) {
                         Text(
@@ -286,20 +290,20 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
                     Text(
                         text = "Xem chi tiết ngày",
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.9f),
+                        color = LightPaper.copy(alpha = 0.9f),
                     )
                     Spacer(Modifier.width(4.dp))
                     Icon(
                         Icons.Outlined.ChevronRight,
                         contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.9f),
+                        tint = LightPaper.copy(alpha = 0.9f),
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = "Giờ tốt: ${info.auspiciousHours.take(3).joinToString(" · ") { it.branch }}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.72f),
+                        color = LightPaper.copy(alpha = 0.72f),
                         maxLines = 1,
                     )
                 }
@@ -347,7 +351,7 @@ private fun QuickAction(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(22.dp),
             )
             Text(
@@ -439,7 +443,7 @@ private fun HolidayCard(holiday: HolidayOccurrence, onClick: () -> Unit) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Pill("Ngày lễ", Gold)
+            Pill("Ngày lễ")
             Text(
                 text = holiday.holiday.name,
                 style = MaterialTheme.typography.titleMedium,

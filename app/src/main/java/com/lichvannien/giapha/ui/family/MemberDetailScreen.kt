@@ -54,7 +54,7 @@ fun MemberDetailScreen(
     val member = remember(memberId, members) { members.firstOrNull { it.id == memberId } }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = "Thành viên",

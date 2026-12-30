@@ -15,7 +15,7 @@ object Routes {
     const val Settings = "settings"
     const val Wallpaper = "wallpaper"
 
-    val mainRoutes = setOf(Calendar, Family, Events, Prayers)
+    val mainRoutes = setOf(Calendar, Family, Events, Prayers, Settings)
 
     fun day(date: LocalDate): String = "day/$date"
 

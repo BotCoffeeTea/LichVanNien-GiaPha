@@ -43,6 +43,7 @@ import com.lichvannien.giapha.core.calendar.CalendarFormat
 import com.lichvannien.giapha.core.calendar.DayInfo
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.model.Event
+import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
@@ -67,12 +68,13 @@ fun DayDetailScreen(
     val prayer = remember(date) { suggestPrayer(info) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = CalendarFormat.solar(date),
                 subtitle = CalendarFormat.weekday(date),
                 onBack = onBack,
+                style = HeritageTopBarStyle.Red,
             )
         },
     ) { padding ->

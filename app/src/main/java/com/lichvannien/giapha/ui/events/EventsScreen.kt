@@ -41,6 +41,7 @@ import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.data.model.EventKind
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.EmptyState
+import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import java.time.LocalDate
@@ -74,11 +75,12 @@ fun EventsScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = "Sự kiện",
                 subtitle = "${events.count { it.enabled }} đang bật · ${events.size} tổng cộng",
+                style = HeritageTopBarStyle.Red,
             )
         },
         floatingActionButton = {

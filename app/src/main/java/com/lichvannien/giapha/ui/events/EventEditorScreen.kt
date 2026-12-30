@@ -65,7 +65,7 @@ fun EventEditorScreen(
 
     if (eventId != null && existing == null) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = { LichTopBar("Sự kiện", onBack = onBack) },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
@@ -190,7 +190,7 @@ fun EventEditorScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = if (existing == null) "Thêm sự kiện" else "Sửa sự kiện",

@@ -37,11 +37,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.ErrorState
+import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
-import com.lichvannien.giapha.ui.theme.Gold
+import com.lichvannien.giapha.ui.theme.InkBrown
 import kotlinx.coroutines.launch
 
 @Composable
@@ -74,13 +75,14 @@ fun PrayerDetailScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             LichTopBar(
                 title = "Văn khấn",
                 subtitle = prayer?.occasion,
                 onBack = onBack,
+                style = HeritageTopBarStyle.Paper,
                 actions = {
                     if (prayer != null) {
                         IconButton(onClick = { share() }) {
@@ -108,7 +110,7 @@ fun PrayerDetailScreen(
             ) {
                 item {
                     SectionCard {
-                        Pill(prayer.occasion, Gold)
+                        Pill(prayer.occasion, InkBrown)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = prayer.title,

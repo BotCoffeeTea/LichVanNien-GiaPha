@@ -16,11 +16,11 @@ import java.time.LocalDate
 data class WallpaperEvent(val title: String, val date: LocalDate)
 
 object WallpaperRenderer {
-    private const val PAPER = 0xFFF7F2E8.toInt()
-    private const val INK = 0xFF1C2A24.toInt()
-    private const val JADE = 0xFF2F6B55.toInt()
-    private const val GOLD = 0xFF8E611F.toInt()
-    private const val MUTED = 0xFF6E786F.toInt()
+    private const val PAPER = 0xFFE8D5AE.toInt()
+    private const val INK = 0xFF102239.toInt()
+    private const val JADE = 0xFF172D49.toInt()
+    private const val GOLD = 0xFFA52624.toInt()
+    private const val MUTED = 0xFF76502F.toInt()
 
     private val quotes = listOf(
         "Mỗi ngày là một khởi đầu, an lành ở trong tâm.",
@@ -52,14 +52,14 @@ object WallpaperRenderer {
             width * 0.86f,
             height * 0.12f,
             width * 0.60f,
-            intArrayOf(0x183B7D63, 0x00F7F2E8),
+            intArrayOf(0x1FD3B887, 0x00E8D5AE),
             null,
             Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(width * 0.86f, height * 0.10f, width * 0.42f, paint)
         paint.shader = null
 
-        paint.color = 0x145C4B2E
+        paint.color = 0x1A76502F
         repeat(34) { index ->
             val y = 120f + index * (height - 240f) / 33f
             canvas.drawLine(margin, y, width - margin * 0.6f, y, paint)
@@ -110,9 +110,9 @@ object WallpaperRenderer {
         val holiday = dayInfo.holidays.firstOrNull()
         if (holiday != null) {
             val box = RectF(margin + 26f, 930f, width - margin * 0.65f, 1110f)
-            paint.color = 0x0F2F6B55
+            paint.color = 0x14A52624
             canvas.drawRoundRect(box, 28f, 28f, paint)
-            paint.color = 0x55B8863B
+            paint.color = 0x55D3B887
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 2f
             canvas.drawRoundRect(box, 28f, 28f, paint)
@@ -201,7 +201,7 @@ object WallpaperRenderer {
         quote: String,
     ) {
         val box = RectF(margin + 26f, top, width - margin * 0.65f, top + 150f)
-        paint.color = 0x0C2F6B55
+        paint.color = 0x1F172D49
         canvas.drawRoundRect(box, 28f, 28f, paint)
         textPaint.color = GOLD
         textPaint.textSize = 25f
@@ -235,7 +235,7 @@ object WallpaperRenderer {
             val left = margin + col * (chipWidth + gap)
             val chipTop = top + 22f + row * (chipHeight + 10f)
             val box = RectF(left, chipTop, left + chipWidth - 4f, chipTop + chipHeight)
-            paint.color = 0x0C1C2A24
+            paint.color = 0x14102239
             canvas.drawRoundRect(box, 18f, 18f, paint)
             textPaint.color = INK
             textPaint.textSize = 27f

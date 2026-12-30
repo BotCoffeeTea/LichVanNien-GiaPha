@@ -64,7 +64,7 @@ fun MemberEditorScreen(
 
     if (memberId != null && existing == null) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = { LichTopBar("Thành viên", onBack = onBack) },
         ) { padding ->
             if (loaded) {
@@ -155,7 +155,7 @@ fun MemberEditorScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = if (existing == null) "Thêm thành viên" else "Sửa thành viên",

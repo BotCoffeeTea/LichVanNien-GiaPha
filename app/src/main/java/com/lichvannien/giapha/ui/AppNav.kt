@@ -1,25 +1,48 @@
 package com.lichvannien.giapha.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -31,6 +54,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.lichvannien.giapha.AppContainer
+import com.lichvannien.giapha.R
 import com.lichvannien.giapha.ui.calendar.CalendarHomeScreen
 import com.lichvannien.giapha.ui.calendar.CalendarViewModel
 import com.lichvannien.giapha.ui.calendar.DayDetailScreen
@@ -46,6 +70,9 @@ import com.lichvannien.giapha.ui.prayers.PrayerListScreen
 import com.lichvannien.giapha.ui.prayers.PrayerViewModel
 import com.lichvannien.giapha.ui.settings.SettingsScreen
 import com.lichvannien.giapha.ui.settings.SettingsViewModel
+import com.lichvannien.giapha.ui.theme.DarkSecondaryText
+import com.lichvannien.giapha.ui.theme.LocalDarkTheme
+import com.lichvannien.giapha.ui.theme.NavyBlue
 import com.lichvannien.giapha.ui.wallpaper.WallpaperScreen
 import com.lichvannien.giapha.ui.wallpaper.WallpaperViewModel
 import java.time.LocalDate
@@ -61,6 +88,7 @@ private val bottomDestinations = listOf(
     BottomDestination(Routes.Family, "Gia phả", Icons.Outlined.AccountTree),
     BottomDestination(Routes.Events, "Sự kiện", Icons.Outlined.Event),
     BottomDestination(Routes.Prayers, "Văn khấn", Icons.Outlined.MenuBook),
+    BottomDestination(Routes.Settings, "Cài đặt", Icons.Outlined.Settings),
 )
 
 @Composable
@@ -75,6 +103,7 @@ fun AppNavHost(
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val darkTheme = LocalDarkTheme.current
 
     fun navigateTab(route: String) {
         navController.navigate(route) {
@@ -84,158 +113,171 @@ fun AppNavHost(
         }
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (currentRoute != null && currentRoute in Routes.mainRoutes) {
-                AppBottomBar(
-                    currentRoute = currentRoute,
-                    onSelect = ::navigateTab,
-                )
-            }
-        },
-    ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-        ) {
-            composable(Routes.Calendar) { entry ->
-                val vm: CalendarViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                CalendarHomeScreen(
-                    viewModel = vm,
-                    onOpenDay = { date -> navController.navigate(Routes.day(date)) },
-                    onOpenSettings = { navController.navigate(Routes.Settings) },
-                    onOpenWallpaper = { navController.navigate(Routes.Wallpaper) },
-                    onOpenPrayers = { navigateTab(Routes.Prayers) },
-                    onAddEvent = { date -> navController.navigate(Routes.eventEdit(presetDate = date)) },
-                    onOpenEvents = { navigateTab(Routes.Events) },
-                )
-            }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        if (!darkTheme) {
+            Image(
+                painter = painterResource(R.drawable.paper_background),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                if (currentRoute != null && currentRoute in Routes.mainRoutes) {
+                    AppBottomBar(
+                        currentRoute = currentRoute,
+                        onSelect = ::navigateTab,
+                    )
+                }
+            },
+        ) { padding ->
+            NavHost(
+                navController = navController,
+                startDestination = startDestination,
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+            ) {
+                composable(Routes.Calendar) { entry ->
+                    val vm: CalendarViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    CalendarHomeScreen(
+                        viewModel = vm,
+                        onOpenDay = { date -> navController.navigate(Routes.day(date)) },
+                        onOpenWallpaper = { navController.navigate(Routes.Wallpaper) },
+                        onOpenPrayers = { navigateTab(Routes.Prayers) },
+                        onAddEvent = { date -> navController.navigate(Routes.eventEdit(presetDate = date)) },
+                        onOpenEvents = { navigateTab(Routes.Events) },
+                    )
+                }
 
-            composable(
-                route = Routes.Day,
-                arguments = listOf(navArgument("date") { type = NavType.StringType }),
-            ) { entry ->
-                val date = entry.arguments?.getString("date")?.let { LocalDate.parse(it) } ?: LocalDate.now()
-                val vm: CalendarViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                DayDetailScreen(
-                    initialDate = date,
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() },
-                    onAddEvent = { selected -> navController.navigate(Routes.eventEdit(presetDate = selected)) },
-                    onEditEvent = { id -> navController.navigate(Routes.eventEdit(id = id)) },
-                    onOpenPrayer = { id -> navController.navigate(Routes.prayer(id)) },
-                )
-            }
+                composable(
+                    route = Routes.Day,
+                    arguments = listOf(navArgument("date") { type = NavType.StringType }),
+                ) { entry ->
+                    val date = entry.arguments?.getString("date")?.let { LocalDate.parse(it) } ?: LocalDate.now()
+                    val vm: CalendarViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    DayDetailScreen(
+                        initialDate = date,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                        onAddEvent = { selected -> navController.navigate(Routes.eventEdit(presetDate = selected)) },
+                        onEditEvent = { id -> navController.navigate(Routes.eventEdit(id = id)) },
+                        onOpenPrayer = { id -> navController.navigate(Routes.prayer(id)) },
+                    )
+                }
 
-            composable(Routes.Family) { entry ->
-                val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                FamilyTreeScreen(
-                    viewModel = vm,
-                    onOpenMember = { id -> navController.navigate(Routes.member(id)) },
-                    onAdd = { navController.navigate(Routes.memberEdit()) },
-                )
-            }
+                composable(Routes.Family) { entry ->
+                    val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    FamilyTreeScreen(
+                        viewModel = vm,
+                        onOpenMember = { id -> navController.navigate(Routes.member(id)) },
+                        onAdd = { navController.navigate(Routes.memberEdit()) },
+                    )
+                }
 
-            composable(
-                route = Routes.Member,
-                arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
-            ) { entry ->
-                val id = entry.arguments?.getString("memberId").orEmpty()
-                val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                MemberDetailScreen(
-                    memberId = id,
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() },
-                    onEdit = { navController.navigate(Routes.memberEdit(id)) },
-                    onOpenMember = { otherId -> navController.navigate(Routes.member(otherId)) },
-                )
-            }
+                composable(
+                    route = Routes.Member,
+                    arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
+                ) { entry ->
+                    val id = entry.arguments?.getString("memberId").orEmpty()
+                    val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    MemberDetailScreen(
+                        memberId = id,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                        onEdit = { navController.navigate(Routes.memberEdit(id)) },
+                        onOpenMember = { otherId -> navController.navigate(Routes.member(otherId)) },
+                    )
+                }
 
-            composable(
-                route = Routes.MemberEdit,
-                arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
-            ) { entry ->
-                val id = entry.arguments?.getString("memberId")?.takeUnless { it == "new" }
-                val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                MemberEditorScreen(
-                    memberId = id,
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() },
-                )
-            }
+                composable(
+                    route = Routes.MemberEdit,
+                    arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
+                ) { entry ->
+                    val id = entry.arguments?.getString("memberId")?.takeUnless { it == "new" }
+                    val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    MemberEditorScreen(
+                        memberId = id,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
 
-            composable(Routes.Events) { entry ->
-                val vm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                EventsScreen(
-                    viewModel = vm,
-                    onEdit = { id -> navController.navigate(Routes.eventEdit(id = id)) },
-                    onAdd = { navController.navigate(Routes.eventEdit()) },
-                )
-            }
+                composable(Routes.Events) { entry ->
+                    val vm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    EventsScreen(
+                        viewModel = vm,
+                        onEdit = { id -> navController.navigate(Routes.eventEdit(id = id)) },
+                        onAdd = { navController.navigate(Routes.eventEdit()) },
+                    )
+                }
 
-            composable(
-                route = Routes.EventEdit,
-                arguments = listOf(
-                    navArgument("eventId") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("date") { type = NavType.StringType; defaultValue = "" },
-                ),
-            ) { entry ->
-                val id = entry.arguments?.getString("eventId")?.takeIf { it.isNotBlank() }
-                val presetDate = entry.arguments?.getString("date")
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                val vm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                EventEditorScreen(
-                    eventId = id,
-                    presetDate = presetDate,
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() },
-                )
-            }
+                composable(
+                    route = Routes.EventEdit,
+                    arguments = listOf(
+                        navArgument("eventId") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("date") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { entry ->
+                    val id = entry.arguments?.getString("eventId")?.takeIf { it.isNotBlank() }
+                    val presetDate = entry.arguments?.getString("date")
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                    val vm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    EventEditorScreen(
+                        eventId = id,
+                        presetDate = presetDate,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
 
-            composable(Routes.Prayers) { entry ->
-                val vm: PrayerViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                PrayerListScreen(
-                    viewModel = vm,
-                    onOpenPrayer = { id -> navController.navigate(Routes.prayer(id)) },
-                )
-            }
+                composable(Routes.Prayers) { entry ->
+                    val vm: PrayerViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    PrayerListScreen(
+                        viewModel = vm,
+                        onOpenPrayer = { id -> navController.navigate(Routes.prayer(id)) },
+                    )
+                }
 
-            composable(
-                route = Routes.PrayerDetail,
-                arguments = listOf(navArgument("prayerId") { type = NavType.StringType }),
-            ) { entry ->
-                val id = entry.arguments?.getString("prayerId").orEmpty()
-                val vm: PrayerViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                PrayerDetailScreen(
-                    prayerId = id,
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() },
-                )
-            }
+                composable(
+                    route = Routes.PrayerDetail,
+                    arguments = listOf(navArgument("prayerId") { type = NavType.StringType }),
+                ) { entry ->
+                    val id = entry.arguments?.getString("prayerId").orEmpty()
+                    val vm: PrayerViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    PrayerDetailScreen(
+                        prayerId = id,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
 
-            composable(Routes.Settings) { entry ->
-                val vm: SettingsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                SettingsScreen(
-                    viewModel = vm,
-                    onBack = { navController.popBackStack() },
-                    onOpenWallpaper = { navController.navigate(Routes.Wallpaper) },
-                )
-            }
+                composable(Routes.Settings) { entry ->
+                    val vm: SettingsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    SettingsScreen(
+                        viewModel = vm,
+                        onBack = null,
+                        onOpenWallpaper = { navController.navigate(Routes.Wallpaper) },
+                    )
+                }
 
-            composable(Routes.Wallpaper) { entry ->
-                val vm: WallpaperViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                WallpaperScreen(
-                    viewModel = vm,
-                    onBack = {
-                        if (!navController.popBackStack()) {
-                            navController.navigate(Routes.Calendar) { launchSingleTop = true }
-                        }
-                    },
-                )
+                composable(Routes.Wallpaper) { entry ->
+                    val vm: WallpaperViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    WallpaperScreen(
+                        viewModel = vm,
+                        onBack = {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(Routes.Calendar) { launchSingleTop = true }
+                            }
+                        },
+                    )
+                }
             }
         }
     }
@@ -246,18 +288,51 @@ private fun AppBottomBar(
     currentRoute: String,
     onSelect: (String) -> Unit,
 ) {
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
+    val dark = LocalDarkTheme.current
+    val inactiveTint = if (dark) DarkSecondaryText else NavyBlue
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 0.dp,
     ) {
-        bottomDestinations.forEach { destination ->
-            NavigationBarItem(
-                selected = currentRoute == destination.route,
-                onClick = { onSelect(destination.route) },
-                icon = { Icon(destination.icon, contentDescription = destination.label) },
-                label = { Text(destination.label) },
-                alwaysShowLabel = true,
-            )
+        Column(Modifier.navigationBarsPadding()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth().height(66.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                bottomDestinations.forEach { destination ->
+                    val selected = currentRoute == destination.route
+                    val tint = if (selected) MaterialTheme.colorScheme.primary else inactiveTint
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable { onSelect(destination.route) }
+                            .semantics {
+                                role = Role.Tab
+                                this.selected = selected
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = destination.icon,
+                            contentDescription = destination.label,
+                            tint = tint,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = destination.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = tint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -40,10 +40,11 @@ import com.lichvannien.giapha.data.model.Prayer
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.ErrorState
+import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.Pill
-import com.lichvannien.giapha.ui.theme.Gold
+import com.lichvannien.giapha.ui.theme.InkBrown
 
 @Composable
 fun PrayerListScreen(
@@ -69,11 +70,12 @@ fun PrayerListScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
                 title = "Văn khấn",
                 subtitle = if (state.prayers.isEmpty()) null else "${state.prayers.size} bài",
+                style = HeritageTopBarStyle.Paper,
             )
         },
     ) { padding ->
@@ -152,7 +154,7 @@ private fun PrayerRow(prayer: Prayer, onClick: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pill(prayer.occasion, Gold)
+                    Pill(prayer.occasion, InkBrown)
                     Spacer(Modifier.weight(1f))
                 }
                 Text(
