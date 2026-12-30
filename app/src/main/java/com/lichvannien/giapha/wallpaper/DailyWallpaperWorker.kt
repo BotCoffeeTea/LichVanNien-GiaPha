@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.lichvannien.giapha.LichGiaApp
 import com.lichvannien.giapha.notification.NotificationChannels
 import java.time.Duration
@@ -77,7 +78,7 @@ object WallpaperWorkScheduler {
 
     fun enqueueNow(context: Context, force: Boolean = false) {
         val request = OneTimeWorkRequestBuilder<DailyWallpaperWorker>()
-            .setInputData(androidx.work.workDataOf(DailyWallpaperWorker.KEY_FORCE to force))
+            .setInputData(workDataOf(DailyWallpaperWorker.KEY_FORCE to force))
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             UNIQUE_NOW,
