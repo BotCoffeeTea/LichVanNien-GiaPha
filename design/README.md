@@ -4,7 +4,7 @@ Bộ hồ sơ thiết kế **Vietnamese Heritage Modern** cho ứng dụng Andro
 
 ## Mở nhanh
 
-- **Design Showcase:** [`showcase.html`](showcase.html) — so sánh toàn bộ 26 màn hình, màu, typography, asset và tài liệu.
+- **Design Showcase:** [`showcase.html`](showcase.html) — so sánh toàn bộ 26 màn hình, màu, typography, asset và tài liệu. Cần mở qua host tĩnh/preview (raw GitHub trả HTML dạng văn bản); ảnh và texture dùng đường dẫn tương đối, font tải từ Google Fonts.
 - **Tổng quan tất cả màn hình:** [`previews/all-screens-overview.svg`](previews/all-screens-overview.svg)
 - **Bốn màn hình tiêu biểu:** [`previews/heritage-overview.svg`](previews/heritage-overview.svg)
 - **Bộ sưu tập ảnh lịch:** [`previews/wallpaper-collection.svg`](previews/wallpaper-collection.svg)
@@ -38,7 +38,7 @@ Bộ hồ sơ thiết kế **Vietnamese Heritage Modern** cho ứng dụng Andro
 ## Assets
 
 - `assets/logo/`: logo chính, logo biểu tượng.
-- `assets/paper/`: 3 texture SVG gốc; script `scripts/export_paper_webp.sh` và workflow `.github/workflows/design-assets.yml` xuất bản `.webp` 1080×1920.
+- `assets/paper/`: 3 texture SVG gốc và 3 bản `.webp` 1080×1920 đã xuất; script `scripts/export_paper_webp.sh` cùng workflow `.github/workflows/design-assets.yml` xuất lại `.webp` khi SVG thay đổi.
 - `assets/ornaments/`: trống đồng, hoa sen, mây cổ, viền cổ, dấu triện, đình làng, divider.
 - `assets/illustrations/`: minh họa đình làng – tre cho empty state.
 - `assets/icons/`: 5 icon nét mảnh cùng bộ.
@@ -51,3 +51,4 @@ Bộ hồ sơ thiết kế **Vietnamese Heritage Modern** cho ứng dụng Andro
 - Không thay đổi thuật toán lịch, dữ liệu, repository, WorkManager, thông báo hay cơ chế đặt màn hình khóa.
 - Các màn hình A02, A04, B01, C02, E02, E04, F02, F03 được thiết kế như đề xuất; khi triển khai cần cập nhật navigation/UI tương ứng.
 - Nhánh làm việc: `design/heritage-modern`.
+- QA vector: đã mở và kiểm tra toàn bộ 26 mockup, 4 preview, 4 ảnh nền lịch, 3 texture WebP và showcase trên trình duyệt; các lỗi tràn chữ/chồng lớp/mối ghép nền đã được sửa (xem `12_DESIGN_QA_CHECKLIST.md`, mục 7). QA trên thiết bị/emulator sẽ làm sau khi dựng Compose.
