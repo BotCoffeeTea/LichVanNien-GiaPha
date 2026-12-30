@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Wallpaper
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,7 +101,7 @@ fun CalendarHomeScreen(
                 emblem = true,
                 actions = {
                     IconButton(onClick = onOpenWallpaper) {
-                        Icon(Icons.Outlined.Wallpaper, contentDescription = "Ảnh lịch màn hình khóa")
+                        Icon(Icons.Outlined.PhotoCamera, contentDescription = "Ảnh lịch màn hình khóa")
                     }
                 },
             )
