@@ -9,15 +9,22 @@ object Routes {
     const val Member = "member/{memberId}"
     const val MemberEdit = "member/edit/{memberId}"
     const val Events = "events"
+    const val EventDetail = "event/{eventId}"
     const val EventEdit = "event/edit?eventId={eventId}&date={date}"
     const val Prayers = "prayers"
     const val PrayerDetail = "prayer/{prayerId}"
     const val Settings = "settings"
+    const val SettingsAppearance = "settings/appearance"
+    const val SettingsPermissions = "settings/permissions"
+    const val SettingsAutoWallpaper = "settings/wallpaper"
     const val Wallpaper = "wallpaper"
+    const val WallpaperTemplates = "wallpaper/templates"
 
     val mainRoutes = setOf(Calendar, Family, Events, Prayers, Settings)
 
     fun day(date: LocalDate): String = "day/$date"
+
+    fun event(id: String): String = "event/$id"
 
     fun member(id: String): String = "member/$id"
 

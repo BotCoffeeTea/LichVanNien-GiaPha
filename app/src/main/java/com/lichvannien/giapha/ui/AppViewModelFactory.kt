@@ -24,7 +24,7 @@ class AppViewModelFactory(
             EventsViewModel(container.eventRepository, container.reminderScheduler) as T
 
         modelClass.isAssignableFrom(FamilyViewModel::class.java) ->
-            FamilyViewModel(container.familyRepository) as T
+            FamilyViewModel(container.familyRepository, container.eventRepository) as T
 
         modelClass.isAssignableFrom(PrayerViewModel::class.java) ->
             PrayerViewModel(container.prayerRepository) as T

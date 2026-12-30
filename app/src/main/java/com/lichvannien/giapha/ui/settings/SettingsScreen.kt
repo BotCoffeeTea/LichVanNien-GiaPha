@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +62,10 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: (() -> Unit)? = null,
     onOpenWallpaper: () -> Unit,
+    onOpenTemplates: () -> Unit = {},
+    onOpenAutoWallpaper: () -> Unit = {},
+    onOpenAppearance: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -85,32 +90,13 @@ fun SettingsScreen(
         ActivityResultContracts.RequestPermission(),
     ) { granted -> notificationsEnabled = granted && hasNotificationPermission(context) }
 
-    fun openNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { context.startActivity(intent) }
-    }
-
     fun requestNotification() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
+            !hasNotificationPermission(context)
         ) {
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            openNotificationSettings()
-        }
-    }
-
-    fun openExactAlarmSettings() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                data = Uri.parse("package:${context.packageName}")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            runCatching { context.startActivity(intent) }
+            openNotificationSettings(context)
         }
     }
 
@@ -135,6 +121,9 @@ fun SettingsScreen(
                         label = { it.label },
                         onSelect = viewModel::setTheme,
                     )
+                    TextButton(onClick = onOpenAppearance) {
+                        Text("Xem trước & chọn giao diện →")
+                    }
                 }
             }
 
@@ -170,6 +159,17 @@ fun SettingsScreen(
                     Spacer(Modifier.height(10.dp))
                     Button(onClick = onOpenWallpaper, modifier = Modifier.fillMaxWidth()) {
                         Text("Xem và đặt ảnh hôm nay")
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        TextButton(onClick = onOpenTemplates, modifier = Modifier.weight(1f)) {
+                            Text("Đổi mẫu ảnh")
+                        }
+                        TextButton(onClick = onOpenAutoWallpaper, modifier = Modifier.weight(1f)) {
+                            Text("Cài đặt tự động")
+                        }
                     }
                     Text(
                         text = "Một số hãng điện thoại không cho ứng dụng đặt riêng màn hình khóa. Khi đó ảnh vẫn được lưu vào thư viện để bạn tự đặt.",
@@ -215,12 +215,18 @@ fun SettingsScreen(
                             )
                         }
                         if (!exactAlarmAllowed) {
-                            OutlinedButton(onClick = { openExactAlarmSettings() }) {
+                            OutlinedButton(onClick = { openExactAlarmSettings(context) }) {
                                 Text("Cho phép")
                             }
                         } else {
                             Pill(text = "Đã cấp", color = successColor())
                         }
+                    }
+                    OutlinedButton(
+                        onClick = onOpenPermissions,
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    ) {
+                        Text("Quản lý thông báo & quyền")
                     }
                 }
             }
@@ -259,20 +265,3 @@ private fun SettingsLabel(text: String) {
 @Composable
 private fun successColor(): androidx.compose.ui.graphics.Color =
     if (LocalDarkTheme.current) DarkSuccess else Success
-
-private fun hasNotificationPermission(context: Context): Boolean {
-    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    }
-    return true
-}
-
-private fun canScheduleExact(context: Context): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
-    val alarmManager = context.getSystemService(AlarmManager::class.java)
-    return alarmManager.canScheduleExactAlarms()
-}

@@ -33,6 +33,7 @@ class DailyWallpaperWorker(
             if (!result.lockSet) {
                 NotificationChannels.notifyWallpaper(applicationContext, result.message)
             }
+            prefs.edit().putString(KEY_LAST_RESULT, result.message).apply()
             if (result.lockSet || result.savedUri != null) {
                 prefs.edit().putString(KEY_LAST_DATE, today).apply()
                 Result.success()
@@ -47,6 +48,7 @@ class DailyWallpaperWorker(
     companion object {
         const val PREFS = "daily_wallpaper"
         const val KEY_LAST_DATE = "last_date"
+        const val KEY_LAST_RESULT = "last_result"
     }
 }
 
@@ -78,6 +80,24 @@ object WallpaperWorkScheduler {
             ExistingWorkPolicy.REPLACE,
             request,
         )
+    }
+
+    /** Reads the real WorkManager state of the periodic daily wallpaper work. */
+    suspend fun workStatus(context: Context): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val infos = WorkManager.getInstance(context)
+                .getWorkInfosForUniqueWork(UNIQUE_DAILY)
+                .get()
+            val info = infos.firstOrNull() ?: return@runCatching "Chưa lên lịch"
+            when (info.state) {
+                androidx.work.WorkInfo.State.ENQUEUED -> "Đã lên lịch"
+                androidx.work.WorkInfo.State.RUNNING -> "Đang chạy"
+                androidx.work.WorkInfo.State.BLOCKED -> "Tạm chờ điều kiện"
+                androidx.work.WorkInfo.State.SUCCEEDED -> "Đã chạy"
+                androidx.work.WorkInfo.State.FAILED -> "Lỗi"
+                androidx.work.WorkInfo.State.CANCELLED -> "Chưa lên lịch"
+            }
+        }.getOrDefault("Không xác định")
     }
 
     private fun delayUntilNextMidnight(): Duration {

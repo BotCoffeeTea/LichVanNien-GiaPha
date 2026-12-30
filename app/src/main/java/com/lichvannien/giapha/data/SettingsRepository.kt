@@ -3,14 +3,21 @@ package com.lichvannien.giapha.data
 import android.content.Context
 import com.lichvannien.giapha.data.model.AppSettings
 import com.lichvannien.giapha.data.model.ThemeMode
+import com.lichvannien.giapha.data.model.WallpaperStatus
+import com.lichvannien.giapha.data.model.WallpaperTemplate
+import com.lichvannien.giapha.wallpaper.DailyWallpaperWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class SettingsRepository(context: Context) {
-    private val prefs = context.getSharedPreferences("lich_gia_settings", Context.MODE_PRIVATE)
-    private val _settings = MutableStateFlow(read())
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("lich_gia_settings", Context.MODE_PRIVATE)
+    private val wallpaperPrefs = appContext.getSharedPreferences(DailyWallpaperWorker.PREFS, Context.MODE_PRIVATE)
+    private val _settings = MutableStateFlow(readSettings())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+    private val _wallpaperStatus = MutableStateFlow(readWallpaperStatus())
+    val wallpaperStatus: StateFlow<WallpaperStatus> = _wallpaperStatus.asStateFlow()
 
     fun setAutoWallpaper(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_AUTO_WALLPAPER, enabled).apply()
@@ -22,14 +29,33 @@ class SettingsRepository(context: Context) {
         _settings.value = _settings.value.copy(themeMode = mode)
     }
 
-    private fun read(): AppSettings = AppSettings(
+    fun setWallpaperTemplate(template: WallpaperTemplate) {
+        prefs.edit().putString(KEY_TEMPLATE, template.name).apply()
+        _settings.value = _settings.value.copy(wallpaperTemplate = template)
+    }
+
+    /** Re-reads the daily wallpaper prefs written by DailyWallpaperWorker. */
+    fun refreshWallpaperStatus() {
+        _wallpaperStatus.value = readWallpaperStatus()
+    }
+
+    private fun readSettings(): AppSettings = AppSettings(
         autoWallpaper = prefs.getBoolean(KEY_AUTO_WALLPAPER, false),
         themeMode = runCatching { ThemeMode.valueOf(prefs.getString(KEY_THEME, null).orEmpty()) }
             .getOrDefault(ThemeMode.SYSTEM),
+        wallpaperTemplate = runCatching {
+            WallpaperTemplate.valueOf(prefs.getString(KEY_TEMPLATE, null).orEmpty())
+        }.getOrDefault(WallpaperTemplate.GIAY_DO),
+    )
+
+    private fun readWallpaperStatus(): WallpaperStatus = WallpaperStatus(
+        lastDate = wallpaperPrefs.getString(DailyWallpaperWorker.KEY_LAST_DATE, null),
+        lastResult = wallpaperPrefs.getString(DailyWallpaperWorker.KEY_LAST_RESULT, null),
     )
 
     private companion object {
         const val KEY_AUTO_WALLPAPER = "auto_wallpaper"
         const val KEY_THEME = "theme_mode"
+        const val KEY_TEMPLATE = "wallpaper_template"
     }
 }

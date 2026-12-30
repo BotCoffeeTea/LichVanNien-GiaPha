@@ -38,13 +38,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
@@ -53,14 +57,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.data.model.FamilyMember
+import com.lichvannien.giapha.data.model.Gender
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.LichTopBar
+import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.MemberAvatar
 
 private enum class FamilyViewMode(val label: String) {
-    TREE("Cây"),
+    OVERVIEW("Tổng quan"),
+    TREE("Cây gia phả"),
     LIST("Danh sách"),
+}
+
+private enum class MemberFilter(val label: String) {
+    ALL("Tất cả"),
+    MALE("Nam"),
+    FEMALE("Nữ"),
+    DECEASED("Đã mất"),
 }
 
 @Composable
@@ -68,19 +82,37 @@ fun FamilyTreeScreen(
     viewModel: FamilyViewModel,
     onOpenMember: (String) -> Unit,
     onAdd: () -> Unit,
+    onOpenEvents: () -> Unit,
 ) {
     val members by viewModel.members.collectAsStateWithLifecycle()
+    val loaded by viewModel.loaded.collectAsStateWithLifecycle()
+    val events by viewModel.events.collectAsStateWithLifecycle()
+    val upcomingEvents = remember(events) { viewModel.upcomingEvents(3) }
     var query by rememberSaveable { mutableStateOf("") }
-    var mode by rememberSaveable { mutableStateOf(FamilyViewMode.TREE) }
+    var mode by rememberSaveable { mutableStateOf(FamilyViewMode.OVERVIEW) }
+    var filter by rememberSaveable { mutableStateOf(MemberFilter.ALL) }
+    var focusTick by remember { mutableIntStateOf(0) }
+    val focusRequester = remember { FocusRequester() }
     val normalizedQuery = query.trim()
-    val filtered = remember(members, normalizedQuery) {
-        if (normalizedQuery.isBlank()) {
-            members.sortedWith(compareBy({ it.birthDate?.year ?: Int.MAX_VALUE }, { it.fullName }))
-        } else {
-            members.filter {
-                it.fullName.contains(normalizedQuery, ignoreCase = true) ||
-                    it.hometown.contains(normalizedQuery, ignoreCase = true)
-            }.sortedBy { it.fullName }
+
+    val filtered = remember(members, normalizedQuery, filter) {
+        members.filter { member ->
+            val matchesQuery = normalizedQuery.isBlank() ||
+                member.fullName.contains(normalizedQuery, ignoreCase = true) ||
+                member.hometown.contains(normalizedQuery, ignoreCase = true)
+            val matchesFilter = when (filter) {
+                MemberFilter.ALL -> true
+                MemberFilter.MALE -> member.gender == Gender.MALE
+                MemberFilter.FEMALE -> member.gender == Gender.FEMALE
+                MemberFilter.DECEASED -> member.isDeceased
+            }
+            matchesQuery && matchesFilter
+        }.sortedWith(compareBy({ it.birthDate?.year ?: Int.MAX_VALUE }, { it.fullName }))
+    }
+
+    LaunchedEffect(focusTick) {
+        if (focusTick > 0 && mode == FamilyViewMode.LIST) {
+            runCatching { focusRequester.requestFocus() }
         }
     }
 
@@ -89,35 +121,22 @@ fun FamilyTreeScreen(
         topBar = {
             LichTopBar(
                 title = "Gia phả",
-                subtitle = "${members.size} thành viên",
+                subtitle = "${members.size} thành viên · ${members.count { it.isDeceased }} đã mất",
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAdd,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ) {
-                Icon(Icons.Outlined.Add, contentDescription = "Thêm thành viên")
+            if (mode != FamilyViewMode.OVERVIEW && members.isNotEmpty()) {
+                FloatingActionButton(
+                    onClick = onAdd,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Icon(Icons.Outlined.Add, contentDescription = "Thêm thành viên")
+                }
             }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                placeholder = { Text("Tìm thành viên, quê quán…") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Outlined.Clear, contentDescription = "Xóa tìm kiếm")
-                        }
-                    }
-                },
-                singleLine = true,
-            )
             ChoiceChipRow(
                 options = FamilyViewMode.entries.toList(),
                 selected = mode,
@@ -127,45 +146,95 @@ fun FamilyTreeScreen(
             )
 
             when {
+                !loaded -> {
+                    LoadingState("Đang đọc gia phả…")
+                }
                 members.isEmpty() -> {
                     EmptyState(
                         icon = Icons.Outlined.AccountTree,
                         title = "Gia phả chưa có ai",
                         body = "Thêm ông bà, cha mẹ, con cháu để dựng cây gia phả. Quan hệ cha/mẹ và vợ/chồng sẽ tự nối.",
-                        actionLabel = "Thêm thành viên",
+                        actionLabel = "Thêm thành viên đầu tiên",
                         onAction = onAdd,
                     )
                 }
-                mode == FamilyViewMode.TREE && normalizedQuery.isBlank() -> {
-                    Text(
-                        text = "Kéo ngang và dọc để xem các nhánh.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                    FamilyTreeCanvas(
+                mode == FamilyViewMode.OVERVIEW -> {
+                    FamilyOverview(
                         members = members,
-                        onOpenMember = onOpenMember,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                filtered.isEmpty() -> {
-                    EmptyState(
-                        icon = Icons.Outlined.SearchOff,
-                        title = "Không tìm thấy thành viên",
-                        body = "Thử tên khác hoặc xóa tìm kiếm.",
-                        actionLabel = "Xóa tìm kiếm",
-                        onAction = { query = "" },
+                        loaded = loaded,
+                        upcomingEvents = upcomingEvents,
+                        onOpenTree = { mode = FamilyViewMode.TREE },
+                        onOpenList = { focus ->
+                            mode = FamilyViewMode.LIST
+                            if (focus) focusTick += 1
+                        },
+                        onOpenEvents = onOpenEvents,
                     )
                 }
                 else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 96.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        items(filtered, key = { it.id }) { member ->
-                            MemberListCard(member, onClick = { onOpenMember(member.id) })
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .focusRequester(focusRequester),
+                        placeholder = { Text("Tìm thành viên, quê quán…") },
+                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(Icons.Outlined.Clear, contentDescription = "Xóa tìm kiếm")
+                                }
+                            }
+                        },
+                        singleLine = true,
+                    )
+                    if (mode == FamilyViewMode.LIST) {
+                        ChoiceChipRow(
+                            options = MemberFilter.entries.toList(),
+                            selected = filter,
+                            label = { it.label },
+                            onSelect = { filter = it },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                    when {
+                        mode == FamilyViewMode.TREE && normalizedQuery.isBlank() && filter == MemberFilter.ALL -> {
+                            Text(
+                                text = "Kéo ngang và dọc để xem các nhánh. Chạm vào thẻ để mở hồ sơ.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            )
+                            FamilyTreeCanvas(
+                                members = members,
+                                onOpenMember = onOpenMember,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                        filtered.isEmpty() -> {
+                            EmptyState(
+                                icon = Icons.Outlined.SearchOff,
+                                title = "Không tìm thấy thành viên",
+                                body = "Thử tên khác, đổi bộ lọc hoặc xóa tìm kiếm.",
+                                actionLabel = "Xóa tìm kiếm và bộ lọc",
+                                onAction = {
+                                    query = ""
+                                    filter = MemberFilter.ALL
+                                },
+                            )
+                        }
+                        else -> {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 96.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                items(filtered, key = { it.id }) { member ->
+                                    MemberListCard(member, onClick = { onOpenMember(member.id) })
+                                }
+                            }
                         }
                     }
                 }
@@ -227,7 +296,7 @@ private fun FamilyNodeCard(
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(Modifier.padding(horizontal = 9.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

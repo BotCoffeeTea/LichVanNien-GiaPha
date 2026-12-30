@@ -81,6 +81,7 @@ fun CalendarHomeScreen(
 ) {
     var today by remember { mutableStateOf(LocalDate.now()) }
     var selectedMonth by remember { mutableStateOf(YearMonth.from(today)) }
+    var showMonthPicker by remember { mutableStateOf(false) }
     val events by viewModel.events.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
@@ -131,6 +132,7 @@ fun CalendarHomeScreen(
                         onPrevious = { selectedMonth = selectedMonth.minusMonths(1) },
                         onNext = { selectedMonth = selectedMonth.plusMonths(1) },
                         onToday = { selectedMonth = YearMonth.from(today) },
+                        onOpenPicker = { showMonthPicker = true },
                     )
                     MonthGrid(
                         month = selectedMonth,
@@ -189,6 +191,18 @@ fun CalendarHomeScreen(
                 }
             }
         }
+    }
+
+    if (showMonthPicker) {
+        MonthYearPickerDialog(
+            initial = selectedMonth,
+            today = YearMonth.from(today),
+            onDismiss = { showMonthPicker = false },
+            onConfirm = { chosen ->
+                selectedMonth = chosen
+                showMonthPicker = false
+            },
+        )
     }
 }
 
@@ -369,6 +383,7 @@ private fun MonthHeader(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
+    onOpenPicker: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onPrevious) {
@@ -377,7 +392,7 @@ private fun MonthHeader(
         Text(
             text = "Tháng ${month.monthValue} · ${month.year}",
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).clickable(onClick = onOpenPicker),
             textAlign = TextAlign.Center,
         )
         IconButton(onClick = onNext) {

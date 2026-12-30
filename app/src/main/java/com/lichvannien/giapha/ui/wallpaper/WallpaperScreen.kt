@@ -24,6 +24,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +44,8 @@ import com.lichvannien.giapha.ui.components.SectionCard
 fun WallpaperScreen(
     viewModel: WallpaperViewModel,
     onBack: () -> Unit,
+    onOpenTemplates: () -> Unit = {},
+    onOpenAutoSettings: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -60,7 +63,7 @@ fun WallpaperScreen(
         topBar = {
             LichTopBar(
                 title = "Ảnh lịch màn hình khóa",
-                subtitle = "Tự đổi mỗi ngày",
+                subtitle = settings.wallpaperTemplate.label,
                 onBack = onBack,
             )
         },
@@ -114,6 +117,25 @@ fun WallpaperScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text("Lưu ảnh vào thư viện")
+                    }
+                }
+            }
+
+            item {
+                SectionCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Mẫu ảnh", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                settings.wallpaperTemplate.label,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = onOpenTemplates) { Text("Đổi mẫu →") }
+                    }
+                    TextButton(onClick = onOpenAutoSettings) {
+                        Text("Cài đặt tự động thay ảnh →")
                     }
                 }
             }

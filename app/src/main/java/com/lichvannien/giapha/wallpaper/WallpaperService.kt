@@ -13,6 +13,8 @@ import androidx.core.content.ContextCompat
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.SettingsRepository
+import com.lichvannien.giapha.data.model.WallpaperTemplate
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDate
@@ -27,16 +29,35 @@ data class WallpaperResult(
 class WallpaperService(
     private val context: Context,
     private val eventRepository: EventRepository,
+    private val settingsRepository: SettingsRepository,
     private val dayInfoProvider: DayInfoProvider = DayInfoProvider(),
 ) {
-    fun renderFor(date: LocalDate = LocalDate.now()): Bitmap {
+    fun renderFor(date: LocalDate = LocalDate.now()): Bitmap =
+        renderForTemplate(date, settingsRepository.settings.value.wallpaperTemplate)
+
+    fun renderForTemplate(
+        date: LocalDate = LocalDate.now(),
+        template: WallpaperTemplate,
+        width: Int = 1080,
+        height: Int = 2400,
+    ): Bitmap {
         val events = eventRepository.events.value
         val today = date
         val upcoming = events.mapNotNull { event ->
             EventSchedule.nextOccurrence(event, today)?.let { date -> WallpaperEvent(event.title, date) }
         }.minByOrNull { it.date }
-        return WallpaperRenderer.render(dayInfoProvider.dayInfo(today), upcoming)
+        return WallpaperRenderer.render(
+            dayInfo = dayInfoProvider.dayInfo(today),
+            upcomingEvent = upcoming,
+            template = template,
+            width = width,
+            height = height,
+        )
     }
+
+    /** Small 9:16 preview used by the template chooser. */
+    fun renderTemplatePreview(template: WallpaperTemplate, date: LocalDate = LocalDate.now()): Bitmap =
+        renderForTemplate(date, template, width = 270, height = 480)
 
     fun saveToGallery(bitmap: Bitmap, date: LocalDate = LocalDate.now()): String? {
         val name = "lich_van_nien_${date}.png"

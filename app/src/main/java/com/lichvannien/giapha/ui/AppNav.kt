@@ -51,6 +51,7 @@ import com.lichvannien.giapha.R
 import com.lichvannien.giapha.ui.calendar.CalendarHomeScreen
 import com.lichvannien.giapha.ui.calendar.CalendarViewModel
 import com.lichvannien.giapha.ui.calendar.DayDetailScreen
+import com.lichvannien.giapha.ui.events.EventDetailScreen
 import com.lichvannien.giapha.ui.events.EventEditorScreen
 import com.lichvannien.giapha.ui.events.EventsScreen
 import com.lichvannien.giapha.ui.events.EventsViewModel
@@ -61,12 +62,16 @@ import com.lichvannien.giapha.ui.family.MemberEditorScreen
 import com.lichvannien.giapha.ui.prayers.PrayerDetailScreen
 import com.lichvannien.giapha.ui.prayers.PrayerListScreen
 import com.lichvannien.giapha.ui.prayers.PrayerViewModel
+import com.lichvannien.giapha.ui.settings.AppearanceScreen
+import com.lichvannien.giapha.ui.settings.AutoWallpaperScreen
+import com.lichvannien.giapha.ui.settings.PermissionsScreen
 import com.lichvannien.giapha.ui.settings.SettingsScreen
 import com.lichvannien.giapha.ui.settings.SettingsViewModel
 import com.lichvannien.giapha.ui.theme.DarkSecondaryText
 import com.lichvannien.giapha.ui.theme.LocalDarkTheme
 import com.lichvannien.giapha.ui.theme.NavyBlue
 import com.lichvannien.giapha.ui.wallpaper.WallpaperScreen
+import com.lichvannien.giapha.ui.wallpaper.WallpaperTemplatesScreen
 import com.lichvannien.giapha.ui.wallpaper.WallpaperViewModel
 import java.time.LocalDate
 
@@ -170,6 +175,7 @@ fun AppNavHost(
                         viewModel = vm,
                         onOpenMember = { id -> navController.navigate(Routes.member(id)) },
                         onAdd = { navController.navigate(Routes.memberEdit()) },
+                        onOpenEvents = { navigateTab(Routes.Events) },
                     )
                 }
 
@@ -205,8 +211,22 @@ fun AppNavHost(
                     val vm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
                     EventsScreen(
                         viewModel = vm,
-                        onEdit = { id -> navController.navigate(Routes.eventEdit(id = id)) },
+                        onOpenEvent = { id -> navController.navigate(Routes.event(id)) },
                         onAdd = { navController.navigate(Routes.eventEdit()) },
+                    )
+                }
+
+                composable(
+                    route = Routes.EventDetail,
+                    arguments = listOf(navArgument("eventId") { type = NavType.StringType }),
+                ) { entry ->
+                    val id = entry.arguments?.getString("eventId").orEmpty()
+                    val vm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    EventDetailScreen(
+                        eventId = id,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                        onEdit = { eventId -> navController.navigate(Routes.eventEdit(id = eventId)) },
                     )
                 }
 
@@ -257,6 +277,32 @@ fun AppNavHost(
                         viewModel = vm,
                         onBack = null,
                         onOpenWallpaper = { navController.navigate(Routes.Wallpaper) },
+                        onOpenTemplates = { navController.navigate(Routes.WallpaperTemplates) },
+                        onOpenAutoWallpaper = { navController.navigate(Routes.SettingsAutoWallpaper) },
+                        onOpenAppearance = { navController.navigate(Routes.SettingsAppearance) },
+                        onOpenPermissions = { navController.navigate(Routes.SettingsPermissions) },
+                    )
+                }
+
+                composable(Routes.SettingsAppearance) { entry ->
+                    val vm: SettingsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    AppearanceScreen(
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(Routes.SettingsPermissions) {
+                    PermissionsScreen(onBack = { navController.popBackStack() })
+                }
+
+                composable(Routes.SettingsAutoWallpaper) { entry ->
+                    val vm: SettingsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    AutoWallpaperScreen(
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenTemplates = { navController.navigate(Routes.WallpaperTemplates) },
+                        onOpenPreview = { navController.navigate(Routes.Wallpaper) },
                     )
                 }
 
@@ -269,6 +315,16 @@ fun AppNavHost(
                                 navController.navigate(Routes.Calendar) { launchSingleTop = true }
                             }
                         },
+                        onOpenTemplates = { navController.navigate(Routes.WallpaperTemplates) },
+                        onOpenAutoSettings = { navController.navigate(Routes.SettingsAutoWallpaper) },
+                    )
+                }
+
+                composable(Routes.WallpaperTemplates) { entry ->
+                    val vm: WallpaperViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    WallpaperTemplatesScreen(
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
                     )
                 }
             }

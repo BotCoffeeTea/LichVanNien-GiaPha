@@ -55,7 +55,7 @@ private enum class EventFilter(val label: String) {
 @Composable
 fun EventsScreen(
     viewModel: EventsViewModel,
-    onEdit: (String) -> Unit,
+    onOpenEvent: (String) -> Unit,
     onAdd: () -> Unit,
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -123,7 +123,7 @@ fun EventsScreen(
                         EventCard(
                             event = event,
                             occurrence = occurrence,
-                            onClick = { onEdit(event.id) },
+                            onClick = { onOpenEvent(event.id) },
                             onToggle = { enabled -> viewModel.setEnabled(event, enabled) },
                         )
                     }

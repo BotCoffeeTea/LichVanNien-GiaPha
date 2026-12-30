@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.CalendarFormat
 import com.lichvannien.giapha.core.calendar.DayInfo
+import com.lichvannien.giapha.core.calendar.Holiday
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
@@ -60,6 +61,7 @@ fun DayDetailScreen(
     onOpenPrayer: (String) -> Unit,
 ) {
     var date by remember(initialDate) { mutableStateOf(initialDate) }
+    var selectedHoliday by remember { mutableStateOf<Holiday?>(null) }
     val events by viewModel.events.collectAsStateWithLifecycle()
     val info = remember(date) { viewModel.dayInfo(date) }
     val dayEvents = remember(date, events) {
@@ -88,7 +90,10 @@ fun DayDetailScreen(
             info.holidays.forEach { holiday ->
                 item {
                     SectionCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { selectedHoliday = holiday },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Pill("Ngày lễ", MaterialTheme.colorScheme.secondary)
                             Spacer(Modifier.width(8.dp))
                             Text(
@@ -214,6 +219,18 @@ fun DayDetailScreen(
                 }
             }
         }
+    }
+
+    selectedHoliday?.let { holiday ->
+        HolidayDetailDialog(
+            info = info,
+            holiday = holiday,
+            onDismiss = { selectedHoliday = null },
+            onAddEvent = {
+                selectedHoliday = null
+                onAddEvent(date)
+            },
+        )
     }
 }
 

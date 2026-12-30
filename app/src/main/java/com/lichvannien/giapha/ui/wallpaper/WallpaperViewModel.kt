@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.SettingsRepository
+import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.wallpaper.WallpaperService
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +82,24 @@ class WallpaperViewModel(
         _state.value = _state.value.copy(
             message = if (enabled) "Ảnh lịch sẽ tự cập nhật mỗi ngày." else "Đã tắt tự cập nhật ảnh lịch.",
         )
+    }
+
+    fun setTemplate(template: WallpaperTemplate) {
+        settingsRepository.setWallpaperTemplate(template)
+        refreshPreview()
+    }
+
+    /** Renders a small preview for the template chooser off the main thread. */
+    fun renderTemplatePreview(template: WallpaperTemplate, onReady: (Bitmap?) -> Unit) {
+        viewModelScope.launch {
+            val bitmap = withContext(Dispatchers.Default) {
+                runCatching {
+                    eventRepository.refresh()
+                    wallpaperService.renderTemplatePreview(template)
+                }.getOrNull()
+            }
+            onReady(bitmap)
+        }
     }
 
     fun clearMessage() {

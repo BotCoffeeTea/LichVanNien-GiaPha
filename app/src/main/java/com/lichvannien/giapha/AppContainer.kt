@@ -21,7 +21,7 @@ class AppContainer(context: Context) {
     val prayerRepository = PrayerRepository(appContext, scope)
     val settingsRepository = SettingsRepository(appContext)
     val reminderScheduler = ReminderScheduler(appContext, eventRepository)
-    val wallpaperService = WallpaperService(appContext, eventRepository)
+    val wallpaperService = WallpaperService(appContext, eventRepository, settingsRepository)
 
     init {
         scope.launch {

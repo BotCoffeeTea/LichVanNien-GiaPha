@@ -37,4 +37,28 @@ class FamilyTreeRulesTest {
         assertTrue(FamilyTreeRules.canBeParent(members, "c", "g"))
         assertFalse(FamilyTreeRules.canBeParent(members, "c", "c"))
     }
+
+    @Test
+    fun generationDepths_mapsEachMemberToTheirGeneration() {
+        val depths = FamilyTreeRules.generationDepths(members)
+        assertEquals(1, depths["g"])
+        assertEquals(1, depths["m"])
+        assertEquals(2, depths["f"])
+        assertEquals(3, depths["c"])
+        assertEquals(3, FamilyTreeRules.generationCount(members))
+    }
+
+    @Test
+    fun generationCount_isZeroForEmptyFamily() {
+        assertEquals(0, FamilyTreeRules.generationCount(emptyList()))
+    }
+
+    @Test
+    fun generationDepths_handlesMalformedCycleSafely() {
+        val a = FamilyMember(id = "a", fullName = "A", fatherId = "b")
+        val b = FamilyMember(id = "b", fullName = "B", fatherId = "a")
+        val depths = FamilyTreeRules.generationDepths(listOf(a, b))
+        assertEquals(setOf("a", "b"), depths.keys)
+        assertTrue(depths.values.all { it in 1..2 })
+    }
 }
