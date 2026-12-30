@@ -28,13 +28,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lichvannien.giapha.core.calendar.Holiday
 import com.lichvannien.giapha.core.calendar.LunarCalendar
+import com.lichvannien.giapha.ui.theme.DarkWarning
+import com.lichvannien.giapha.ui.theme.LocalDarkTheme
+import com.lichvannien.giapha.ui.theme.Warning
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
 private data class MonthCell(
-    val date: LocalDate?,
-    val lunarDay: Int = 0,
+    val date: LocalDate,
+    val inMonth: Boolean,
+    val lunarDay: Int,
     val hasHoliday: Boolean = false,
     val hasEvent: Boolean = false,
 )
@@ -51,19 +55,18 @@ fun MonthGrid(
 ) {
     val leading = month.atDay(1).dayOfWeek.value - 1
     val cells = remember(month, holidays, eventDates) {
-        List(42) { index ->
-            val day = index - leading + 1
-            if (day in 1..month.lengthOfMonth()) {
-                val date = LocalDate.of(month.year, month.monthValue, day)
-                MonthCell(
-                    date = date,
-                    lunarDay = LunarCalendar.solarToLunar(date).day,
-                    hasHoliday = holidays[date]?.isNotEmpty() == true,
-                    hasEvent = date in eventDates,
-                )
-            } else {
-                MonthCell(date = null)
-            }
+        val weeks = (leading + month.lengthOfMonth() + 6) / 7
+        val first = month.atDay(1).minusDays(leading.toLong())
+        List(weeks * 7) { index ->
+            val date = first.plusDays(index.toLong())
+            val inMonth = YearMonth.from(date) == month
+            MonthCell(
+                date = date,
+                inMonth = inMonth,
+                lunarDay = LunarCalendar.solarToLunar(date).day,
+                hasHoliday = inMonth && holidays[date]?.isNotEmpty() == true,
+                hasEvent = inMonth && date in eventDates,
+            )
         }
     }
 
@@ -88,18 +91,14 @@ fun MonthGrid(
             ) {
                 week.forEach { cell ->
                     val date = cell.date
-                    if (date == null) {
-                        Spacer(Modifier.weight(1f).height(58.dp))
-                    } else {
-                        DayCell(
-                            cell = cell,
-                            isToday = date == today,
-                            isHighlighted = date == highlightDate,
-                            isSunday = date.dayOfWeek == DayOfWeek.SUNDAY,
-                            onClick = { onSelect(date) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    DayCell(
+                        cell = cell,
+                        isToday = cell.inMonth && date == today,
+                        isHighlighted = cell.inMonth && date == highlightDate,
+                        isSunday = date.dayOfWeek == DayOfWeek.SUNDAY,
+                        onClick = { onSelect(date) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -115,8 +114,12 @@ private fun DayCell(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val date = cell.date ?: return
+    val date = cell.date
+    val markerColor = if (LocalDarkTheme.current) DarkWarning else Warning
+    val marked = cell.inMonth && (cell.hasHoliday || cell.hasEvent)
+    val dimColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     val solarColor = when {
+        !cell.inMonth -> dimColor
         isHighlighted -> MaterialTheme.colorScheme.onPrimary
         isSunday -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurface
@@ -127,6 +130,7 @@ private fun DayCell(
         else -> cell.lunarDay.toString()
     }
     val lunarColor = when {
+        !cell.inMonth -> dimColor
         isHighlighted -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
         cell.lunarDay == 1 || cell.lunarDay == 15 -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -134,9 +138,13 @@ private fun DayCell(
     Column(
         modifier = modifier
             .height(58.dp)
-            .clickable(onClick = onClick)
+            .then(
+                if (cell.inMonth) Modifier.clickable(onClick = onClick) else Modifier,
+            )
             .semantics {
-                contentDescription = "Ngày ${date.dayOfMonth} tháng ${date.monthValue}, âm lịch ${cell.lunarDay}"
+                contentDescription = "Ngày ${date.dayOfMonth} tháng ${date.monthValue}, " +
+                    "âm lịch ${cell.lunarDay}" +
+                    if (marked) ", có sự kiện hoặc ngày lễ" else ""
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -172,6 +180,13 @@ private fun DayCell(
             color = lunarColor,
             fontSize = 10.sp,
             lineHeight = 12.sp,
+        )
+        Box(
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(4.dp)
+                .clip(CircleShape)
+                .background(if (marked) markerColor else Color.Transparent),
         )
     }
 }
