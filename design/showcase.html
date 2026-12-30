@@ -82,7 +82,7 @@
     main { max-width: 1180px; margin: 0 auto; padding: 0 22px 70px; }
     section { margin-top: 42px; }
     h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 8px; color: var(--deep-navy); }
-    .section-sub { color: var(--muted); margin: 0 0 18px; max-width: 780px; line-height: 1.6; }
+    .section-sub { color: var(--muted); font-size: 16px; margin: 0 0 18px; max-width: 780px; line-height: 1.6; }
     .panel {
       background-color: var(--light);
       background-image: url("assets/paper/paper_card.webp");
@@ -107,8 +107,8 @@
     .asset-card b { font-size: 12px; display: block; }
     .asset-card span { font-size: 11px; color: var(--muted); }
     .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; align-items: start; }
-    figure.screen { margin: 0; background-color: var(--light); background-image: url("assets/paper/paper_card.webp"); background-size: cover; background-position: center; border: 1px solid var(--divider); border-radius: 20px; padding: 12px; box-shadow: 0 8px 18px rgba(118,80,47,.12); content-visibility: auto; contain-intrinsic-size: 420px 760px; }
-    figure.screen img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(189,167,125,.7); }
+    figure.screen { margin: 0; background-color: var(--light); background-image: url("assets/paper/paper_card.webp"); background-size: cover; background-position: center; border: 1px solid var(--divider); border-radius: 20px; padding: 12px; box-shadow: 0 8px 18px rgba(118,80,47,.12); }
+    figure.screen img { display: block; width: 100%; height: auto; aspect-ratio: 393 / 852; border-radius: 14px; border: 1px solid rgba(189,167,125,.7); }
     figure.screen figcaption { padding: 10px 4px 2px; }
     figure.screen figcaption b { display: block; font-family: var(--serif); font-size: 16px; color: var(--deep-navy); }
     figure.screen figcaption span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 3px; }
@@ -226,11 +226,11 @@
       <h2>Nhóm A — Lịch Vạn Niên</h2>
       <p class="section-sub">Lưới lịch là trọng tâm. Header navy, chi tiết ngày dùng header đỏ son; không bịa thêm dữ liệu “việc nên làm/kiêng” khi model chưa có.</p>
       <div class="gallery">
-        <figure class="screen"><img loading="lazy" src="mockups/calendar/01-calendar-month.svg" alt="Lịch tháng"><figcaption><b>A01 · Lịch tháng</b><span>Lưới âm dương, chi tiết ngày đang chọn, sự kiện sắp tới.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/calendar/02-month-picker.svg" alt="Chọn tháng năm"><figcaption><b>A02 · Chọn tháng/năm</b><span>Dialog giấy cổ, navy, đỏ son; chọn nhanh tháng và năm.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/calendar/03-day-detail.svg" alt="Chi tiết ngày"><figcaption><b>A03 · Chi tiết ngày</b><span>Lịch pháp, ngày lễ, giờ hoàng đạo, sự kiện, văn khấn gợi ý.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/calendar/04-holiday-detail.svg" alt="Chi tiết ngày lễ"><figcaption><b>A04 · Chi tiết ngày lễ</b><span>Chỉ hiển thị dữ liệu ngày lễ hiện có; ghi rõ phần mô tả còn thiếu.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/calendar/05-calendar-dark.svg" alt="Lịch tháng dark mode"><figcaption><b>A01 · Dark mode</b><span>Nền than ấm, giấy tối, đỏ son dịu; không đen tuyệt đối.</span><span class="badge exists">Biến thể bắt buộc</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/01-calendar-month.svg" alt="Lịch tháng"><figcaption><b>A01 · Lịch tháng</b><span>Lưới âm dương, chi tiết ngày đang chọn, sự kiện sắp tới.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/02-month-picker.svg" alt="Chọn tháng năm"><figcaption><b>A02 · Chọn tháng/năm</b><span>Dialog giấy cổ, navy, đỏ son; chọn nhanh tháng và năm.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/03-day-detail.svg" alt="Chi tiết ngày"><figcaption><b>A03 · Chi tiết ngày</b><span>Lịch pháp, ngày lễ, giờ hoàng đạo, sự kiện, văn khấn gợi ý.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/04-holiday-detail.svg" alt="Chi tiết ngày lễ"><figcaption><b>A04 · Chi tiết ngày lễ</b><span>Chỉ hiển thị dữ liệu ngày lễ hiện có; ghi rõ phần mô tả còn thiếu.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/05-calendar-dark.svg" alt="Lịch tháng dark mode"><figcaption><b>A01 · Dark mode</b><span>Nền than ấm, giấy tối, đỏ son dịu; không đen tuyệt đối.</span><span class="badge exists">Biến thể bắt buộc</span></figcaption></figure>
       </div>
     </section>
 
@@ -238,13 +238,13 @@
       <h2>Nhóm B — Gia phả dòng họ</h2>
       <p class="section-sub">Trang trọng nhất trong ứng dụng. Header navy, cây gia phả trên giấy dó, đường nối nâu, avatar chữ cái vì model chưa có ảnh chân dung.</p>
       <div class="gallery">
-        <figure class="screen"><img loading="lazy" src="mockups/family/01-family-overview.svg" alt="Tổng quan gia phả"><figcaption><b>B01 · Tổng quan gia phả</b><span>Huy hiệu, tổng thành viên, thế hệ, CTA cây/danh sách.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/family/02-family-tree.svg" alt="Cây gia phả"><figcaption><b>B02 · Cây gia phả</b><span>3 thế hệ, đường nối nâu, zoom/fit, thẻ thành viên.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/family/03-member-list.svg" alt="Danh sách thành viên"><figcaption><b>B03 · Danh sách thành viên</b><span>Tìm kiếm, chip lọc cơ bản, hàng thành viên kiểu danh bạ gia đình.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/family/04-member-detail.svg" alt="Chi tiết thành viên"><figcaption><b>B04 · Chi tiết thành viên</b><span>Hồ sơ, thông tin cá nhân, quan hệ gia đình, CTA chỉnh sửa.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/family/05-member-add.svg" alt="Thêm thành viên"><figcaption><b>B05 · Thêm thành viên</b><span>Biểu mẫu nhóm rõ ràng, lưu đỏ son, hủy outline.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/family/06-member-edit.svg" alt="Sửa thành viên"><figcaption><b>B06 · Sửa thành viên</b><span>Cùng cấu trúc B05, phân biệt rõ trạng thái chỉnh sửa.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/family/07-family-empty.svg" alt="Gia phả rỗng"><figcaption><b>B07 · Empty gia phả</b><span>Minh họa đình làng, thông điệp rõ, CTA thêm thành viên đầu tiên.</span><span class="badge exists">Trạng thái rỗng</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/01-family-overview.svg" alt="Tổng quan gia phả"><figcaption><b>B01 · Tổng quan gia phả</b><span>Huy hiệu, tổng thành viên, thế hệ, CTA cây/danh sách.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/02-family-tree.svg" alt="Cây gia phả"><figcaption><b>B02 · Cây gia phả</b><span>3 thế hệ, đường nối nâu, zoom/fit, thẻ thành viên.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/03-member-list.svg" alt="Danh sách thành viên"><figcaption><b>B03 · Danh sách thành viên</b><span>Tìm kiếm, chip lọc cơ bản, hàng thành viên kiểu danh bạ gia đình.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/04-member-detail.svg" alt="Chi tiết thành viên"><figcaption><b>B04 · Chi tiết thành viên</b><span>Hồ sơ, thông tin cá nhân, quan hệ gia đình, CTA chỉnh sửa.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/05-member-add.svg" alt="Thêm thành viên"><figcaption><b>B05 · Thêm thành viên</b><span>Biểu mẫu nhóm rõ ràng, lưu đỏ son, hủy outline.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/06-member-edit.svg" alt="Sửa thành viên"><figcaption><b>B06 · Sửa thành viên</b><span>Cùng cấu trúc B05, phân biệt rõ trạng thái chỉnh sửa.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/07-family-empty.svg" alt="Gia phả rỗng"><figcaption><b>B07 · Empty gia phả</b><span>Minh họa đình làng, thông điệp rõ, CTA thêm thành viên đầu tiên.</span><span class="badge exists">Trạng thái rỗng</span></figcaption></figure>
       </div>
     </section>
 
@@ -252,10 +252,10 @@
       <h2>Nhóm C — Sự kiện &amp; Nhắc nhở</h2>
       <p class="section-sub">Header đỏ son cho danh sách và chi tiết; form dùng navy để phân biệt thêm/sửa. Không bịa trường “giờ diễn ra” vì model chỉ có giờ nhắc.</p>
       <div class="gallery">
-        <figure class="screen"><img loading="lazy" src="mockups/events/01-events-list.svg" alt="Danh sách sự kiện"><figcaption><b>C01 · Danh sách sự kiện</b><span>Bộ lọc mở rộng, thẻ sự kiện, trạng thái bật/tắt, FAB thêm.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/events/02-event-detail.svg" alt="Chi tiết sự kiện"><figcaption><b>C02 · Chi tiết sự kiện</b><span>Xem trước khi sửa/xóa, xác nhận trước khi xóa.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/events/03-event-add.svg" alt="Thêm sự kiện"><figcaption><b>C03 · Thêm sự kiện</b><span>Form nhóm, lưu cố định, tránh bàn phím che nút.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/events/04-event-edit.svg" alt="Sửa sự kiện"><figcaption><b>C04 · Sửa sự kiện</b><span>Tái sử dụng C03, có xóa và xác nhận.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/01-events-list.svg" alt="Danh sách sự kiện"><figcaption><b>C01 · Danh sách sự kiện</b><span>Bộ lọc mở rộng, thẻ sự kiện, trạng thái bật/tắt, FAB thêm.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/02-event-detail.svg" alt="Chi tiết sự kiện"><figcaption><b>C02 · Chi tiết sự kiện</b><span>Xem trước khi sửa/xóa, xác nhận trước khi xóa.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/03-event-add.svg" alt="Thêm sự kiện"><figcaption><b>C03 · Thêm sự kiện</b><span>Form nhóm, lưu cố định, tránh bàn phím che nút.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/04-event-edit.svg" alt="Sửa sự kiện"><figcaption><b>C04 · Sửa sự kiện</b><span>Tái sử dụng C03, có xóa và xác nhận.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
       </div>
     </section>
 
@@ -263,9 +263,9 @@
       <h2>Nhóm D — Thư viện văn khấn</h2>
       <p class="section-sub">Chỉ hiển thị 6 danh mục thực tế trong `prayers.json`; không thêm danh mục giao thừa/khai trương/giỗ chạp khi chưa có dữ liệu.</p>
       <div class="gallery">
-        <figure class="screen"><img loading="lazy" src="mockups/prayers/01-prayer-library.svg" alt="Thư viện văn khấn"><figcaption><b>D01 · Thư viện văn khấn</b><span>Phong cách sách cổ, danh mục có số lượng bài thật.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/prayers/02-prayer-search.svg" alt="Tìm kiếm văn khấn"><figcaption><b>D02 · Tìm kiếm văn khấn</b><span>Kết quả, từ khóa và trạng thái không có kết quả.</span><span class="badge exists">Đã có · bổ sung trạng thái</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/prayers/03-prayer-detail.svg" alt="Đọc văn khấn"><figcaption><b>D03 · Đọc văn khấn</b><span>Ưu tiên khả năng đọc, A−/A+, sao chép, chia sẻ.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/prayers/01-prayer-library.svg" alt="Thư viện văn khấn"><figcaption><b>D01 · Thư viện văn khấn</b><span>Phong cách sách cổ, danh mục có số lượng bài thật.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/prayers/02-prayer-search.svg" alt="Tìm kiếm văn khấn"><figcaption><b>D02 · Tìm kiếm văn khấn</b><span>Kết quả, từ khóa và trạng thái không có kết quả.</span><span class="badge exists">Đã có · bổ sung trạng thái</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/prayers/03-prayer-detail.svg" alt="Đọc văn khấn"><figcaption><b>D03 · Đọc văn khấn</b><span>Ưu tiên khả năng đọc, A−/A+, sao chép, chia sẻ.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
       </div>
     </section>
 
@@ -276,10 +276,10 @@
         <img src="previews/wallpaper-collection.svg" alt="Bốn mẫu ảnh lịch" style="width:100%;height:auto;border-radius:14px;display:block">
       </div>
       <div class="gallery" style="margin-top:24px">
-        <figure class="screen"><img loading="lazy" src="mockups/wallpaper/01-wallpaper-preview.svg" alt="Xem trước ảnh lịch"><figcaption><b>E01 · Xem trước ảnh lịch</b><span>Tỷ lệ điện thoại, vùng an toàn, đặt khóa/lưu ảnh.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/wallpaper/02-wallpaper-templates.svg" alt="Chọn mẫu ảnh lịch"><figcaption><b>E02 · Chọn mẫu ảnh lịch</b><span>4 mẫu cùng thương hiệu; chỉ triển khai mẫu renderer hỗ trợ.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/wallpaper/03-wallpaper-manage.svg" alt="Quản lý ảnh lịch"><figcaption><b>E03 · Quản lý ảnh lịch</b><span>Trạng thái thật, lần cập nhật gần nhất, không báo thành công giả.</span><span class="badge exists">Đã có · mở rộng</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/wallpaper/04-auto-wallpaper-settings.svg" alt="Cài đặt tự động thay ảnh"><figcaption><b>E04 · Tự động thay ảnh</b><span>Lịch trình, trạng thái WorkManager, hướng dẫn OEM.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/01-wallpaper-preview.svg" alt="Xem trước ảnh lịch"><figcaption><b>E01 · Xem trước ảnh lịch</b><span>Tỷ lệ điện thoại, vùng an toàn, đặt khóa/lưu ảnh.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/02-wallpaper-templates.svg" alt="Chọn mẫu ảnh lịch"><figcaption><b>E02 · Chọn mẫu ảnh lịch</b><span>4 mẫu cùng thương hiệu; chỉ triển khai mẫu renderer hỗ trợ.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/03-wallpaper-manage.svg" alt="Quản lý ảnh lịch"><figcaption><b>E03 · Quản lý ảnh lịch</b><span>Trạng thái thật, lần cập nhật gần nhất, không báo thành công giả.</span><span class="badge exists">Đã có · mở rộng</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/04-auto-wallpaper-settings.svg" alt="Cài đặt tự động thay ảnh"><figcaption><b>E04 · Tự động thay ảnh</b><span>Lịch trình, trạng thái WorkManager, hướng dẫn OEM.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
       </div>
     </section>
 
@@ -287,9 +287,9 @@
       <h2>Nhóm F — Cài đặt</h2>
       <p class="section-sub">Header navy. Tách rõ cài đặt chính, giao diện và quyền hệ thống; trạng thái quyền đọc thật từ Android.</p>
       <div class="gallery">
-        <figure class="screen"><img loading="lazy" src="mockups/settings/01-settings.svg" alt="Cài đặt chính"><figcaption><b>F01 · Cài đặt chính</b><span>Giao diện, ảnh lịch, thông báo, quyền, dữ liệu và thông tin.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/settings/02-appearance.svg" alt="Cài đặt giao diện"><figcaption><b>F02 · Cài đặt giao diện</b><span>Ba lựa chọn có preview; dark mode giữ đỏ son và navy.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
-        <figure class="screen"><img loading="lazy" src="mockups/settings/03-permissions.svg" alt="Thông báo và quyền"><figcaption><b>F03 · Thông báo &amp; quyền</b><span>4 trạng thái quyền, nút mở cài đặt, hướng dẫn Xiaomi/Redmi/POCO.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/settings/01-settings.svg" alt="Cài đặt chính"><figcaption><b>F01 · Cài đặt chính</b><span>Giao diện, ảnh lịch, thông báo, quyền, dữ liệu và thông tin.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/settings/02-appearance.svg" alt="Cài đặt giao diện"><figcaption><b>F02 · Cài đặt giao diện</b><span>Ba lựa chọn có preview; dark mode giữ đỏ son và navy.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/settings/03-permissions.svg" alt="Thông báo và quyền"><figcaption><b>F03 · Thông báo &amp; quyền</b><span>4 trạng thái quyền, nút mở cài đặt, hướng dẫn Xiaomi/Redmi/POCO.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
       </div>
     </section>
 

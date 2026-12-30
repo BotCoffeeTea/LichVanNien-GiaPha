@@ -108,7 +108,8 @@
 - [x] `design/previews/wallpaper-collection.svg`: self-contained, hiển thị đủ 4 mẫu ảnh lịch.
 - [x] `design/previews/dark-mode-board.svg`: self-contained; đã sửa thẻ "Sắp tới" bị che và bổ sung hoạ tiết logo.
 - [x] 3 texture `.webp` (paper_background, paper_card, paper_detail): đã mở trực tiếp, hiển thị thớ giấy, nếp nhàu và vân sợi thật, không bị phẳng màu.
-- [x] `design/showcase.html`: đã bỏ hiệu ứng glassmorphism (`backdrop-filter`) khỏi topbar, thay nền bán trong suốt bằng texture giấy WebP, thêm bảng token tối, đủ texture giấy và bộ 5 icon, thêm `loading="lazy"` cho thư viện màn hình (xem mục 8 về việc xem trực tiếp HTML).
+- [x] 4 ảnh nền lịch `design/assets/wallpaper/mau-1..4.svg`: đã mở toàn khung 1080×1920; **sửa lỗi** ở mẫu 2 (Hoàng gia) và mẫu 3 (Đông Sơn): nới dấu đỏ và giảm cỡ chữ "MÙNG 1 TẾT" cho vừa khung, rút dòng âm lịch còn "01/01 âm lịch" để không tràn viền, giảm cỡ câu châm ngôn cho nằm gọn trong khung cổ. Mẫu 1 và 4 đạt, không tràn.
+- [x] `design/showcase.html`: đã render thật qua proxy HTML (raw GitHub trả về text/plain) và kiểm tra topbar, hero, bảng màu, thư viện tài nguyên, gallery màn hình, dải tổng quan tối và lưới tài liệu. Đã bỏ glassmorphism (`backdrop-filter`), thay nền bán trong suốt bằng texture giấy WebP, sửa nền bị lộ mối ghép tile (dùng `background-size: cover`), bỏ `loading="lazy"`/`content-visibility` gây trống ảnh gallery khi cuộn, đặt `aspect-ratio` giữ chỗ ảnh, thêm bảng token tối, đủ texture giấy và bộ 5 icon, thêm link "Tổng quan".
 
 ### 7.2 Cần làm trên thiết bị/emulator (sau khi dựng Compose)
 
@@ -131,4 +132,4 @@ Các mục sau **chưa thể chạy** trong môi trường thiết kế hiện t
 4. B01 cần nguồn tên dòng họ/câu giới thiệu; nếu chưa có, hiển thị tiêu đề trung tính.
 5. C02 là màn hình mới; nếu không muốn thêm route, có thể dùng bottom sheet chi tiết thay thế.
 6. Chưa có tính năng yêu thích văn khấn, sao lưu/khôi phục, chính sách riêng tư dạng màn hình; không thiết kế chúng như tính năng đang hoạt động.
-7. `design/showcase.html` chưa được xem trực tiếp trên trình duyệt trong phiên này (raw GitHub trả HTML dạng văn bản); cần mở qua host tĩnh/preview. Trang dùng font Google Fonts (Noto Serif, Be Vietnam Pro) và đường dẫn ảnh tương đối nên cần mạng khi xem.
+7. `design/showcase.html` không render trực tiếp từ raw.githubusercontent (trả `text/plain`); đã kiểm tra bằng proxy HTML tĩnh (raw.githack). Để xem chính thức cần host tĩnh/preview của dự án. Trang dùng Google Fonts (Noto Serif, Be Vietnam Pro) và ảnh tương đối nên cần mạng khi xem.

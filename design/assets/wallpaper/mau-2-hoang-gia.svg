@@ -40,9 +40,9 @@
     <text x="104" y="1024" font-family="'Noto Serif','Lora',Georgia,serif" font-size="300" font-weight="700" fill="#102239">10</text>
     <text x="680" y="846" font-size="48" font-weight="700" fill="#3E2A10">THÁNG HAI</text>
     <text x="680" y="918" font-size="38" fill="#4E3412">Năm Giáp Thìn</text>
-    <rect x="676" y="954" width="280" height="92" rx="14" fill="#A52624"/>
-    <text x="816" y="1014" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="44" font-weight="700" fill="#F8F0DC">MÙNG 1 TẾT</text>
-    <text x="680" y="1094" font-size="32" fill="#4E3412">01/01 âm lịch · Giáp Thìn</text>
+    <rect x="676" y="954" width="336" height="92" rx="14" fill="#A52624"/>
+    <text x="844" y="1014" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="38" font-weight="700" fill="#F8F0DC">MÙNG 1 TẾT</text>
+    <text x="680" y="1094" font-size="30" fill="#4E3412">01/01 âm lịch</text>
 
     <path d="M112 1158h856" stroke="#F8F0DC" stroke-width="2.5" opacity=".85"/>
     <g font-size="34" fill="#3E2A10">
@@ -59,7 +59,7 @@
   </g>
 
   <g transform="translate(540 1640)" text-anchor="middle">
-    <text y="0" font-family="'Noto Serif','Lora',Georgia,serif" font-size="40" font-style="italic" fill="#3E2A10">Xuân an, gia đạo thịnh, người người bình an.</text>
+    <text y="0" font-family="'Noto Serif','Lora',Georgia,serif" font-size="36" font-style="italic" fill="#3E2A10">Xuân an, gia đạo thịnh, người người bình an.</text>
   </g>
   <g transform="translate(112 1772)">
     <rect width="60" height="60" rx="14" fill="#A52624"/>

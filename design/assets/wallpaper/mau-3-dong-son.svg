@@ -40,9 +40,9 @@
     <text x="100" y="1026" font-family="'Noto Serif','Lora',Georgia,serif" font-size="300" font-weight="700" fill="#F8F0DC">10</text>
     <text x="684" y="838" font-size="46" font-weight="700" letter-spacing="2">THÁNG HAI</text>
     <text x="684" y="908" font-size="38" fill="#E8D5AE">Năm Giáp Thìn</text>
-    <rect x="684" y="944" width="288" height="92" rx="14" fill="#E8D5AE"/>
-    <text x="828" y="1004" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="44" font-weight="700" fill="#801D1C">MÙNG 1 TẾT</text>
-    <text x="684" y="1084" font-size="32" fill="#E8D5AE">01/01 âm lịch · Giáp Thìn</text>
+    <rect x="672" y="944" width="324" height="92" rx="14" fill="#E8D5AE"/>
+    <text x="834" y="1004" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="38" font-weight="700" fill="#801D1C">MÙNG 1 TẾT</text>
+    <text x="684" y="1084" font-size="30" fill="#E8D5AE">01/01 âm lịch</text>
 
     <path d="M108 1150h864" stroke="#E8D5AE" stroke-width="2.5" opacity=".8"/>
     <g font-size="34">
@@ -59,7 +59,7 @@
   </g>
 
   <g transform="translate(540 1624)" text-anchor="middle">
-    <text y="0" font-family="'Noto Serif','Lora',Georgia,serif" font-size="42" font-style="italic" fill="#F8F0DC">Gìn giữ truyền thống, kết nối các thế hệ.</text>
+    <text y="0" font-family="'Noto Serif','Lora',Georgia,serif" font-size="38" font-style="italic" fill="#F8F0DC">Gìn giữ truyền thống, kết nối các thế hệ.</text>
     <path d="M-180 46h150M30 46h150" stroke="#E8D5AE" stroke-width="2" opacity=".8"/>
     <path d="M0 36l10 10-10 10-10-10z" fill="#E8D5AE"/>
   </g>
