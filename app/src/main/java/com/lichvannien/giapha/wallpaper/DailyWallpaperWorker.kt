@@ -91,6 +91,8 @@ object WallpaperWorkScheduler {
     suspend fun awaitNowFinished(context: Context, timeoutMs: Long = 10000L): Boolean =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             val deadline = System.currentTimeMillis() + timeoutMs
+            // Give WorkManager a moment to register the replaced request before polling.
+            Thread.sleep(400L)
             while (System.currentTimeMillis() < deadline) {
                 val finished = runCatching {
                     val infos = WorkManager.getInstance(context)

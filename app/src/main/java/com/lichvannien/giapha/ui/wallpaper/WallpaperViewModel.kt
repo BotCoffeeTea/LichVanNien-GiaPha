@@ -89,9 +89,8 @@ class WallpaperViewModel(
         )
     }
 
-    fun setTemplate(template: WallpaperTemplate) {
+    fun selectTemplate(template: WallpaperTemplate) {
         settingsRepository.setWallpaperTemplate(template)
-        refreshPreview()
     }
 
     /** Renders a small preview for the template chooser off the main thread. */

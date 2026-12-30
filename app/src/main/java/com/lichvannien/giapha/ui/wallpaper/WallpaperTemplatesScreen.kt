@@ -86,7 +86,7 @@ fun WallpaperTemplatesScreen(
                 Column(Modifier.navigationBarsPadding().padding(16.dp)) {
                     Button(
                         onClick = {
-                            viewModel.setTemplate(chosen)
+                            viewModel.selectTemplate(chosen)
                             onBack()
                         },
                         modifier = Modifier.fillMaxWidth(),
