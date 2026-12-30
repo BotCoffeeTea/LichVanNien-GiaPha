@@ -76,14 +76,14 @@
 
 ## 6. Checklist kỹ thuật khi triển khai
 
-- [ ] Không sửa `core/calendar`, `core/events`, `core/family` nếu không cần.
-- [ ] Không đổi `applicationId` `com.lichvannien.giapha`.
-- [ ] Giữ nguyên model JSON/repository; nếu thêm trường cần migration tương thích.
-- [ ] Giữ nguyên `ReminderScheduler`, `ReminderReceiver`, `NotificationChannels`.
-- [ ] Giữ nguyên `WallpaperService`, `WallpaperManager`, `MediaStore`, `DailyWallpaperWorker`, `WallpaperWorkScheduler`.
-- [ ] `./gradlew :app:testDebugUnitTest :app:assembleDebug` phải pass sau khi triển khai.
-- [ ] Thêm/sửa unit test nếu thay đổi logic hiển thị có tính toán (ví dụ đời thứ, lọc sự kiện).
-- [ ] Kiểm tra memory/bitmap khi tạo ảnh 1080×2400.
+- [x] Không sửa logic lõi lịch (`core/calendar`, `core/events`); chỉ thêm `PrayerSuggestion` mới trong `core/calendar` và các hàm mới trong `core/family` (không đổi cách tính âm lịch, Can Chi, tiết khí).
+- [x] Không đổi `applicationId` `com.lichvannien.giapha`.
+- [x] Giữ nguyên model JSON/repository; trường mới duy nhất là `wallpaperTemplate` lưu trong SharedPreferences, có fallback khi không đọc được.
+- [x] Giữ nguyên luồng `ReminderScheduler`, `ReminderReceiver`, `NotificationChannels` (thêm fallback báo thức không chính xác khi hệ thống từ chối quyền báo thức chính xác).
+- [x] Giữ nguyên `WallpaperService`, `WallpaperManager`, `MediaStore`, `DailyWallpaperWorker`, `WallpaperWorkScheduler` (chỉ thêm mẫu ảnh, mốc `last_run` để chờ kết quả thật).
+- [x] `./gradlew :app:testDebugUnitTest :app:assembleDebug` pass trên GitHub Actions sau từng đợt thay đổi.
+- [x] Thêm/sửa unit test cho logic hiển thị có tính toán: đời thứ (`FamilyTreeRules`), quan hệ vợ/chồng, lịch âm theo năm, và ánh xạ văn khấn gợi ý (`PrayerSuggestionTest` đối chiếu `prayers.json`).
+- [ ] Kiểm tra memory/bitmap khi tạo ảnh 1080×2400 trên thiết bị thật.
 - [ ] Kiểm tra APK trên Xiaomi/Redmi/POCO Android 13 nếu có thiết bị.
 
 ## 7. Visual QA
@@ -126,10 +126,11 @@ Các mục sau **chưa thể chạy** trong môi trường thiết kế hiện t
 
 ## 8. Hạn chế đã biết của bản thiết kế
 
-1. Ảnh lịch trong mockup là bản vẽ minh họa; renderer hiện tại chỉ có một style, cần triển khai thêm `WallpaperStyle` mới có 4 mẫu thật.
-2. E03/E04 cần bổ sung đọc `SharedPreferences daily_wallpaper.last_date` và trạng thái WorkManager vào UI/repository.
-3. B03 tìm kiếm hiện chưa bỏ dấu tiếng Việt; nếu muốn “không dấu” cần thêm helper chuẩn hóa.
-4. B01 cần nguồn tên dòng họ/câu giới thiệu; nếu chưa có, hiển thị tiêu đề trung tính.
-5. C02 là màn hình mới; nếu không muốn thêm route, có thể dùng bottom sheet chi tiết thay thế.
+1. Ảnh lịch đã có 4 mẫu thật (`GIAY_DO`, `HOANG_GIA`, `DONG_SON`, `TOI_GIAN`) trong `WallpaperRenderer`; mỗi mẫu dùng chung bố cục, chỉ khác bảng màu và hoạ tiết — chưa có bố cục riêng cho từng mẫu như bản vẽ SVG.
+2. E03/E04 đã đọc trạng thái thật từ `SharedPreferences daily_wallpaper` và WorkManager; chưa có kiểm chứng trên máy thật.
+3. B03 tìm kiếm theo tên/quê quán chưa bỏ dấu tiếng Việt; muốn “không dấu” cần thêm helper chuẩn hóa.
+4. B01 dùng tiêu đề trung tính “Gia phả gia đình” vì chưa có nguồn tên dòng họ/câu giới thiệu.
+5. C02 đã là màn hình chi tiết sự kiện riêng (`Routes.EventDetail`, mở từ thẻ sự kiện và từ thông báo).
 6. Chưa có tính năng yêu thích văn khấn, sao lưu/khôi phục, chính sách riêng tư dạng màn hình; không thiết kế chúng như tính năng đang hoạt động.
 7. `design/showcase.html` không render trực tiếp từ raw.githubusercontent (trả `text/plain`); đã kiểm tra bằng proxy HTML tĩnh (raw.githack). Để xem chính thức cần host tĩnh/preview của dự án. Trang dùng Google Fonts (Noto Serif, Be Vietnam Pro) và ảnh tương đối nên cần mạng khi xem.
+8. Toàn bộ kiểm chứng hiện tại là dựng APK + unit test JVM trên CI; chưa có ảnh chụp màn hình từ thiết bị/emulator thật (xem mục 7.2 và `docs/BACKLOG.md`).
