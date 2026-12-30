@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,7 +56,9 @@ fun WallpaperTemplatesScreen(
     var chosenName by rememberSaveable { mutableStateOf(settings.wallpaperTemplate.name) }
     val chosen = runCatching { WallpaperTemplate.valueOf(chosenName) }
         .getOrDefault(settings.wallpaperTemplate)
-    val previews = mutableStateMapOf<WallpaperTemplate, androidx.compose.ui.graphics.ImageBitmap?>()
+    val previews = remember {
+        mutableStateMapOf<WallpaperTemplate, androidx.compose.ui.graphics.ImageBitmap?>()
+    }
 
     LaunchedEffect(Unit) {
         WallpaperTemplate.entries.forEach { template ->
