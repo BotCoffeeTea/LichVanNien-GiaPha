@@ -32,8 +32,8 @@ import java.time.LocalDate
 fun DateField(
     label: String,
     date: LocalDate?,
-    onChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    onChange: (LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
     val initial = date ?: LocalDate.now()
@@ -64,8 +64,8 @@ fun TimeField(
     label: String,
     hour: Int,
     minute: Int,
-    onChange: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
+    onChange: (Int, Int) -> Unit,
 ) {
     val context = LocalContext.current
     OutlinedButton(
