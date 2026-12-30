@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,10 +35,13 @@ import com.lichvannien.giapha.ui.components.HeritageSeal
 import com.lichvannien.giapha.ui.components.InfoRow
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.theme.AntiquePaper
 import com.lichvannien.giapha.ui.theme.CinnabarRed
 import com.lichvannien.giapha.ui.theme.DarkTopRed
+import com.lichvannien.giapha.ui.theme.DeepNavy
 import com.lichvannien.giapha.ui.theme.LightPaper
 import com.lichvannien.giapha.ui.theme.LocalDarkTheme
+import com.lichvannien.giapha.ui.theme.NavyBlue
 
 @Composable
 fun HolidayDetailDialog(
@@ -105,14 +109,14 @@ fun HolidayDetailDialog(
                     SectionCard {
                         Text("Thông tin ngày lễ", style = MaterialTheme.typography.headlineSmall)
                         Spacer(Modifier.padding(top = 4.dp))
-                        InfoRow("Dương lịch", CalendarFormat.solar(info.date))
-                        InfoRow("Âm lịch", "${info.lunar.day}/${info.lunar.month} âm lịch")
-                        InfoRow("Can Chi", "Ngày ${info.dayCanChi} · ${info.monthCanChi}")
+                        InfoRow("Dương lịch", "${info.weekday}, ${CalendarFormat.solar(info.date)}")
+                        InfoRow("Âm lịch", CalendarFormat.lunarLong(info.lunar, info.yearCanChi))
+                        InfoRow("Ghi chú", holiday.note.ifBlank { "Chưa có ghi chú." })
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
                             modifier = Modifier.padding(vertical = 6.dp),
                         )
-                        InfoRow("Ghi chú", holiday.note.ifBlank { "Chưa có ghi chú." })
+                        InfoRow("Can Chi", "Ngày ${info.dayCanChi} · Tiết ${info.solarTerm}")
                     }
                     SectionCard {
                         Text("Nội dung văn hóa", style = MaterialTheme.typography.headlineSmall)
@@ -133,11 +137,38 @@ fun HolidayDetailDialog(
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
-                    Button(onClick = onAddEvent, modifier = Modifier.fillMaxWidth()) {
-                        Text("Thêm sự kiện vào ngày này")
+                    Surface(
+                        color = if (dark) DeepNavy else NavyBlue,
+                        contentColor = LightPaper,
+                        shape = MaterialTheme.shapes.extraLarge,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = "Sự kiện liên quan",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = LightPaper,
+                                )
+                                Text(
+                                    text = "Thêm việc cần nhắc cho ngày này",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = AntiquePaper,
+                                )
+                            }
+                            Button(
+                                onClick = onAddEvent,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (dark) DarkTopRed else CinnabarRed,
+                                    contentColor = LightPaper,
+                                ),
+                            ) { Text("Thêm") }
+                        }
                     }
                     TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                        Text("Đóng")
+                        Text("Quay lại lịch")
                     }
                 }
             }
