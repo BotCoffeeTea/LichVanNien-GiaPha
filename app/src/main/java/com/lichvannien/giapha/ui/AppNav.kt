@@ -24,7 +24,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -102,6 +104,7 @@ fun AppNavHost(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val darkTheme = LocalDarkTheme.current
+    var familyTreeRequest by remember { mutableStateOf(0) }
 
     fun navigateTab(route: String) {
         navController.navigate(route) {
@@ -177,6 +180,7 @@ fun AppNavHost(
                         onAdd = { navController.navigate(Routes.memberEdit()) },
                         onOpenEvents = { navigateTab(Routes.Events) },
                         onOpenEvent = { id -> navController.navigate(Routes.event(id)) },
+                        openTreeRequest = familyTreeRequest,
                     )
                 }
 
@@ -192,6 +196,10 @@ fun AppNavHost(
                         onBack = { navController.popBackStack() },
                         onEdit = { navController.navigate(Routes.memberEdit(id)) },
                         onOpenMember = { otherId -> navController.navigate(Routes.member(otherId)) },
+                        onViewInTree = {
+                            familyTreeRequest += 1
+                            navController.popBackStack()
+                        },
                     )
                 }
 

@@ -1,5 +1,6 @@
 package com.lichvannien.giapha.ui.family
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,18 +12,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,10 +49,11 @@ import com.lichvannien.giapha.ui.components.DateField
 import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.FormError
 import com.lichvannien.giapha.ui.components.FormLabel
+import com.lichvannien.giapha.ui.components.HeritageTextField
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.SectionCard
-import com.lichvannien.giapha.ui.components.SectionTitle
+import com.lichvannien.giapha.ui.theme.InkBrown
 import java.time.LocalDate
 
 private const val NO_DATE = Long.MIN_VALUE
@@ -159,26 +165,57 @@ fun MemberEditorScreen(
         topBar = {
             LichTopBar(
                 title = if (existing == null) "Thêm thành viên" else "Sửa thành viên",
-                subtitle = existing?.fullName,
+                subtitle = existing?.fullName ?: "Ghi thông tin cơ bản để dựng gia phả",
                 onBack = onBack,
-                actions = { TextButton(onClick = { submit() }) { Text("Lưu") } },
             )
+        },
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 8.dp,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    FormError(errorMessage)
+                    if (!errorMessage.isNullOrBlank()) Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = onBack,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("Hủy")
+                        }
+                        Button(
+                            onClick = { submit() },
+                            modifier = Modifier.weight(2f),
+                        ) {
+                            Text(if (existing == null) "Lưu thành viên" else "Lưu thay đổi")
+                        }
+                    }
+                }
+            }
         },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
                 SectionCard {
+                    Text("Thông tin cơ bản", style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(10.dp))
                     FormLabel("Họ và tên")
-                    OutlinedTextField(
+                    HeritageTextField(
                         value = fullName,
                         onValueChange = { fullName = it; errorMessage = null },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Ví dụ: Nguyễn Văn An") },
-                        singleLine = true,
+                        placeholder = "Ví dụ: Nguyễn Văn An",
                         isError = errorMessage?.contains("họ tên") == true,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -189,85 +226,110 @@ fun MemberEditorScreen(
                         label = { it.label },
                         onSelect = { gender = it },
                     )
+                    Spacer(Modifier.height(12.dp))
+                    FormLabel("Quê quán")
+                    HeritageTextField(
+                        value = hometown,
+                        onValueChange = { hometown = it },
+                        placeholder = "Ví dụ: Nam Định",
+                    )
                 }
             }
 
             item {
                 SectionCard {
-                    SectionTitle("Thông tin cuộc đời")
+                    Text("Ngày tháng", style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(10.dp))
-                    FormLabel("Ngày sinh")
-                    DateField("Chọn ngày sinh", birthEpoch.takeUnless { it == NO_DATE }?.let { LocalDate.ofEpochDay(it) }) {
-                        birthEpoch = it.toEpochDay()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        DateField(
+                            label = "Chọn ngày sinh",
+                            date = birthEpoch.takeUnless { it == NO_DATE }?.let { LocalDate.ofEpochDay(it) },
+                            modifier = Modifier.weight(1f),
+                        ) { birthEpoch = it.toEpochDay() }
+                        Spacer(Modifier.width(10.dp))
+                        Surface(
+                            modifier = Modifier.clickable { hasDeath = !hasDeath },
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 10.dp, end = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "Đã mất",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Switch(checked = hasDeath, onCheckedChange = { hasDeath = it })
+                            }
+                        }
                     }
                     if (birthEpoch != NO_DATE) {
                         TextButton(onClick = { birthEpoch = NO_DATE }) { Text("Xóa ngày sinh") }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { hasDeath = !hasDeath },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Đã mất", style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                "Bật để ghi nhận ngày mất và ngày giỗ.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Switch(checked = hasDeath, onCheckedChange = { hasDeath = it })
-                    }
                     if (hasDeath) {
-                        Spacer(Modifier.height(8.dp))
-                        DateField("Chọn ngày mất", deathEpoch.takeUnless { it == NO_DATE }?.let { LocalDate.ofEpochDay(it) }) {
-                            deathEpoch = it.toEpochDay()
-                        }
+                        Spacer(Modifier.height(6.dp))
+                        DateField(
+                            label = "Chọn ngày mất",
+                            date = deathEpoch.takeUnless { it == NO_DATE }?.let { LocalDate.ofEpochDay(it) },
+                        ) { deathEpoch = it.toEpochDay() }
                         if (deathEpoch != NO_DATE) {
                             TextButton(onClick = { deathEpoch = NO_DATE }) { Text("Xóa ngày mất") }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    FormLabel("Quê quán")
-                    OutlinedTextField(
-                        value = hometown,
-                        onValueChange = { hometown = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Ví dụ: Nam Định") },
-                        singleLine = true,
+                    Text(
+                        text = "Ngày âm được tính tự động khi xem chi tiết thành viên.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    Text(
+                        text = if (existing == null) {
+                            "Mô hình hiện tại chỉ lưu ngày sinh/mất dương lịch."
+                        } else {
+                            "Chỉ trường người dùng sửa mới bị thay đổi."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
             item {
                 SectionCard {
-                    SectionTitle("Quan hệ")
+                    Text("Quan hệ gia đình", style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(10.dp))
-                    FormLabel("Cha")
-                    MemberPicker(
-                        label = "Chọn cha",
+                    RelationPickerRow(
+                        label = "Cha",
                         selectedId = fatherId,
+                        placeholder = "Chọn cha",
                         options = parentCandidates,
                         onSelect = { fatherId = it; errorMessage = null },
                     )
-                    Spacer(Modifier.height(10.dp))
-                    FormLabel("Mẹ")
-                    MemberPicker(
-                        label = "Chọn mẹ",
+                    Spacer(Modifier.height(8.dp))
+                    RelationPickerRow(
+                        label = "Mẹ",
                         selectedId = motherId,
+                        placeholder = "Chọn mẹ",
                         options = parentCandidates.filter { it.id != fatherId },
                         onSelect = { motherId = it; errorMessage = null },
                     )
-                    Spacer(Modifier.height(10.dp))
-                    FormLabel("Vợ/chồng")
-                    MemberPicker(
-                        label = "Chọn vợ/chồng",
+                    Spacer(Modifier.height(8.dp))
+                    RelationPickerRow(
+                        label = "Vợ/chồng",
                         selectedId = spouseId,
+                        placeholder = "Chọn vợ/chồng",
                         options = spouseCandidates,
                         onSelect = { spouseId = it },
                     )
                     Text(
-                        text = "Quan hệ vợ/chồng được ghi nhận hai chiều. Cha hoặc mẹ được dùng để dựng cây.",
+                        text = if (existing == null) {
+                            "Quan hệ vợ/chồng được ghi nhận hai chiều."
+                        } else {
+                            "Kiểm tra vòng lặp cha/mẹ trước khi lưu."
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -277,30 +339,46 @@ fun MemberEditorScreen(
 
             item {
                 SectionCard {
-                    FormLabel("Ghi chú")
-                    OutlinedTextField(
+                    Text("Ghi chú", style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(10.dp))
+                    HeritageTextField(
                         value = notes,
                         onValueChange = { notes = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Công việc, tính cách, kỷ niệm gia đình…") },
+                        placeholder = "Công việc, tính cách, kỷ niệm gia đình…",
+                        singleLine = false,
                         minLines = 3,
                     )
                 }
             }
 
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FormError(errorMessage)
-                    Button(onClick = { submit() }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Lưu thành viên")
-                    }
-                    if (existing != null) {
-                        OutlinedButton(
-                            onClick = { showDelete = true },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("Xóa thành viên", color = MaterialTheme.colorScheme.error)
+            if (existing == null) {
+                item {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            Text(
+                                text = "Lưu ý dữ liệu",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = "Chưa hỗ trợ ảnh chân dung, danh xưng và đời thứ trong model hiện tại.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = InkBrown,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
                         }
+                    }
+                }
+            } else {
+                item {
+                    TextButton(
+                        onClick = { showDelete = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Xóa thành viên", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -310,7 +388,8 @@ fun MemberEditorScreen(
     if (showDelete && existing != null) {
         AlertDialog(
             onDismissRequest = { showDelete = false },
-            title = { Text("Xóa thành viên?") },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Xóa thành viên?", style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Text(
                     "Thông tin của \"${existing.fullName}\" sẽ bị xóa. Quan hệ cha/mẹ/vợ chồng tới thành viên này cũng được gỡ bỏ.",
@@ -332,26 +411,76 @@ fun MemberEditorScreen(
 }
 
 @Composable
+private fun RelationPickerRow(
+    label: String,
+    selectedId: String,
+    placeholder: String,
+    options: List<FamilyMember>,
+    onSelect: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(72.dp),
+        )
+        MemberPicker(
+            label = placeholder,
+            selectedId = selectedId,
+            options = options,
+            onSelect = onSelect,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
 private fun MemberPicker(
     label: String,
     selectedId: String,
     options: List<FamilyMember>,
     onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selected = options.firstOrNull { it.id == selectedId }
-    Box {
-        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = selected?.fullName ?: if (selectedId.isBlank()) label else "Không còn trong gia phả",
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            androidx.compose.material3.Icon(
-                Icons.Outlined.ArrowDropDown,
-                contentDescription = null,
-            )
+    Box(modifier) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = when {
+                        selected != null -> buildString {
+                            append(selected.fullName)
+                            selected.birthDate?.let { append(" · ${it.year}") }
+                        }
+                        selectedId.isBlank() -> label
+                        else -> "Không còn trong gia phả"
+                    },
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (selected != null) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    Icons.Outlined.ArrowDropDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         DropdownMenu(
             expanded = expanded,

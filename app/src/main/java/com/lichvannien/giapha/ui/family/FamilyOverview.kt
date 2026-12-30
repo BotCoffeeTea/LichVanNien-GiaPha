@@ -1,5 +1,6 @@
 package com.lichvannien.giapha.ui.family
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lichvannien.giapha.core.calendar.CalendarFormat
@@ -122,6 +126,10 @@ fun FamilyOverview(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
+                    MiniTreeIllustration(
+                        generations = byGeneration.values.map { it.size },
+                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+                    )
                     byGeneration.entries.take(4).forEachIndexed { index, entry ->
                         if (index > 0) {
                             HorizontalDivider(
@@ -183,18 +191,20 @@ fun FamilyOverview(
                     Button(
                         onClick = { onOpenList(false) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondary,
                             contentColor = MaterialTheme.colorScheme.onSecondary,
                         ),
                     ) {
-                        Text("Danh sách")
+                        Text("Danh sách thành viên", maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = { onOpenList(true) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     ) {
-                        Text("Tìm thành viên")
+                        Text("Tìm thành viên", maxLines = 1)
                     }
                 }
             }
@@ -264,6 +274,56 @@ fun FamilyOverview(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MiniTreeIllustration(
+    generations: List<Int>,
+    modifier: Modifier = Modifier,
+) {
+    val rows = generations.take(3)
+    if (rows.isEmpty()) return
+    val branchColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)
+    val rootColor = MaterialTheme.colorScheme.primary
+    val childColor = MaterialTheme.colorScheme.secondary
+    Canvas(modifier.fillMaxWidth().height((rows.size * 44).dp)) {
+        val rowGap = size.height / rows.size
+        val nodeWidth = 24.dp.toPx()
+        val nodeHeight = 12.dp.toPx()
+        val gap = 8.dp.toPx()
+        var parentBottom = Offset.Zero
+        var hasParent = false
+        rows.forEachIndexed { row, count ->
+            val shown = count.coerceIn(1, 5)
+            val totalWidth = shown * nodeWidth + (shown - 1) * gap
+            val startX = (size.width - totalWidth) / 2f
+            val top = rowGap * row + (rowGap - nodeHeight) / 2f
+            val centers = (0 until shown).map { startX + it * (nodeWidth + gap) + nodeWidth / 2f }
+            if (hasParent) {
+                val midY = (parentBottom.y + top) / 2f
+                drawLine(branchColor, parentBottom, Offset(parentBottom.x, midY), strokeWidth = 1.5.dp.toPx())
+                drawLine(
+                    branchColor,
+                    Offset(centers.first(), midY),
+                    Offset(centers.last(), midY),
+                    strokeWidth = 1.5.dp.toPx(),
+                )
+                centers.forEach { cx ->
+                    drawLine(branchColor, Offset(cx, midY), Offset(cx, top), strokeWidth = 1.5.dp.toPx())
+                }
+            }
+            centers.forEach { cx ->
+                drawRoundRect(
+                    color = if (row == 0) rootColor else childColor,
+                    topLeft = Offset(cx - nodeWidth / 2f, top),
+                    size = Size(nodeWidth, nodeHeight),
+                    cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()),
+                )
+            }
+            parentBottom = Offset(size.width / 2f, top + nodeHeight)
+            hasParent = true
         }
     }
 }
