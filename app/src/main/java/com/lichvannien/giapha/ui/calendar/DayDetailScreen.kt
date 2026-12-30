@@ -101,6 +101,11 @@ fun DayDetailScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f),
                             )
+                            Icon(
+                                Icons.Outlined.ChevronRight,
+                                contentDescription = "Xem chi tiết ngày lễ",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         if (holiday.note.isNotBlank()) {
                             Text(

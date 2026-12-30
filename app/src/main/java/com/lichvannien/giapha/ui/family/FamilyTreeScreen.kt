@@ -83,6 +83,7 @@ fun FamilyTreeScreen(
     onOpenMember: (String) -> Unit,
     onAdd: () -> Unit,
     onOpenEvents: () -> Unit,
+    onOpenEvent: (String) -> Unit,
 ) {
     val members by viewModel.members.collectAsStateWithLifecycle()
     val loaded by viewModel.loaded.collectAsStateWithLifecycle()
@@ -169,6 +170,7 @@ fun FamilyTreeScreen(
                             if (focus) focusTick += 1
                         },
                         onOpenEvents = onOpenEvents,
+                        onOpenEvent = onOpenEvent,
                     )
                 }
                 else -> {

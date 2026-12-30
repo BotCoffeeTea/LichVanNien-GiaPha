@@ -87,6 +87,24 @@ object WallpaperWorkScheduler {
         )
     }
 
+    /** Waits (bounded) for the forced one-time run to finish so the UI can refresh real state. */
+    suspend fun awaitNowFinished(context: Context, timeoutMs: Long = 10000L): Boolean =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val deadline = System.currentTimeMillis() + timeoutMs
+            while (System.currentTimeMillis() < deadline) {
+                val finished = runCatching {
+                    val infos = WorkManager.getInstance(context)
+                        .getWorkInfosForUniqueWork(UNIQUE_NOW)
+                        .get()
+                    val info = infos.firstOrNull()
+                    info != null && info.state.isFinished
+                }.getOrDefault(false)
+                if (finished) return@withContext true
+                Thread.sleep(350L)
+            }
+            false
+        }
+
     /** Reads the real WorkManager state of the periodic daily wallpaper work. */
     suspend fun workStatus(context: Context): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         runCatching {

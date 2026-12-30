@@ -1,6 +1,7 @@
 package com.lichvannien.giapha.ui.family
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ fun FamilyOverview(
     onOpenTree: () -> Unit,
     onOpenList: (focusSearch: Boolean) -> Unit,
     onOpenEvents: () -> Unit,
+    onOpenEvent: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (!loaded) {
@@ -219,7 +221,7 @@ fun FamilyOverview(
                     val today = LocalDate.now()
                     upcomingEvents.forEach { (event, date) ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            modifier = Modifier.fillMaxWidth().clickable { onOpenEvent(event.id) }.padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Surface(

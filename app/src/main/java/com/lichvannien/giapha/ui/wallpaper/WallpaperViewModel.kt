@@ -32,26 +32,31 @@ class WallpaperViewModel(
     private val _state = MutableStateFlow(WallpaperUiState())
     val state: StateFlow<WallpaperUiState> = _state.asStateFlow()
     val settings = settingsRepository.settings
-
-    init {
-        refreshPreview()
-    }
+    private var renderedTemplate: WallpaperTemplate? = null
 
     fun refreshPreview() {
+        val template = settingsRepository.settings.value.wallpaperTemplate
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             val bitmap = withContext(Dispatchers.Default) {
                 eventRepository.refresh()
-                wallpaperService.renderFor(LocalDate.now())
+                wallpaperService.renderForTemplate(LocalDate.now(), template)
             }
+            renderedTemplate = template
             _state.value = WallpaperUiState(bitmap = bitmap, isLoading = false)
         }
+    }
+
+    /** Renders the preview only when missing or when the chosen template changed. */
+    fun ensurePreview(template: WallpaperTemplate) {
+        if (_state.value.bitmap == null || renderedTemplate != template) refreshPreview()
     }
 
     fun applyNow() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, message = null)
             val result = withContext(Dispatchers.Default) { wallpaperService.generateAndSet() }
+            renderedTemplate = settingsRepository.settings.value.wallpaperTemplate
             _state.value = WallpaperUiState(
                 bitmap = result.bitmap,
                 isLoading = false,
@@ -94,7 +99,6 @@ class WallpaperViewModel(
         viewModelScope.launch {
             val bitmap = withContext(Dispatchers.Default) {
                 runCatching {
-                    eventRepository.refresh()
                     wallpaperService.renderTemplatePreview(template)
                 }.getOrNull()
             }

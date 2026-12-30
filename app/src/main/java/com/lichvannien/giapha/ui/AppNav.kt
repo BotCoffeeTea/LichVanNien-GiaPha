@@ -176,6 +176,7 @@ fun AppNavHost(
                         onOpenMember = { id -> navController.navigate(Routes.member(id)) },
                         onAdd = { navController.navigate(Routes.memberEdit()) },
                         onOpenEvents = { navigateTab(Routes.Events) },
+                        onOpenEvent = { id -> navController.navigate(Routes.event(id)) },
                     )
                 }
 

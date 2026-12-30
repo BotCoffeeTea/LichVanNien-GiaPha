@@ -43,8 +43,9 @@ class SettingsViewModel(
         WallpaperWorkScheduler.enqueueNow(context, force = true)
         onResult("Đã yêu cầu cập nhật ảnh lịch hôm nay.")
         viewModelScope.launch {
-            kotlinx.coroutines.delay(1500)
-            refreshWallpaperStatus()
+            WallpaperWorkScheduler.awaitNowFinished(context)
+            repository.refreshWallpaperStatus()
+            _workStatus.value = WallpaperWorkScheduler.workStatus(context)
         }
     }
 
