@@ -184,7 +184,7 @@ private fun FamilyTreeCanvas(
     val byId = remember(members) { members.associateBy { it.id } }
     val hScroll = rememberScrollState()
     val vScroll = rememberScrollState()
-    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+    val lineColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
 
     Box(modifier = modifier.horizontalScroll(hScroll).verticalScroll(vScroll)) {
         Box(Modifier.width(geometry.width.dp).height(geometry.height.dp)) {

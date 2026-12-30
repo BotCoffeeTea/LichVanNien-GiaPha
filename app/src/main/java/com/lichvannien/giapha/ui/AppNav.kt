@@ -16,12 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -80,15 +73,15 @@ import java.time.LocalDate
 private data class BottomDestination(
     val route: String,
     val label: String,
-    val icon: ImageVector,
+    val iconRes: Int,
 )
 
 private val bottomDestinations = listOf(
-    BottomDestination(Routes.Calendar, "Lịch", Icons.Outlined.CalendarMonth),
-    BottomDestination(Routes.Family, "Gia phả", Icons.Outlined.AccountTree),
-    BottomDestination(Routes.Events, "Sự kiện", Icons.Outlined.Event),
-    BottomDestination(Routes.Prayers, "Văn khấn", Icons.Outlined.MenuBook),
-    BottomDestination(Routes.Settings, "Cài đặt", Icons.Outlined.Settings),
+    BottomDestination(Routes.Calendar, "Lịch", R.drawable.ic_tab_calendar),
+    BottomDestination(Routes.Family, "Gia phả", R.drawable.ic_tab_family),
+    BottomDestination(Routes.Events, "Sự kiện", R.drawable.ic_tab_events),
+    BottomDestination(Routes.Prayers, "Văn khấn", R.drawable.ic_tab_prayers),
+    BottomDestination(Routes.Settings, "Cài đặt", R.drawable.ic_tab_settings),
 )
 
 @Composable
@@ -317,7 +310,7 @@ private fun AppBottomBar(
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                     ) {
                         Icon(
-                            imageVector = destination.icon,
+                            painter = painterResource(destination.iconRes),
                             contentDescription = destination.label,
                             tint = tint,
                             modifier = Modifier.size(24.dp),

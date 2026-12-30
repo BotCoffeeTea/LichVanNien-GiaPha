@@ -222,14 +222,16 @@ private fun DayHero(info: DayInfo) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = info.weekday,
                     style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.weight(1f),
                 )
                 Pill(
@@ -241,6 +243,7 @@ private fun DayHero(info: DayInfo) {
                 Text(
                     text = info.date.dayOfMonth.toString(),
                     style = MaterialTheme.typography.displayLarge,
+                    color = MaterialTheme.colorScheme.secondary,
                     fontSize = 68.sp,
                     lineHeight = 70.sp,
                 )
@@ -257,12 +260,12 @@ private fun DayHero(info: DayInfo) {
                     Text(
                         text = "Tháng ${info.monthCanChi} · Năm ${info.yearCanChi}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         text = "Tiết ${info.solarTerm}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
