@@ -24,12 +24,12 @@ jobs:
 
       - name: Unit tests and debug APK
         run: |
-          set -o pipefail
+          set +e
           ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace 2>&1 | tee gradle.log
-          status=$?
+          status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             echo "::group::Failure summary"
-            grep -nE "^e: |^w: .*error|FAILED|AssertionError|expected:|but was:|Caused by:|error:|Exception" gradle.log | head -n 80 || true
+            grep -nE "^e: |^w: .*error|FAILED|AssertionError|expected:|but was:|Caused by:|error:|Exception" gradle.log | head -n 120 || true
             echo "::endgroup::"
           fi
           exit $status

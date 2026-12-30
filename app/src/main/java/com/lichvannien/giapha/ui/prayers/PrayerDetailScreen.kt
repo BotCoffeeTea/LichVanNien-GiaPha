@@ -14,8 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -89,6 +94,16 @@ fun PrayerDetailScreen(
                 subtitle = prayer?.occasion,
                 onBack = onBack,
                 style = HeritageTopBarStyle.Paper,
+                actions = {
+                    if (prayer != null) {
+                        IconButton(onClick = { copy() }) {
+                            Icon(Icons.Outlined.ContentCopy, contentDescription = "Sao chép văn khấn")
+                        }
+                        IconButton(onClick = { share() }) {
+                            Icon(Icons.Outlined.Share, contentDescription = "Chia sẻ văn khấn")
+                        }
+                    }
+                },
             )
         },
     ) { padding ->
@@ -144,57 +159,49 @@ fun PrayerDetailScreen(
                 }
                 item {
                     Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            TextButton(
-                                onClick = { fontSize = (fontSize - 1).coerceAtLeast(MIN_FONT) },
-                            ) { Text("A−") }
-                            TextButton(
-                                onClick = { fontSize = (fontSize + 1).coerceAtMost(MAX_FONT) },
-                            ) { Text("A+") }
-                            Text(
-                                text = "Cỡ chữ $fontSize · Dễ đọc",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
-                                textAlign = TextAlign.End,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                        }
-                    }
-                }
-                item {
-                    Surface(
                         shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        SelectionContainer {
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TextButton(
+                                    onClick = { fontSize = (fontSize - 1).coerceAtLeast(MIN_FONT) },
+                                ) { Text("A−") }
+                                TextButton(
+                                    onClick = { fontSize = (fontSize + 1).coerceAtMost(MAX_FONT) },
+                                ) { Text("A+") }
+                                Text(
+                                    text = "Cỡ chữ $fontSize · Dễ đọc",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f),
+                                    textAlign = TextAlign.End,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            SelectionContainer {
+                                Text(
+                                    text = prayer.body,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontSize = fontSize.sp,
+                                    lineHeight = (fontSize + 12).sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                                )
+                            }
                             Text(
-                                text = prayer.body,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontSize = fontSize.sp,
-                                lineHeight = (fontSize + 12).sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(16.dp),
+                                text = "Cuộn để đọc toàn bộ nội dung gốc",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                             )
                         }
                     }
-                }
-                item {
-                    Text(
-                        text = "Cuộn để đọc toàn bộ nội dung gốc",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
                 item {
                     SectionCard {

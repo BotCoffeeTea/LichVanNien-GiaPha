@@ -37,6 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,7 @@ fun PrayerListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("Tất cả") }
+    val searchFocus = remember { FocusRequester() }
 
     val categories = remember(state.prayers) {
         listOf("Tất cả") + state.prayers.map { it.occasion }.distinct().sorted()
@@ -84,6 +87,12 @@ fun PrayerListScreen(
                 title = "Văn khấn cổ truyền",
                 subtitle = "THƯ VIỆN GIA ĐÌNH VIỆT",
                 style = HeritageTopBarStyle.Paper,
+                emblem = true,
+                actions = {
+                    IconButton(onClick = { runCatching { searchFocus.requestFocus() } }) {
+                        Icon(Icons.Outlined.Search, contentDescription = "Tìm kiếm văn khấn")
+                    }
+                },
             )
         },
     ) { padding ->
@@ -110,6 +119,7 @@ fun PrayerListScreen(
                             HeritageTextField(
                                 value = query,
                                 onValueChange = { query = it },
+                                modifier = Modifier.focusRequester(searchFocus),
                                 placeholder = "Tìm bài văn khấn, dịp cúng…",
                                 leadingIcon = {
                                     Icon(
