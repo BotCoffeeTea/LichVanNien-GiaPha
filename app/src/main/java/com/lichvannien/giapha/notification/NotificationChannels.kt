@@ -57,7 +57,7 @@ object NotificationChannels {
         } + if (note.isNotBlank()) " · $note" else ""
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("eventId", eventId)
+            putExtra(MainActivity.EXTRA_EVENT_ID, eventId)
         }
         val pending = PendingIntent.getActivity(
             context,
@@ -81,7 +81,7 @@ object NotificationChannels {
         if (!canNotify(context)) return
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("openWallpaper", true)
+            putExtra(MainActivity.EXTRA_OPEN_WALLPAPER, true)
         }
         val pending = PendingIntent.getActivity(
             context,

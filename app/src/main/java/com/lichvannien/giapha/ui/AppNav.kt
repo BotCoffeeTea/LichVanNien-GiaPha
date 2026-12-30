@@ -23,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,6 +96,8 @@ private val bottomDestinations = listOf(
 fun AppNavHost(
     container: AppContainer,
     startDestination: String = Routes.Calendar,
+    deepLinkRoute: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val context = LocalContext.current
@@ -105,6 +108,12 @@ fun AppNavHost(
     val currentRoute = backStackEntry?.destination?.route
     val darkTheme = LocalDarkTheme.current
     var familyTreeRequest by remember { mutableStateOf(0) }
+
+    LaunchedEffect(deepLinkRoute) {
+        val route = deepLinkRoute ?: return@LaunchedEffect
+        navController.navigate(route) { launchSingleTop = true }
+        onDeepLinkConsumed()
+    }
 
     fun navigateTab(route: String) {
         navController.navigate(route) {
