@@ -47,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -223,14 +222,14 @@ private fun TodayHeroCard(info: DayInfo, onClick: () -> Unit) {
                     Text(
                         text = "HÔM NAY",
                         style = MaterialTheme.typography.labelMedium,
-                        color = LightPaper.copy(alpha = 0.78f),
+                        color = AntiquePaper,
                         letterSpacing = 1.4.sp,
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = info.weekday,
                         style = MaterialTheme.typography.bodySmall,
-                        color = LightPaper.copy(alpha = 0.78f),
+                        color = AntiquePaper.copy(alpha = 0.9f),
                     )
                 }
                 Spacer(Modifier.height(6.dp))
