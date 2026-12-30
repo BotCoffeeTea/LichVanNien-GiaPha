@@ -302,7 +302,10 @@ fun AppNavHost(
                 }
 
                 composable(Routes.SettingsPermissions) {
-                    PermissionsScreen(onBack = { navController.popBackStack() })
+                    PermissionsScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenEvents = { navigateTab(Routes.Events) },
+                    )
                 }
 
                 composable(Routes.SettingsAutoWallpaper) { entry ->

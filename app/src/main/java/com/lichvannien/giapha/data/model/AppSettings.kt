@@ -12,8 +12,8 @@ enum class WallpaperTemplate(
 ) {
     GIAY_DO("Giấy dó cổ điển", "Vàng sáng · Navy · Dấu son"),
     HOANG_GIA("Hoàng gia Việt", "Vàng đậm · Viền cổ · Trang trọng"),
-    DONG_SON("Đông Sơn", "Đỏ son · Hoạ tiết trống đồng"),
-    TOI_GIAN("Tối giản cổ điển", "Giấy sáng · Nét mảnh · Tinh tế"),
+    DONG_SON("Đông Sơn", "Trống đồng · Đỏ son · Vàng giấy"),
+    TOI_GIAN("Tối giản cổ điển", "Giấy nhàu · Ngày lớn · Ít họa tiết"),
 }
 
 data class AppSettings(

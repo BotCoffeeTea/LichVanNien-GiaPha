@@ -1,6 +1,9 @@
 package com.lichvannien.giapha.ui.wallpaper
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +15,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -22,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,13 +38,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lichvannien.giapha.core.calendar.CalendarFormat
+import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
+import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.theme.DarkBackground
+import com.lichvannien.giapha.ui.theme.DarkError
+import com.lichvannien.giapha.ui.theme.DarkSuccess
+import com.lichvannien.giapha.ui.theme.DarkSurface
+import com.lichvannien.giapha.ui.theme.DarkWarning
+import com.lichvannien.giapha.ui.theme.LocalDarkTheme
+import com.lichvannien.giapha.ui.theme.Success
+import com.lichvannien.giapha.ui.theme.Warning
+import java.time.LocalDate
 
 @Composable
 fun WallpaperScreen(
@@ -49,16 +71,60 @@ fun WallpaperScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val wallpaperStatus by viewModel.wallpaperStatus.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val dark = LocalDarkTheme.current
+    val okColor = if (dark) DarkSuccess else Success
+    val warnColor = if (dark) DarkWarning else Warning
+    val errColor = if (dark) DarkError else MaterialTheme.colorScheme.error
+    val templateIndex = WallpaperTemplate.entries.indexOf(settings.wallpaperTemplate) + 1
 
     LaunchedEffect(settings.wallpaperTemplate) {
         viewModel.ensurePreview(settings.wallpaperTemplate)
     }
-
+    LaunchedEffect(Unit) {
+        viewModel.refreshStatus()
+    }
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
         viewModel.clearMessage()
+    }
+
+    val statusLabel: String
+    val statusColor: Color
+    when {
+        state.lastLockSet == true -> {
+            statusLabel = "Đã đặt khóa"
+            statusColor = okColor
+        }
+        state.lastLockSet == false && state.lastSaved == true -> {
+            statusLabel = "Đã lưu ảnh · cần đặt tay"
+            statusColor = warnColor
+        }
+        state.lastLockSet == false && state.lastSaved == false -> {
+            statusLabel = "Thất bại"
+            statusColor = errColor
+        }
+        wallpaperStatus.lastResult?.startsWith("Đã đặt ảnh lịch") == true -> {
+            statusLabel = "Đã đặt khóa"
+            statusColor = okColor
+        }
+        wallpaperStatus.lastResult?.contains("Ảnh đã được lưu") == true -> {
+            statusLabel = "Đã lưu ảnh"
+            statusColor = warnColor
+        }
+        wallpaperStatus.lastResult?.startsWith("Không thể") == true -> {
+            statusLabel = "Thất bại"
+            statusColor = errColor
+        }
+        else -> {
+            statusLabel = "Chưa có thao tác"
+            statusColor = MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    }
+    val lastUpdate = wallpaperStatus.lastDate?.let { raw ->
+        runCatching { LocalDate.parse(raw) }.getOrNull()?.let(CalendarFormat::solar) ?: raw
     }
 
     Scaffold(
@@ -67,7 +133,7 @@ fun WallpaperScreen(
         topBar = {
             LichTopBar(
                 title = "Ảnh lịch màn hình khóa",
-                subtitle = settings.wallpaperTemplate.label,
+                subtitle = "Xem trước theo tỷ lệ điện thoại",
                 onBack = onBack,
             )
         },
@@ -78,34 +144,64 @@ fun WallpaperScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
-                SectionCard {
-                    if (state.isLoading && state.bitmap == null) {
-                        LoadingState("Đang tạo ảnh lịch…")
-                    } else {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Surface(
+                        shape = RoundedCornerShape(28.dp),
+                        color = if (dark) DarkSurface else DarkBackground,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
                         Box(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.padding(8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            state.bitmap?.let { bitmap ->
-                                Image(
-                                    bitmap = bitmap.asImageBitmap(),
-                                    contentDescription = "Xem trước ảnh lịch hôm nay",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .height(430.dp)
-                                        .aspectRatio(1080f / 2400f)
-                                        .clip(RoundedCornerShape(24.dp)),
-                                )
+                            if (state.isLoading && state.bitmap == null) {
+                                LoadingState("Đang tạo ảnh lịch…")
+                            } else {
+                                state.bitmap?.let { bitmap ->
+                                    Image(
+                                        bitmap = bitmap.asImageBitmap(),
+                                        contentDescription = "Xem trước ảnh lịch hôm nay",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .height(400.dp)
+                                            .aspectRatio(1080f / 2400f)
+                                            .clip(RoundedCornerShape(20.dp)),
+                                    )
+                                }
                             }
                         }
                     }
-                    if (state.isLoading) {
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
+                }
+                if (state.isLoading) {
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
             }
-
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = settings.wallpaperTemplate.label,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = "Mẫu $templateIndex/4 · 1080 × 2400",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Vùng an toàn cho đồng hồ khóa được giữ trống ở phía trên.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    TextButton(onClick = onOpenTemplates) { Text("Đổi mẫu ảnh →") }
+                }
+            }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
@@ -124,30 +220,64 @@ fun WallpaperScreen(
                     }
                 }
             }
-
             item {
                 SectionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Mẫu ảnh", style = MaterialTheme.typography.titleMedium)
+                            Text("Trạng thái hiện tại", style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                settings.wallpaperTemplate.label,
+                                text = "${settings.wallpaperTemplate.label} · Mẫu $templateIndex/4 · 1080 × 2400",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = onOpenTemplates) { Text("Đổi mẫu →") }
+                        Spacer(Modifier.width(8.dp))
+                        Pill(statusLabel, statusColor)
                     }
-                    TextButton(onClick = onOpenAutoSettings) {
-                        Text("Cài đặt tự động thay ảnh →")
+                    Spacer(Modifier.height(10.dp))
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = "Cập nhật gần nhất",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = lastUpdate ?: "Chưa có lần cập nhật",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Text(
+                            text = "Kết quả gần nhất",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = wallpaperStatus.lastResult ?: "Chưa có",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(2f),
+                        )
+                    }
+                    Text(
+                        text = "Ảnh đã lưu vào thư viện hay chưa sẽ hiển thị đúng theo kết quả thao tác Android thực tế.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
-
             item {
                 SectionCard {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            viewModel.setAutoWallpaper(!settings.autoWallpaper)
+                        },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -164,20 +294,97 @@ fun WallpaperScreen(
                             onCheckedChange = viewModel::setAutoWallpaper,
                         )
                     }
+                    Text(
+                        text = "Cài đặt tự động thay ảnh →",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable(onClick = onOpenAutoSettings).padding(top = 8.dp, bottom = 2.dp),
+                    )
                 }
             }
-
             item {
                 SectionCard {
-                    Text("Lưu ý khi đặt màn hình khóa", style = MaterialTheme.typography.titleMedium)
+                    Text("Trạng thái thao tác", style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(8.dp))
+                    OperationLegend(
+                        symbol = "✓",
+                        bg = okColor,
+                        text = "Thành công: đã đặt màn hình khóa",
+                        highlight = statusLabel == "Đã đặt khóa",
+                    )
+                    OperationLegend(
+                        symbol = "!",
+                        bg = warnColor,
+                        text = "Thiết bị chặn đặt khóa: đã lưu ảnh, cần đặt thủ công",
+                        highlight = statusLabel.startsWith("Đã lưu ảnh"),
+                    )
+                    OperationLegend(
+                        symbol = "×",
+                        bg = errColor,
+                        text = "Thất bại: chưa lưu được ảnh hoặc chưa đặt được khóa",
+                        highlight = statusLabel == "Thất bại",
+                    )
+                }
+            }
+            item {
+                SectionCard {
+                    Text("Ghi chú kỹ thuật", style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        text = "Android cho phép ứng dụng đặt ảnh màn hình khóa, nhưng một số hãng (Samsung, Xiaomi, OPPO…) có thể yêu cầu xác nhận hoặc chặn thao tác này. Khi đó ứng dụng vẫn lưu ảnh vào thư viện và báo cho bạn. Ảnh có kích thước 1080 × 2400, tỉ lệ phù hợp với đa số điện thoại.",
+                        text = "Màn hình này chỉ hiển thị dữ liệu thật từ WallpaperService, MediaStore và WallpaperManager. Không báo thành công trước khi thao tác hệ thống hoàn tất.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
                     )
+                    Text(
+                        text = "Lần cập nhật đọc từ SharedPreferences “daily_wallpaper”.",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
             }
+            item {
+                Text(
+                    text = "Tự động đổi ảnh được cấu hình ở màn hình Cài đặt tự động.\nMột số thiết bị không cho đặt riêng màn hình khóa; khi đó ảnh vẫn được lưu.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun OperationLegend(
+    symbol: String,
+    bg: Color,
+    text: String,
+    highlight: Boolean,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(18.dp).background(bg, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = symbol,
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,8 +74,8 @@ fun WallpaperTemplatesScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
-                title = "Mẫu ảnh lịch",
-                subtitle = "Chọn phong cách phù hợp",
+                title = "Chọn mẫu ảnh lịch",
+                subtitle = "4 mẫu · cùng một nhận diện",
                 onBack = onBack,
             )
         },
@@ -83,7 +84,10 @@ fun WallpaperTemplatesScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 8.dp,
             ) {
-                Column(Modifier.navigationBarsPadding().padding(16.dp)) {
+                Column(
+                    modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     Button(
                         onClick = {
                             viewModel.selectTemplate(chosen)
@@ -93,6 +97,13 @@ fun WallpaperTemplatesScreen(
                     ) {
                         Text("Dùng mẫu này")
                     }
+                    Text(
+                        text = "Chỉ hiển thị các mẫu đã được WallpaperRenderer hỗ trợ thực tế.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
                 }
             }
         },
@@ -185,12 +196,7 @@ fun WallpaperTemplatesScreen(
                 }
             }
             item {
-                Text(
-                    text = "Chỉ hiển thị các mẫu đã được trình tạo ảnh lịch hỗ trợ thực tế. Mẫu chọn được lưu và áp dụng cho cả tự động thay ảnh.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+                Spacer(Modifier.height(4.dp))
             }
         }
     }

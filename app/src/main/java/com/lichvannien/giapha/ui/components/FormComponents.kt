@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lichvannien.giapha.core.calendar.CalendarFormat
@@ -122,7 +123,8 @@ fun TimeField(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "${CalendarFormat.hour(hour, minute)} · $label",
+                text = if (label.isBlank()) CalendarFormat.hour(hour, minute)
+                else "${CalendarFormat.hour(hour, minute)} · $label",
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
@@ -144,6 +146,7 @@ fun HeritageTextField(
     isError: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val placeholderContent: (@Composable () -> Unit)? = if (placeholder != null) {
         { Text(placeholder) }
@@ -160,6 +163,7 @@ fun HeritageTextField(
         singleLine = singleLine,
         minLines = minLines,
         isError = isError,
+        keyboardOptions = keyboardOptions,
         shape = MaterialTheme.shapes.medium,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,

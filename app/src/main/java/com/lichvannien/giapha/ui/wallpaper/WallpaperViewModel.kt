@@ -21,6 +21,8 @@ data class WallpaperUiState(
     val bitmap: Bitmap? = null,
     val isLoading: Boolean = true,
     val message: String? = null,
+    val lastLockSet: Boolean? = null,
+    val lastSaved: Boolean? = null,
 )
 
 class WallpaperViewModel(
@@ -32,7 +34,12 @@ class WallpaperViewModel(
     private val _state = MutableStateFlow(WallpaperUiState())
     val state: StateFlow<WallpaperUiState> = _state.asStateFlow()
     val settings = settingsRepository.settings
+    val wallpaperStatus = settingsRepository.wallpaperStatus
     private var renderedTemplate: WallpaperTemplate? = null
+
+    fun refreshStatus() {
+        settingsRepository.refreshWallpaperStatus()
+    }
 
     fun refreshPreview() {
         val template = settingsRepository.settings.value.wallpaperTemplate
@@ -57,10 +64,13 @@ class WallpaperViewModel(
             _state.value = _state.value.copy(isLoading = true, message = null)
             val result = withContext(Dispatchers.Default) { wallpaperService.generateAndSet() }
             renderedTemplate = settingsRepository.settings.value.wallpaperTemplate
+            settingsRepository.refreshWallpaperStatus()
             _state.value = WallpaperUiState(
                 bitmap = result.bitmap,
                 isLoading = false,
                 message = result.message,
+                lastLockSet = result.lockSet,
+                lastSaved = result.savedUri != null,
             )
             WallpaperWorkScheduler.sync(context, settingsRepository.settings.value.autoWallpaper)
         }
@@ -71,6 +81,7 @@ class WallpaperViewModel(
         viewModelScope.launch {
             val path = withContext(Dispatchers.IO) { wallpaperService.saveToGallery(bitmap) }
             _state.value = _state.value.copy(
+                lastSaved = path != null,
                 message = when {
                     path == null -> "Không thể lưu ảnh trên thiết bị này."
                     path.startsWith("content://") -> "Đã lưu ảnh vào thư viện."

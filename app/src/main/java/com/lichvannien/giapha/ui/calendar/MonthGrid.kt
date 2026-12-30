@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,9 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lichvannien.giapha.core.calendar.CalendarNames
 import com.lichvannien.giapha.core.calendar.Holiday
 import com.lichvannien.giapha.core.calendar.LunarCalendar
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -71,13 +69,14 @@ fun MonthGrid(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth()) {
-            listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN").forEach { label ->
+            listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN").forEachIndexed { index, label ->
                 Text(
                     text = label,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (index == 6) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -90,12 +89,13 @@ fun MonthGrid(
                 week.forEach { cell ->
                     val date = cell.date
                     if (date == null) {
-                        Spacer(Modifier.weight(1f).height(56.dp))
+                        Spacer(Modifier.weight(1f).height(58.dp))
                     } else {
                         DayCell(
                             cell = cell,
                             isToday = date == today,
                             isHighlighted = date == highlightDate,
+                            isSunday = date.dayOfWeek == DayOfWeek.SUNDAY,
                             onClick = { onSelect(date) },
                             modifier = Modifier.weight(1f),
                         )
@@ -111,36 +111,29 @@ private fun DayCell(
     cell: MonthCell,
     isToday: Boolean,
     isHighlighted: Boolean,
+    isSunday: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val date = cell.date ?: return
-    val background = when {
-        isHighlighted -> MaterialTheme.colorScheme.primary
-        isToday -> MaterialTheme.colorScheme.primaryContainer
-        else -> Color.Transparent
-    }
-    val foreground = when {
+    val solarColor = when {
         isHighlighted -> MaterialTheme.colorScheme.onPrimary
-        isToday -> MaterialTheme.colorScheme.onPrimaryContainer
+        isSunday -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurface
     }
-    val lunarColor = when {
-        isHighlighted -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
-        isToday -> MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
     val lunarLabel = when (cell.lunarDay) {
-        1 -> "1/â"
+        1 -> "1/1"
         15 -> "Rằm"
         else -> cell.lunarDay.toString()
     }
+    val lunarColor = when {
+        isHighlighted -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+        cell.lunarDay == 1 || cell.lunarDay == 15 -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Column(
         modifier = modifier
-            .height(56.dp)
-            .padding(2.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(background)
+            .height(58.dp)
             .clickable(onClick = onClick)
             .semantics {
                 contentDescription = "Ngày ${date.dayOfMonth} tháng ${date.monthValue}, âm lịch ${cell.lunarDay}"
@@ -148,14 +141,31 @@ private fun DayCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = date.dayOfMonth.toString(),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isToday || isHighlighted) FontWeight.SemiBold else FontWeight.Normal,
-            color = foreground,
-            fontSize = 15.sp,
-            lineHeight = 18.sp,
-        )
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .then(
+                    when {
+                        isHighlighted -> Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                        isToday -> Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                        else -> Modifier
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = date.dayOfMonth.toString(),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (isToday || isHighlighted) FontWeight.Bold else FontWeight.Normal,
+                color = if (isToday && !isHighlighted) MaterialTheme.colorScheme.onPrimaryContainer else solarColor,
+                fontSize = 15.sp,
+                lineHeight = 18.sp,
+            )
+        }
         Text(
             text = lunarLabel,
             style = MaterialTheme.typography.bodySmall,
@@ -163,27 +173,5 @@ private fun DayCell(
             fontSize = 10.sp,
             lineHeight = 12.sp,
         )
-        Row(
-            modifier = Modifier.height(5.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (cell.hasHoliday) {
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(if (isHighlighted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondary),
-                )
-            }
-            if (cell.hasEvent) {
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(if (isHighlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.tertiary),
-                )
-            }
-        }
     }
 }

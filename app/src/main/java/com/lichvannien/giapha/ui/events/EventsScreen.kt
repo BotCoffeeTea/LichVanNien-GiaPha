@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Event
@@ -33,23 +34,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.CalendarFormat
+import com.lichvannien.giapha.data.model.CalendarType
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.data.model.EventKind
+import com.lichvannien.giapha.data.model.RepeatRule
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
+import com.lichvannien.giapha.ui.theme.Success
+import com.lichvannien.giapha.ui.theme.Warning
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 private enum class EventFilter(val label: String) {
-    UPCOMING("Sắp tới"),
     ALL("Tất cả"),
-    MEMORIAL("Ngày giỗ"),
+    UPCOMING("Sắp tới"),
+    PAST("Đã qua"),
+    LUNAR("Âm lịch"),
+    SOLAR("Dương lịch"),
 }
 
 @Composable
@@ -67,9 +78,11 @@ fun EventsScreen(
     val filtered = remember(pairs, filter) {
         pairs.filter { (event, occurrence) ->
             when (filter) {
-                EventFilter.UPCOMING -> occurrence != null
                 EventFilter.ALL -> true
-                EventFilter.MEMORIAL -> event.kind == EventKind.MEMORIAL
+                EventFilter.UPCOMING -> occurrence != null
+                EventFilter.PAST -> occurrence == null
+                EventFilter.LUNAR -> event.calendarType == CalendarType.LUNAR
+                EventFilter.SOLAR -> event.calendarType == CalendarType.SOLAR
             }
         }.sortedWith(compareBy({ it.second == null }, { it.second }))
     }
@@ -78,7 +91,7 @@ fun EventsScreen(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             LichTopBar(
-                title = "Sự kiện",
+                title = "Sự kiện & Nhắc nhở",
                 subtitle = "${events.count { it.enabled }} đang bật · ${events.size} tổng cộng",
                 style = HeritageTopBarStyle.Red,
             )
@@ -127,6 +140,15 @@ fun EventsScreen(
                             onToggle = { enabled -> viewModel.setEnabled(event, enabled) },
                         )
                     }
+                    item {
+                        Text(
+                            text = "Chạm vào thẻ để xem chi tiết sự kiện",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        )
+                    }
                 }
             }
         }
@@ -140,9 +162,13 @@ private fun EventCard(
     onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
 ) {
+    val isPast = occurrence == null
+    val badgeDate = occurrence ?: event.solarDate
+    val lunarDate = event.lunarDate
+    val isLunar = event.calendarType == CalendarType.LUNAR && lunarDate != null
     val kindColor = when (event.kind) {
-        EventKind.MEMORIAL -> MaterialTheme.colorScheme.secondary
         EventKind.PERSONAL -> MaterialTheme.colorScheme.primary
+        EventKind.MEMORIAL -> Warning
         EventKind.OTHER -> MaterialTheme.colorScheme.tertiary
     }
     Surface(
@@ -152,31 +178,47 @@ private fun EventCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.clickable(onClick = onClick).padding(14.dp),
+            modifier = Modifier.clickable(onClick = onClick).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primary,
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (event.enabled && !isPast) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.width(56.dp).padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (occurrence != null) {
-                            Text(
-                                text = occurrence.dayOfMonth.toString(),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                            Text(
-                                text = "Thg ${occurrence.monthValue}",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        } else {
-                            Text("—", style = MaterialTheme.typography.titleLarge)
-                            Text("Đã qua", style = MaterialTheme.typography.bodySmall)
+                        when {
+                            isLunar && lunarDate != null -> {
+                                Text(
+                                    text = "${lunarDate.day}/${lunarDate.month}",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = "ÂM LỊCH",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontSize = 8.sp,
+                                )
+                            }
+                            badgeDate != null -> {
+                                Text(
+                                    text = badgeDate.dayOfMonth.toString(),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = "THG ${badgeDate.monthValue}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontSize = 8.sp,
+                                )
+                            }
+                            else -> Text("—", style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }
@@ -185,23 +227,18 @@ private fun EventCard(
                     Text(
                         text = event.title,
                         style = MaterialTheme.typography.titleMedium,
+                        color = if (isPast || !event.enabled) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = occurrence?.let(CalendarFormat::solar) ?: "Một lần",
+                        text = eventDateSummary(event, occurrence),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    if (event.note.isNotBlank()) {
-                        Text(
-                            text = event.note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                 }
                 Switch(checked = event.enabled, onCheckedChange = onToggle)
             }
@@ -210,10 +247,35 @@ private fun EventCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Pill(event.kind.label, kindColor)
-                Pill(event.calendarType.label, MaterialTheme.colorScheme.primary)
-                Pill(event.repeatRule.label, MaterialTheme.colorScheme.secondary)
-                Pill(event.reminderLabel, MaterialTheme.colorScheme.tertiary)
+                Pill(
+                    event.calendarType.label,
+                    if (event.calendarType == CalendarType.LUNAR) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.secondary,
+                )
+                Pill(event.repeatRule.label, Warning)
+                Pill(event.reminderLabel, Success)
+            }
+            if (event.note.isNotBlank()) {
+                Text(
+                    text = event.note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
+}
+
+private fun eventDateSummary(event: Event, occurrence: LocalDate?): String {
+    if (occurrence != null) {
+        val days = ChronoUnit.DAYS.between(LocalDate.now(), occurrence)
+        val lead = if (days <= 0L) "Hôm nay" else "Còn $days ngày"
+        return "$lead · ${CalendarFormat.solar(occurrence)}"
+    }
+    val base = event.solarDate?.let(CalendarFormat::solar)
+        ?: event.lunarDate?.let { "${it.day}/${it.month} âm lịch" }
+        ?: "Chưa có ngày"
+    return "Đã qua · $base"
 }
