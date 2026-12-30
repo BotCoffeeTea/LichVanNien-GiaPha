@@ -54,6 +54,9 @@ private data class UpcomingRow(
     val isHoliday: Boolean,
 )
 
+private val earliestMonth = YearMonth.of(CALENDAR_MIN_YEAR, 1)
+private val latestMonth = YearMonth.of(CALENDAR_MAX_YEAR, 12)
+
 @Composable
 fun CalendarHomeScreen(
     viewModel: CalendarViewModel,
@@ -122,7 +125,9 @@ fun CalendarHomeScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = { selectedMonth = selectedMonth.minusMonths(1) }) {
+                        IconButton(onClick = {
+                            selectedMonth = selectedMonth.minusMonths(1).coerceAtLeast(earliestMonth)
+                        }) {
                             Icon(Icons.Outlined.ChevronLeft, contentDescription = "Tháng trước")
                         }
                         Text(
@@ -135,7 +140,9 @@ fun CalendarHomeScreen(
                                 .clickable { showMonthPicker = true }
                                 .padding(vertical = 8.dp),
                         )
-                        IconButton(onClick = { selectedMonth = selectedMonth.plusMonths(1) }) {
+                        IconButton(onClick = {
+                            selectedMonth = selectedMonth.plusMonths(1).coerceAtMost(latestMonth)
+                        }) {
                             Icon(Icons.Outlined.ChevronRight, contentDescription = "Tháng sau")
                         }
                         Surface(

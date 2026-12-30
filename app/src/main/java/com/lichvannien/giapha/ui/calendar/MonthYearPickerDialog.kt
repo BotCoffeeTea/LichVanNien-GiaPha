@@ -40,8 +40,8 @@ import com.lichvannien.giapha.ui.theme.NavyBlue
 import java.time.LocalDate
 import java.time.YearMonth
 
-private const val MIN_YEAR = 1900
-private const val MAX_YEAR = 2100
+internal const val CALENDAR_MIN_YEAR = 1900
+internal const val CALENDAR_MAX_YEAR = 2100
 
 @Composable
 fun MonthYearPickerDialog(
@@ -52,7 +52,7 @@ fun MonthYearPickerDialog(
 ) {
     var year by remember { mutableIntStateOf(initial.year) }
     var month by remember { mutableIntStateOf(initial.monthValue) }
-    val inRange = year in MIN_YEAR..MAX_YEAR
+    val inRange = year in CALENDAR_MIN_YEAR..CALENDAR_MAX_YEAR
     val canChi = remember(year) {
         runCatching {
             val lunar = LunarCalendar.solarToLunar(LocalDate.of(year, 6, 15))
@@ -84,7 +84,7 @@ fun MonthYearPickerDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
                     ) {
-                        IconButton(onClick = { if (year > MIN_YEAR) year -= 1 }) {
+                        IconButton(onClick = { if (year > CALENDAR_MIN_YEAR) year -= 1 }) {
                             Icon(Icons.Outlined.ChevronLeft, contentDescription = "Năm trước")
                         }
                         Text(
@@ -93,7 +93,7 @@ fun MonthYearPickerDialog(
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                         )
-                        IconButton(onClick = { if (year < MAX_YEAR) year += 1 }) {
+                        IconButton(onClick = { if (year < CALENDAR_MAX_YEAR) year += 1 }) {
                             Icon(Icons.Outlined.ChevronRight, contentDescription = "Năm sau")
                         }
                     }
@@ -109,7 +109,7 @@ fun MonthYearPickerDialog(
                     Spacer(Modifier.padding(top = 6.dp))
                     if (!inRange) {
                         Text(
-                            text = "Chọn năm trong khoảng $MIN_YEAR–$MAX_YEAR.",
+                            text = "Chọn năm trong khoảng $CALENDAR_MIN_YEAR–$CALENDAR_MAX_YEAR.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(bottom = 6.dp),
