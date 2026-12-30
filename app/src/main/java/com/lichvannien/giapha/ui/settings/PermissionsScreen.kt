@@ -85,6 +85,13 @@ fun PermissionsScreen(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         notificationsEnabled = granted && hasNotificationPermission(context)
+        if (!notificationsEnabled) {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Quyền thông báo chưa được cấp. Có thể bật lại trong Cài đặt hệ thống.",
+                )
+            }
+        }
     }
 
     fun showManualHint() {
