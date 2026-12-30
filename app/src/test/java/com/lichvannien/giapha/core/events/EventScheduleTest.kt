@@ -23,7 +23,7 @@ class EventScheduleTest {
             solarDate = LocalDate.of(1990, 3, 10),
             repeatRule = RepeatRule.ANNUAL,
         )
-        assertEquals(LocalDate.of(2026, 3, 10), EventSchedule.nextOccurrence(event, LocalDate.of(2026, 3, 11)))
+        assertEquals(LocalDate.of(2027, 3, 10), EventSchedule.nextOccurrence(event, LocalDate.of(2026, 3, 11)))
     }
 
     @Test

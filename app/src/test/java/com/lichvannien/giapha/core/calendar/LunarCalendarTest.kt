@@ -48,7 +48,8 @@ class LunarCalendarTest {
     @Test
     fun lunarToSolar_rejectsImpossibleDay() {
         assertFalse(LunarCalendar.isValidLunarDate(31, 1, 2024))
-        assertFalse(LunarCalendar.isValidLunarDate(30, 2, 2024))
+        assertFalse(LunarCalendar.isValidLunarDate(30, 1, 2024))
+        assertTrue(LunarCalendar.isValidLunarDate(30, 2, 2024))
     }
 
     @Test
