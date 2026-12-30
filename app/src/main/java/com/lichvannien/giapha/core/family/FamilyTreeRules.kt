@@ -42,33 +42,29 @@ object FamilyTreeRules {
     }
 
     /**
-     * Maps each member id to their generation (1-based from the roots). Safe on cycles:
-     * a member already visited keeps its first (shallowest) generation.
+     * Maps each member id to their generation (1-based). A member with no parents in the family
+     * is generation 1; otherwise the generation is one more than the deepest parent. Safe on
+     * malformed cycles.
      */
     fun generationDepths(members: List<FamilyMember>): Map<String, Int> {
         if (members.isEmpty()) return emptyMap()
-        val childrenByParent = HashMap<String, MutableList<FamilyMember>>()
-        members.forEach { member ->
-            listOfNotNull(member.fatherId, member.motherId).forEach { parentId ->
-                childrenByParent.getOrPut(parentId) { mutableListOf() }.add(member)
-            }
+        val byId = members.associateBy { it.id }
+        val result = HashMap<String, Int>()
+        val visiting = HashSet<String>()
+
+        fun depth(id: String): Int {
+            result[id]?.let { return it }
+            if (!visiting.add(id)) return 1
+            val member = byId[id] ?: return 1
+            val parentIds = listOfNotNull(member.fatherId, member.motherId).filter { it in byId }
+            val value = if (parentIds.isEmpty()) 1 else 1 + parentIds.maxOf { depth(it) }
+            visiting.remove(id)
+            result[id] = value
+            return value
         }
-        val depths = HashMap<String, Int>()
-        var currentLevel: List<FamilyMember> = roots(members).ifEmpty { members.take(1) }
-        var depth = 1
-        while (currentLevel.isNotEmpty() && depth <= members.size) {
-            val next = mutableListOf<FamilyMember>()
-            currentLevel.forEach { member ->
-                if (member.id in depths) return@forEach
-                depths[member.id] = depth
-                childrenByParent[member.id]?.forEach { child ->
-                    if (child.id !in depths && next.none { it.id == child.id }) next.add(child)
-                }
-            }
-            currentLevel = next
-            depth += 1
-        }
-        return depths
+
+        members.forEach { depth(it.id) }
+        return result
     }
 
     /** Number of generations present in the family, 0 when there are no members. */

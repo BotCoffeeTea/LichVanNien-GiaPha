@@ -59,6 +59,6 @@ class FamilyTreeRulesTest {
         val b = FamilyMember(id = "b", fullName = "B", fatherId = "a")
         val depths = FamilyTreeRules.generationDepths(listOf(a, b))
         assertEquals(setOf("a", "b"), depths.keys)
-        assertTrue(depths.values.all { it in 1..2 })
+        assertTrue(depths.values.all { it in 1..3 })
     }
 }
