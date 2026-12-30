@@ -42,7 +42,8 @@
       font-family: var(--sans);
       background-color: var(--heritage);
       background-image: url("assets/paper/paper_background.webp");
-      background-size: 540px 960px;
+      background-size: cover;
+      background-position: center;
       background-attachment: fixed;
     }
     a { color: var(--cinnabar); }
@@ -85,7 +86,8 @@
     .panel {
       background-color: var(--light);
       background-image: url("assets/paper/paper_card.webp");
-      background-size: 420px 746px;
+      background-size: cover;
+      background-position: center;
       border: 1px solid var(--divider);
       border-radius: 20px;
       padding: 22px;
@@ -105,7 +107,7 @@
     .asset-card b { font-size: 12px; display: block; }
     .asset-card span { font-size: 11px; color: var(--muted); }
     .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; align-items: start; }
-    figure.screen { margin: 0; background-color: var(--light); background-image: url("assets/paper/paper_card.webp"); background-size: 360px 640px; border: 1px solid var(--divider); border-radius: 20px; padding: 12px; box-shadow: 0 8px 18px rgba(118,80,47,.12); content-visibility: auto; contain-intrinsic-size: 420px 760px; }
+    figure.screen { margin: 0; background-color: var(--light); background-image: url("assets/paper/paper_card.webp"); background-size: cover; background-position: center; border: 1px solid var(--divider); border-radius: 20px; padding: 12px; box-shadow: 0 8px 18px rgba(118,80,47,.12); content-visibility: auto; contain-intrinsic-size: 420px 760px; }
     figure.screen img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(189,167,125,.7); }
     figure.screen figcaption { padding: 10px 4px 2px; }
     figure.screen figcaption b { display: block; font-family: var(--serif); font-size: 16px; color: var(--deep-navy); }
@@ -125,6 +127,7 @@
     .doc-grid span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; }
     footer { max-width: 1180px; margin: 0 auto; padding: 22px; color: var(--ink); font-size: 12px; text-align: center; }
     @media (max-width: 640px) {
+      body { background-attachment: scroll; }
       .topbar nav { display: none; }
       .hero { margin: 14px 12px 0; padding: 30px 20px; border-radius: 20px; }
       main { padding: 0 12px 50px; }
@@ -147,6 +150,7 @@
       <a href="#prayers">Văn khấn</a>
       <a href="#wallpaper">Ảnh lịch</a>
       <a href="#settings">Cài đặt</a>
+      <a href="#overview">Tổng quan</a>
       <a href="#docs">Tài liệu</a>
     </nav>
   </header>

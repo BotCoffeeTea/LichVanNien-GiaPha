@@ -13,7 +13,8 @@
   </g>
   <path d="M22 174a20 20 0 0 1 20-20h309a20 20 0 0 1 20 20v56H22z" fill="#172D49"/>
   <text x="42" y="191" font-family="'Noto Serif',Georgia,serif" font-size="20" font-weight="700" fill="#F8F0DC">Chọn tháng · năm</text>
-  <g fill="none" stroke="#F8F0DC" stroke-width="1.8" stroke-linecap="round"><path d="M328 176l5 5-5 5M351 176l-5 5 5 5"/></g>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.8" stroke-linecap="round"><path d="M334 180l-6-6 6-6"/><path d="M348 168l6 6-6 6"/></g>
+  <g fill="none" stroke="#172D49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M142 248l-9 9 9 9M250 248l9 9-9 9"/></g>
 
   <text x="196" y="264" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="26" font-weight="700" fill="#102239">2024</text>
   <text x="196" y="284" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Năm Giáp Thìn</text>
