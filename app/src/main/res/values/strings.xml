@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lịch Vạn Niên</string>
+    <string name="channel_events_name">Nhắc sự kiện</string>
+    <string name="channel_events_description">Nhắc giỗ, sinh nhật và sự kiện cá nhân</string>
+    <string name="channel_wallpaper_name">Ảnh lịch màn hình khóa</string>
+    <string name="channel_wallpaper_description">Thông báo khi ảnh lịch được cập nhật</string>
+</resources>

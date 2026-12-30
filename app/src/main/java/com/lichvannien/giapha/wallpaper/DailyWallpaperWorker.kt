@@ -1,0 +1,88 @@
+package com.lichvannien.giapha.wallpaper
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.lichvannien.giapha.LichGiaApp
+import com.lichvannien.giapha.notification.NotificationChannels
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.util.concurrent.TimeUnit
+
+class DailyWallpaperWorker(
+    appContext: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(appContext, params) {
+    override suspend fun doWork(): Result {
+        val app = applicationContext as LichGiaApp
+        val settings = app.container.settingsRepository.settings.value
+        if (!settings.autoWallpaper) return Result.success()
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = LocalDate.now().toString()
+        if (prefs.getString(KEY_LAST_DATE, null) == today) return Result.success()
+        return try {
+            app.container.eventRepository.refresh()
+            val result = app.container.wallpaperService.generateAndSet()
+            if (!result.lockSet) {
+                NotificationChannels.notifyWallpaper(applicationContext, result.message)
+            }
+            if (result.lockSet || result.savedUri != null) {
+                prefs.edit().putString(KEY_LAST_DATE, today).apply()
+                Result.success()
+            } else {
+                Result.retry()
+            }
+        } catch (_: Throwable) {
+            Result.retry()
+        }
+    }
+
+    companion object {
+        const val PREFS = "daily_wallpaper"
+        const val KEY_LAST_DATE = "last_date"
+    }
+}
+
+object WallpaperWorkScheduler {
+    private const val UNIQUE_DAILY = "daily_wallpaper"
+    private const val UNIQUE_NOW = "daily_wallpaper_now"
+
+    fun sync(context: Context, enabled: Boolean) {
+        val manager = WorkManager.getInstance(context)
+        if (enabled) {
+            val delay = delayUntilNextMidnight()
+            val request = PeriodicWorkRequestBuilder<DailyWallpaperWorker>(1, TimeUnit.DAYS)
+                .setInitialDelay(delay.toMinutes(), TimeUnit.MINUTES)
+                .build()
+            manager.enqueueUniquePeriodicWork(
+                UNIQUE_DAILY,
+                ExistingPeriodicWorkPolicy.UPDATE,
+                request,
+            )
+        } else {
+            manager.cancelUniqueWork(UNIQUE_DAILY)
+        }
+    }
+
+    fun enqueueNow(context: Context) {
+        val request = OneTimeWorkRequestBuilder<DailyWallpaperWorker>().build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            UNIQUE_NOW,
+            ExistingWorkPolicy.REPLACE,
+            request,
+        )
+    }
+
+    private fun delayUntilNextMidnight(): Duration {
+        val now = LocalDateTime.now()
+        val next = LocalDateTime.of(now.toLocalDate().plusDays(1), LocalTime.MIDNIGHT)
+        return Duration.between(now, next).let { if (it.isNegative) Duration.ofMinutes(1) else it }
+    }
+}

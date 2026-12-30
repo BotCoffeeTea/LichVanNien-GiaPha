@@ -1,0 +1,89 @@
+package com.lichvannien.giapha.ui.wallpaper
+
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.SettingsRepository
+import com.lichvannien.giapha.wallpaper.WallpaperService
+import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+data class WallpaperUiState(
+    val bitmap: Bitmap? = null,
+    val isLoading: Boolean = true,
+    val message: String? = null,
+)
+
+class WallpaperViewModel(
+    private val wallpaperService: WallpaperService,
+    private val eventRepository: EventRepository,
+    private val settingsRepository: SettingsRepository,
+    private val context: Context,
+) : ViewModel() {
+    private val _state = MutableStateFlow(WallpaperUiState())
+    val state: StateFlow<WallpaperUiState> = _state.asStateFlow()
+    val settings = settingsRepository.settings
+
+    init {
+        refreshPreview()
+    }
+
+    fun refreshPreview() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true)
+            val bitmap = withContext(Dispatchers.Default) {
+                eventRepository.refresh()
+                wallpaperService.renderFor(LocalDate.now())
+            }
+            _state.value = WallpaperUiState(bitmap = bitmap, isLoading = false)
+        }
+    }
+
+    fun applyNow() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true, message = null)
+            val result = withContext(Dispatchers.Default) { wallpaperService.generateAndSet() }
+            _state.value = WallpaperUiState(
+                bitmap = result.bitmap,
+                isLoading = false,
+                message = result.message,
+            )
+            WallpaperWorkScheduler.sync(context, settingsRepository.settings.value.autoWallpaper)
+        }
+    }
+
+    fun saveImage() {
+        val bitmap = _state.value.bitmap ?: return
+        viewModelScope.launch {
+            val path = withContext(Dispatchers.IO) { wallpaperService.saveToGallery(bitmap) }
+            _state.value = _state.value.copy(
+                message = when {
+                    path == null -> "Không thể lưu ảnh trên thiết bị này."
+                    path.startsWith("content://") -> "Đã lưu ảnh vào thư viện."
+                    else -> "Đã lưu ảnh."
+                },
+            )
+        }
+    }
+
+    fun setAutoWallpaper(enabled: Boolean) {
+        settingsRepository.setAutoWallpaper(enabled)
+        WallpaperWorkScheduler.sync(context, enabled)
+        if (enabled) WallpaperWorkScheduler.enqueueNow(context)
+        _state.value = _state.value.copy(
+            message = if (enabled) "Ảnh lịch sẽ tự cập nhật mỗi ngày." else "Đã tắt tự cập nhật ảnh lịch.",
+        )
+    }
+
+    fun clearMessage() {
+        _state.value = _state.value.copy(message = null)
+    }
+}
