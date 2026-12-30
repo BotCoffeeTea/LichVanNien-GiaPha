@@ -322,7 +322,11 @@ private fun DayHero(info: DayInfo) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "${info.lunar.day}/${info.lunar.month} âm lịch · Năm ${info.yearCanChi}",
+                        text = "%02d/%02d%s âm lịch · Năm ${info.yearCanChi}".format(
+                            info.lunar.day,
+                            info.lunar.month,
+                            if (info.lunar.isLeapMonth) " nhuận" else "",
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.tertiary,
                     )
