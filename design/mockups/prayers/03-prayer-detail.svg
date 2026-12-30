@@ -28,18 +28,21 @@
     <text x="83" y="18" font-size="11" font-weight="700" fill="#172D49">A+</text>
     <text x="142" y="18" font-size="9.5" fill="#806D53">Cỡ chữ 16 · Dễ đọc</text>
   </g>
-  <g font-family="'Be Vietnam Pro',Arial,sans-serif" fill="#102239">
-    <text x="32" y="292" font-size="14.5" font-weight="600">Nam mô A Di Đà Phật (3 lần).</text>
-    <text x="32" y="324" font-size="14" fill="#76502F">Con kính lạy chín phương Trời, mười phương Chư Phật,</text>
-    <text x="32" y="348" font-size="14" fill="#76502F">Chư Phật mười phương.</text>
-    <text x="32" y="376" font-size="14" fill="#76502F">Con kính lạy Hoàng thiên Hậu Thổ, chư vị Tôn thần.</text>
-    <text x="32" y="404" font-size="14" fill="#76502F">Con kính lạy các cụ Tổ khảo, Tổ tỷ, chư vị Hương linh</text>
-    <text x="32" y="428" font-size="14" fill="#76502F">gia tiên nội ngoại họ [họ của gia đình].</text>
-    <text x="32" y="460" font-size="14" fill="#102239">Hôm nay là ngày [ngày] tháng [tháng] năm [năm], con là</text>
-    <text x="32" y="484" font-size="14" fill="#102239">[họ tên gia chủ], ngụ tại [địa chỉ], thành tâm sắm lễ,</text>
-    <text x="32" y="508" font-size="14" fill="#102239">hương hoa trà quả, thắp nén tâm hương dâng lên trước án.</text>
-    <text x="32" y="540" font-size="14" fill="#102239">Con cúi xin chư vị Tổ tiên, Hương linh gia tiên nội ngoại</text>
-    <text x="32" y="564" font-size="14" fill="#102239">chứng giám lòng thành, thụ hưởng lễ vật, phù hộ độ trì…</text>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" fill="#102239" font-size="13.2">
+    <text x="32" y="286" font-size="14.5" font-weight="600">Nam mô A Di Đà Phật (3 lần).</text>
+    <text x="32" y="307" fill="#76502F">Con kính lạy chín phương Trời,</text>
+    <text x="32" y="328" fill="#76502F">mười phương Chư Phật, Chư Phật mười phương.</text>
+    <text x="32" y="349" fill="#76502F">Con kính lạy Hoàng thiên Hậu Thổ, chư vị Tôn thần.</text>
+    <text x="32" y="370" fill="#76502F">Con kính lạy các cụ Tổ khảo, Tổ tỷ,</text>
+    <text x="32" y="391" fill="#76502F">chư vị Hương linh gia tiên nội ngoại</text>
+    <text x="32" y="412" fill="#76502F">họ [họ của gia đình].</text>
+    <text x="32" y="433">Hôm nay là ngày [ngày] tháng [tháng] năm [năm],</text>
+    <text x="32" y="454">con là [họ tên gia chủ], ngụ tại [địa chỉ],</text>
+    <text x="32" y="475">thành tâm sắm lễ, hương hoa trà quả,</text>
+    <text x="32" y="496">thắp nén tâm hương dâng lên trước án.</text>
+    <text x="32" y="517">Con cúi xin chư vị Tổ tiên, Hương linh</text>
+    <text x="32" y="538">gia tiên nội ngoại chứng giám lòng thành,</text>
+    <text x="32" y="559">thụ hưởng lễ vật, phù hộ độ trì…</text>
   </g>
   <text x="196" y="606" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Cuộn để đọc toàn bộ nội dung gốc</text>
 

@@ -1,16 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820">
-  <defs>
-    <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#102239" flood-opacity=".25"/></filter>
-  </defs>
   <rect width="1600" height="820" fill="#171A1D"/>
   <rect width="1600" height="120" fill="#22272B"/>
   <rect y="120" width="1600" height="2" fill="#6E6254"/>
   <text x="44" y="58" font-family="'Noto Serif',Georgia,serif" font-size="32" font-weight="700" fill="#F0E6D4">BỐN MẪU ẢNH LỊCH MÀN HÌNH KHÓA</text>
   <text x="46" y="90" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#C0B39D">CÙNG THƯƠNG HIỆU · KHÁC SẮC THÁI · GIỮ VÙNG AN TOÀN CHO ĐỒNG HỒ KHÓA</text>
 
-  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-1-giay-do.svg" x="34" y="154" width="362" height="644"/></g>
-  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-2-hoang-gia.svg" x="420" y="154" width="362" height="644"/></g>
-  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-3-dong-son.svg" x="806" y="154" width="362" height="644"/></g>
-  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-4-toi-gian.svg" x="1192" y="154" width="362" height="644"/></g>
+  <!-- Mẫu 1 -->
+  <g transform="translate(34 154)">
+    <rect width="362" height="644" rx="12" fill="#E8D5AE" stroke="#4A4239"/>
+    <g transform="translate(181 60)" fill="none" stroke="#76502F" stroke-width="2" opacity=".75"><circle r="22"/><circle r="17" opacity=".55"/><path d="M0-12c5 4 6 9 0 14-6-5-5-10 0-14z"/></g>
+    <text x="34" y="150" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="2" fill="#806D53">THỨ BẢY · 10 · 02 · 2024</text>
+    <text x="30" y="238" font-family="'Noto Serif',Georgia,serif" font-size="96" font-weight="700" fill="#102239">10</text>
+    <text x="196" y="196" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Tháng Hai</text>
+    <text x="196" y="216" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#806D53">Năm Giáp Thìn</text>
+    <text x="196" y="244" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#A52624">Mùng 1 Tết</text>
+    <text x="196" y="266" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#76502F">01/01 âm lịch</text>
+    <path d="M34 292h294" stroke="#BDA77D" stroke-width="1.5"/>
+    <text x="34" y="324" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#172D49">Ngày Giáp Thìn · Tiết Lập xuân</text>
+    <rect x="34" y="342" width="294" height="52" rx="12" fill="#F8F0DC" stroke="#BDA77D"/>
+    <text x="46" y="362" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="700" fill="#A52624">GIỜ HOÀNG ĐẠO</text>
+    <text x="46" y="382" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#172D49">Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+    <text x="181" y="450" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="13" font-style="italic" fill="#76502F">Mừng xuân an khang, gia đạo yên vui.</text>
+    <rect x="34" y="586" width="26" height="26" rx="6" fill="#A52624"/>
+    <text x="70" y="596" font-family="'Noto Serif',Georgia,serif" font-size="11" font-weight="700" fill="#172D49">LỊCH VẠN NIÊN</text>
+    <text x="70" y="612" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" letter-spacing="1.5" fill="#806D53">GIẤY DÓ CỔ ĐIỂN</text>
+  </g>
+
+  <!-- Mẫu 2 -->
+  <g transform="translate(420 154)">
+    <rect width="362" height="644" rx="12" fill="#C79B52"/>
+    <rect x="14" y="14" width="334" height="616" rx="6" fill="none" stroke="#F8F0DC" stroke-width="2" opacity=".8"/>
+    <rect x="24" y="24" width="314" height="596" rx="4" fill="none" stroke="#A52624" stroke-width="1.5" opacity=".8"/>
+    <g transform="translate(181 66)" fill="none" stroke="#F8F0DC" stroke-width="2"><circle r="22"/><path d="M0-13l5 9 10 2-7 8 1 10-9-6-9 6 1-10-7-8 10-2z"/></g>
+    <text x="34" y="150" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="2" fill="#4E3412">THỨ BẢY · 10 · 02 · 2024</text>
+    <text x="30" y="238" font-family="'Noto Serif',Georgia,serif" font-size="96" font-weight="700" fill="#102239">10</text>
+    <text x="196" y="196" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#3E2A10">THÁNG HAI</text>
+    <text x="196" y="216" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#4E3412">Năm Giáp Thìn</text>
+    <rect x="194" y="228" width="96" height="26" rx="6" fill="#A52624"/>
+    <text x="242" y="246" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="12" font-weight="700" fill="#F8F0DC">MÙNG 1 TẾT</text>
+    <text x="196" y="276" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#4E3412">01/01 âm lịch</text>
+    <path d="M34 296h294" stroke="#F8F0DC" stroke-width="1.5" opacity=".85"/>
+    <text x="34" y="326" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#3E2A10">Ngày Giáp Thìn · Tiết Lập xuân</text>
+    <rect x="34" y="344" width="294" height="52" rx="10" fill="#F8F0DC" opacity=".24" stroke="#F8F0DC"/>
+    <text x="46" y="364" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="700" fill="#F8F0DC">GIỜ HOÀNG ĐẠO</text>
+    <text x="46" y="384" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#F8F0DC">Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+    <text x="181" y="450" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="13" font-style="italic" fill="#3E2A10">Xuân an, gia đạo thịnh, người người bình an.</text>
+    <rect x="34" y="586" width="26" height="26" rx="6" fill="#A52624"/>
+    <text x="70" y="596" font-family="'Noto Serif',Georgia,serif" font-size="11" font-weight="700" fill="#102239">LỊCH VẠN NIÊN</text>
+    <text x="70" y="612" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" letter-spacing="1.5" fill="#4E3412">HOÀNG GIA VIỆT</text>
+  </g>
+
+  <!-- Mẫu 3 -->
+  <g transform="translate(806 154)">
+    <rect width="362" height="644" rx="12" fill="#A52624"/>
+    <g transform="translate(181 322)" fill="none" stroke="#E8D5AE" opacity=".18" stroke-width="2">
+      <circle r="178"/><circle r="150"/><circle r="112"/><circle r="78"/>
+      <path d="M0-178V178M-178 0H178M-126-126L126 126M-126 126L126-126"/>
+    </g>
+    <rect x="14" y="14" width="334" height="616" rx="6" fill="none" stroke="#E8D5AE" stroke-width="1.5" opacity=".65"/>
+    <g transform="translate(181 62)" fill="none" stroke="#F8F0DC" stroke-width="2"><circle r="20"/><path d="M0-12l4 8 9 1-6 7 1 9-8-5-8 5 1-9-6-7 9-1z"/></g>
+    <text x="34" y="144" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="2" fill="#E8D5AE">THỨ BẢY · 10 · 02 · 2024</text>
+    <text x="30" y="234" font-family="'Noto Serif',Georgia,serif" font-size="96" font-weight="700" fill="#F8F0DC">10</text>
+    <text x="196" y="192" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#F8F0DC">THÁNG HAI</text>
+    <text x="196" y="212" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#E8D5AE">Năm Giáp Thìn</text>
+    <rect x="194" y="224" width="96" height="26" rx="6" fill="#E8D5AE"/>
+    <text x="242" y="242" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="12" font-weight="700" fill="#801D1C">MÙNG 1 TẾT</text>
+    <text x="196" y="272" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#E8D5AE">01/01 âm lịch</text>
+    <path d="M34 292h294" stroke="#E8D5AE" stroke-width="1.5" opacity=".75"/>
+    <text x="34" y="322" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">Ngày Giáp Thìn · Tiết Lập xuân</text>
+    <rect x="34" y="340" width="294" height="52" rx="10" fill="#102239" opacity=".4" stroke="#E8D5AE"/>
+    <text x="46" y="360" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="700" fill="#E8D5AE">GIỜ HOÀNG ĐẠO</text>
+    <text x="46" y="380" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#F8F0DC">Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+    <text x="181" y="450" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="13" font-style="italic" fill="#F8F0DC">Gìn giữ truyền thống, kết nối các thế hệ.</text>
+    <rect x="34" y="586" width="26" height="26" rx="6" fill="#E8D5AE"/>
+    <text x="70" y="596" font-family="'Noto Serif',Georgia,serif" font-size="11" font-weight="700" fill="#F8F0DC">LỊCH VẠN NIÊN</text>
+    <text x="70" y="612" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" letter-spacing="1.5" fill="#E8D5AE">ĐÔNG SƠN · VIỆT NAM</text>
+  </g>
+
+  <!-- Mẫu 4 -->
+  <g transform="translate(1192 154)">
+    <rect width="362" height="644" rx="12" fill="#E8D5AE" stroke="#4A4239"/>
+    <text x="34" y="162" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="2" fill="#806D53">THỨ BẢY · 10 · 02 · 2024</text>
+    <text x="26" y="300" font-family="'Noto Serif',Georgia,serif" font-size="128" font-weight="700" fill="#102239">10</text>
+    <text x="34" y="342" font-family="'Noto Serif',Georgia,serif" font-size="22" font-weight="700" fill="#A52624">Tháng Hai · Giáp Thìn</text>
+    <text x="34" y="368" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" fill="#76502F">Mùng 1 Tết · 01/01 âm lịch</text>
+    <path d="M34 410h294" stroke="#BDA77D" stroke-width="1.5"/>
+    <text x="34" y="440" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#172D49">Ngày Giáp Thìn · Tháng Bính Dần · Tiết Lập xuân</text>
+    <text x="34" y="464" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#806D53">Giờ hoàng đạo: Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+    <rect x="34" y="586" width="26" height="26" rx="6" fill="#A52624"/>
+    <text x="70" y="596" font-family="'Noto Serif',Georgia,serif" font-size="11" font-weight="700" fill="#172D49">LỊCH VẠN NIÊN</text>
+    <text x="70" y="612" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" letter-spacing="1.5" fill="#806D53">TỐI GIẢN CỔ ĐIỂN</text>
+  </g>
 </svg>

@@ -122,20 +122,20 @@
   <text x="38" y="628" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#A52624">Xem chi tiết ngày  →</text>
 
   <!-- Upcoming -->
-  <text x="18" y="668" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Sắp tới</text>
-  <text x="365" y="668" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#A52624">Tất cả</text>
+  <text x="18" y="662" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Sắp tới</text>
+  <text x="365" y="662" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#A52624">Tất cả</text>
   <g filter="url(#shadow)">
-    <rect x="16" y="680" width="361" height="82" rx="14" fill="#F3E7CA" stroke="#BDA77D"/>
+    <rect x="16" y="674" width="361" height="100" rx="14" fill="#F3E7CA" stroke="#BDA77D"/>
   </g>
-  <g transform="translate(28 690)">
+  <g transform="translate(28 682)">
     <rect width="38" height="38" rx="10" fill="#172D49"/>
     <text x="19" y="18" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#F8F0DC">24</text>
     <text x="19" y="31" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#D3B887">THG 2</text>
     <text x="50" y="15" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#102239">Rằm tháng Giêng</text>
     <text x="50" y="32" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Còn 14 ngày · Ngày lễ</text>
   </g>
-  <path d="M28 742h337" stroke="#D3B887" stroke-width="1"/>
-  <g transform="translate(28 746)">
+  <path d="M28 728h337" stroke="#D3B887" stroke-width="1"/>
+  <g transform="translate(28 732)">
     <rect width="38" height="38" rx="10" fill="#A52624"/>
     <text x="19" y="18" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#F8F0DC">08</text>
     <text x="19" y="31" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#F8F0DC">THG 4</text>
