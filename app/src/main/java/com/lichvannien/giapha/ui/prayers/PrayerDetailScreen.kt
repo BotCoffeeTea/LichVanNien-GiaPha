@@ -109,7 +109,7 @@ fun PrayerDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
-                    SectionCard {
+                    SectionCard(color = MaterialTheme.colorScheme.surfaceVariant) {
                         Pill(prayer.occasion, InkBrown)
                         Spacer(Modifier.width(8.dp))
                         Text(

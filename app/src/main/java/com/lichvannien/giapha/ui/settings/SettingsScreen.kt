@@ -51,6 +51,9 @@ import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.theme.DarkSuccess
+import com.lichvannien.giapha.ui.theme.LocalDarkTheme
+import com.lichvannien.giapha.ui.theme.Success
 import kotlinx.coroutines.launch
 
 @Composable
@@ -121,6 +124,7 @@ fun SettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            item { SettingsLabel("GIAO DIỆN") }
             item {
                 SectionCard {
                     Text("Giao diện", style = MaterialTheme.typography.titleMedium)
@@ -134,6 +138,7 @@ fun SettingsScreen(
                 }
             }
 
+            item { SettingsLabel("ẢNH LỊCH") }
             item {
                 SectionCard {
                     Row(
@@ -175,6 +180,7 @@ fun SettingsScreen(
                 }
             }
 
+            item { SettingsLabel("THÔNG BÁO & QUYỀN") }
             item {
                 SectionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -187,9 +193,8 @@ fun SettingsScreen(
                             )
                         }
                         Pill(
-                            text = if (notificationsEnabled) "Bật" else "Tắt",
-                            color = if (notificationsEnabled) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.error,
+                            text = if (notificationsEnabled) "Đang bật" else "Chưa cấp",
+                            color = if (notificationsEnabled) successColor() else MaterialTheme.colorScheme.error,
                         )
                     }
                     if (!notificationsEnabled) {
@@ -213,11 +218,14 @@ fun SettingsScreen(
                             OutlinedButton(onClick = { openExactAlarmSettings() }) {
                                 Text("Cho phép")
                             }
+                        } else {
+                            Pill(text = "Đã cấp", color = successColor())
                         }
                     }
                 }
             }
 
+            item { SettingsLabel("GIỚI THIỆU") }
             item {
                 SectionCard {
                     Text("Giới thiệu", style = MaterialTheme.typography.titleMedium)
@@ -237,6 +245,20 @@ fun SettingsScreen(
         }
     }
 }
+
+@Composable
+private fun SettingsLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+    )
+}
+
+@Composable
+private fun successColor(): androidx.compose.ui.graphics.Color =
+    if (LocalDarkTheme.current) DarkSuccess else Success
 
 private fun hasNotificationPermission(context: Context): Boolean {
     if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
