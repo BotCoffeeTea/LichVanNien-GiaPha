@@ -36,8 +36,7 @@
   <g transform="translate(290 174)" fill="none" stroke="#F8F0DC" stroke-width="1.2"><circle r="14"/><path d="M0-8l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></g>
   <text x="229" y="220" font-family="'Noto Serif',Georgia,serif" font-size="34" font-weight="700" fill="#102239">10</text>
   <text x="275" y="206" font-family="'Noto Serif',Georgia,serif" font-size="9" font-weight="700" fill="#3E2A10">THÁNG HAI</text>
-  <text x="275" y="219" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#4E3412">Mùng 1 Tết</text>
-  <rect x="275" y="226" width="52" height="20" rx="6" fill="#A52624"/><text x="301" y="240" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="8" font-weight="700" fill="#F8F0DC">MÙNG 1 TẾT</text>
+  <rect x="275" y="222" width="52" height="22" rx="6" fill="#A52624"/><text x="301" y="237" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="8" font-weight="700" fill="#F8F0DC">MÙNG 1 TẾT</text>
   <text x="229" y="278" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#3E2A10">Giáp Thìn · Lập xuân</text>
   <text x="215" y="356" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#102239">Hoàng gia Việt</text>
   <text x="215" y="374" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Vàng đậm · Viền cổ · Trang trọng</text>

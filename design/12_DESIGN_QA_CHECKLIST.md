@@ -90,13 +90,25 @@
 
 ### 7.1 Đã kiểm tra trên bản vẽ vector (trình duyệt, qua raw GitHub)
 
-- [x] A01 Lịch tháng: chụp và xem lại; đã sửa thẻ "Sắp tới" chồng lên bottom navigation (giảm chiều cao thẻ, dời tiêu đề lên).
-- [x] D03 Đọc văn khấn: chụp và xem lại; đã reflow nội dung văn khấn (13.2px, 21px dòng) để không tràn mép phải.
-- [x] `design/previews/all-screens-overview.svg`: viết lại self-contained (26 tile vẽ trực tiếp), đã chụp toàn bộ 3/4 chiều cao và kiểm tra không có tile trắng.
-- [x] `design/previews/heritage-overview.svg`: self-contained, đã sửa nút gốc cây gia phả bị cắt tên, đường nối thế hệ và thẻ "Ngày đang chọn" bị cắt chữ.
+Đã mở và chụp **toàn bộ 26 mockup** cùng 4 bảng preview, 3 texture WebP và kiểm tra bằng mắt (font, tràn chữ, chồng lớp, cắt nội dung):
+
+- [x] A01 Lịch tháng: đã sửa thẻ "Sắp tới" chồng lên bottom navigation.
+- [x] A02 Chọn tháng/năm: **sửa lỗi bố cục** — header dialog cao 56dp đúng, năm "2024" không còn nằm dưới header; dời toàn bộ lưới tháng, nút và ghi chú xuống trong khung 544dp.
+- [x] A03 Chi tiết ngày, A04 Chi tiết ngày lễ: hiển thị đủ, không tràn.
+- [x] A01-Dark (05-calendar-dark): đủ hai dòng "Sắp tới", không bị navigation che.
+- [x] B01 Tổng quan gia phả: **sửa lỗi tràn chữ** ở nút gốc cây (nới nút 152dp, dời avatar/chữ), sửa đường nối thế hệ.
+- [x] B02 Cây gia phả: **sửa lỗi tràn chữ** tên thành viên khỏi thẻ (nới thẻ Đời 1 lên 164dp, Đời 2 lên 150dp) và vẽ lại đường nối ba đời cho khớp tâm thẻ.
+- [x] B03–B07 (danh sách, chi tiết, thêm, sửa, empty): hiển thị đủ, không tràn.
+- [x] C01–C04 (sự kiện): hiển thị đủ, form và thanh lưu cố định đúng.
+- [x] D01–D03 (văn khấn): D03 đã reflow nội dung; D02 giữ header quay lại theo quy tắc màn hình con.
+- [x] E01–E04 (ảnh lịch): **sửa lỗi trùng chữ** ở mẫu 2 (bỏ dòng "Mùng 1 Tết" trùng với dấu đỏ MÙNG 1 TẾT).
+- [x] F01–F03 (cài đặt): hiển thị đủ, trạng thái quyền và toggle đúng.
+- [x] `design/previews/all-screens-overview.svg`: viết lại self-contained (26 tile vẽ trực tiếp), không còn tile trắng.
+- [x] `design/previews/heritage-overview.svg`: self-contained; đã sửa nút gốc cây, đường nối, thẻ "Ngày đang chọn" và thêm bottom nav mini.
 - [x] `design/previews/wallpaper-collection.svg`: self-contained, hiển thị đủ 4 mẫu ảnh lịch.
-- [x] `design/previews/dark-mode-board.svg`: self-contained, đã sửa thẻ "Sắp tới" bị bottom navigation che và bổ sung hoạ tiết logo trên nền đỏ son.
-- [x] 3 texture `.webp` (paper_background, paper_card, paper_detail) được xuất tự động bởi GitHub Actions và nằm trong `design/assets/paper/`.
+- [x] `design/previews/dark-mode-board.svg`: self-contained; đã sửa thẻ "Sắp tới" bị che và bổ sung hoạ tiết logo.
+- [x] 3 texture `.webp` (paper_background, paper_card, paper_detail): đã mở trực tiếp, hiển thị thớ giấy, nếp nhàu và vân sợi thật, không bị phẳng màu.
+- [x] `design/showcase.html`: đã bỏ hiệu ứng glassmorphism (`backdrop-filter`) khỏi topbar, thay nền bán trong suốt bằng texture giấy WebP, thêm bảng token tối, đủ texture giấy và bộ 5 icon, thêm `loading="lazy"` cho thư viện màn hình (xem mục 8 về việc xem trực tiếp HTML).
 
 ### 7.2 Cần làm trên thiết bị/emulator (sau khi dựng Compose)
 
