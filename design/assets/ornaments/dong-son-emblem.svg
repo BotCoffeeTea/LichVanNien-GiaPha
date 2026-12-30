@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <g fill="none" stroke="#76502F" stroke-width="2" stroke-linecap="round">
+    <circle cx="100" cy="100" r="90"/>
+    <circle cx="100" cy="100" r="82" opacity=".7"/>
+    <circle cx="100" cy="100" r="57"/>
+    <circle cx="100" cy="100" r="48" opacity=".6"/>
+    <g id="rays">
+      <path d="M100 14v12M100 174v12M14 100h12M174 100h12M39 39l8 8M153 153l8 8M161 39l-8 8M47 153l-8 8M64 21l4 11M136 179l-4-11M179 64l-11 4M21 136l11-4M179 136l-11-4M21 64l11 4M136 21l-4 11M64 179l4-11"/>
+    </g>
+    <g opacity=".65">
+      <path d="M100 59l8 23 24 0-19 15 7 24-20-14-20 14 7-24-19-15 24 0z"/>
+    </g>
+    <g fill="#A52624" stroke="none" opacity=".85">
+      <circle cx="100" cy="100" r="7"/>
+    </g>
+    <path d="M74 100c9-12 17-12 26 0-9 12-17 12-26 0zM126 100c-9-12-17-12-26 0 9 12 17 12 26 0z" opacity=".55"/>
+  </g>
+</svg>

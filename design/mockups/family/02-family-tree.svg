@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <text x="20" y="59" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Cây gia phả</text>
+  <text x="21" y="78" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">3 thế hệ · 12 thành viên</text>
+  <g transform="translate(342 46)" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></g>
+
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" text-anchor="middle">
+    <rect x="16" y="114" width="361" height="34" rx="12" fill="#F3E7CA" stroke="#BDA77D"/>
+    <text x="78" y="135" fill="#172D49">Tổng quan</text>
+    <rect x="140" y="118" width="110" height="26" rx="9" fill="#A52624"/><text x="195" y="135" fill="#F8F0DC">Cây gia phả</text>
+    <text x="312" y="135" fill="#172D49">Danh sách</text>
+  </g>
+
+  <!-- Tree canvas -->
+  <g filter="url(#shadow)"><rect x="12" y="160" width="369" height="502" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <g fill="none" stroke="#D3B887" stroke-width="1" opacity=".65">
+    <path d="M30 230h333M30 384h333M30 538h333"/>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#806D53">
+    <text x="26" y="220">ĐỜI 1</text><text x="26" y="374">ĐỜI 2</text><text x="26" y="528">ĐỜI 3</text>
+  </g>
+
+  <!-- connectors -->
+  <g fill="none" stroke="#76502F" stroke-width="1.8" stroke-linecap="round" opacity=".75">
+    <path d="M196 318v28M196 346h-88v28M196 346h88v28M196 374v24M108 430h80v26M284 430h-80v26M196 430v26"/>
+  </g>
+
+  <!-- Gen 1 -->
+  <g transform="translate(132 260)">
+    <rect width="132" height="58" rx="13" fill="#F8F0DC" stroke="#A52624" stroke-width="2"/>
+    <circle cx="28" cy="29" r="16" fill="#A52624"/><text x="28" y="33" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="700" fill="#F8F0DC">NT</text>
+    <text x="54" y="26" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" font-weight="700" fill="#102239">Nguyễn Văn Tổ</text>
+    <text x="54" y="42" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" fill="#806D53">Sinh 1930 · đã mất</text>
+    <circle cx="122" cy="12" r="3" fill="#A52624"/>
+  </g>
+
+  <!-- Gen 2 -->
+  <g transform="translate(28 374)">
+    <rect width="132" height="56" rx="13" fill="#F8F0DC" stroke="#BDA77D"/>
+    <circle cx="27" cy="28" r="15" fill="#172D49"/><text x="27" y="32" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="700" fill="#F8F0DC">NA</text>
+    <text x="50" y="25" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#102239">Nguyễn Văn An</text>
+    <text x="50" y="41" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.8" fill="#806D53">Sinh 1952</text>
+  </g>
+  <g transform="translate(233 374)">
+    <rect width="132" height="56" rx="13" fill="#F8F0DC" stroke="#BDA77D"/>
+    <circle cx="27" cy="28" r="15" fill="#76502F"/><text x="27" y="32" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="700" fill="#F8F0DC">TL</text>
+    <text x="50" y="25" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#102239">Nguyễn Thị Lan</text>
+    <text x="50" y="41" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.8" fill="#806D53">Sinh 1956</text>
+  </g>
+
+  <!-- Gen 3 -->
+  <g transform="translate(28 486)">
+    <rect width="98" height="52" rx="12" fill="#F8F0DC" stroke="#BDA77D"/>
+    <circle cx="22" cy="26" r="13" fill="#A52624"/><text x="22" y="30" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" font-weight="700" fill="#F8F0DC">NB</text>
+    <text x="42" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#102239">Văn Bình</text>
+    <text x="42" y="37" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" fill="#806D53">Sinh 1980</text>
+  </g>
+  <g transform="translate(136 486)">
+    <rect width="120" height="52" rx="12" fill="#F8F0DC" stroke="#BDA77D"/>
+    <circle cx="22" cy="26" r="13" fill="#76502F"/><text x="22" y="30" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" font-weight="700" fill="#F8F0DC">TH</text>
+    <text x="42" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#102239">Thị Hoa</text>
+    <text x="42" y="37" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" fill="#806D53">Sinh 1983</text>
+  </g>
+  <g transform="translate(266 486)">
+    <rect width="98" height="52" rx="12" fill="#F8F0DC" stroke="#BDA77D"/>
+    <circle cx="22" cy="26" r="13" fill="#172D49"/><text x="22" y="30" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" font-weight="700" fill="#F8F0DC">QM</text>
+    <text x="42" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#102239">Văn Minh</text>
+    <text x="42" y="37" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" fill="#806D53">Sinh 1986</text>
+  </g>
+
+  <!-- Zoom toolbar -->
+  <g filter="url(#shadow)"><rect x="308" y="590" width="58" height="58" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g fill="none" stroke="#172D49" stroke-width="2" stroke-linecap="round"><path d="M337 604v12M331 610h12M331 628h12"/></g>
+  <text x="28" y="610" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Kéo để di chuyển · Chạm để mở hồ sơ</text>
+  <rect x="18" y="624" width="104" height="30" rx="15" fill="#172D49"/>
+  <text x="70" y="643" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#F8F0DC">Toàn cảnh</text>
+
+  <!-- Bottom nav -->
+  <rect y="780" width="393" height="72" fill="#F8F0DC"/><path d="M0 780h393" stroke="#BDA77D"/>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" text-anchor="middle">
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><rect x="28" y="791" width="22" height="19" rx="4"/><path d="M28 798h22M34 787v6M44 787v6"/></g><text x="39" y="832" fill="#172D49">Lịch</text>
+    <g fill="none" stroke="#A52624" stroke-width="1.7" stroke-linecap="round"><circle cx="118" cy="794" r="3"/><circle cx="106" cy="809" r="3"/><circle cx="118" cy="809" r="3"/><circle cx="130" cy="809" r="3"/><path d="M118 797v6M107 806h24"/></g><text x="118" y="832" fill="#A52624">Gia phả</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M196 790c-5 0-8 4-8 9v5l-3 3h22l-3-3v-5c0-5-3-9-8-9z"/><path d="M193 811c1 2 5 2 6 0"/></g><text x="196" y="832" fill="#172D49">Sự kiện</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M275 794c-4-3-8-4-12-3v18c4-1 8 0 12 3 4-3 8-4 12-3v-18c-4-1-8 0-12 3zM275 794v18"/></g><text x="275" y="832" fill="#172D49">Văn khấn</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M342 799h24M342 806h24M342 813h24"/><circle cx="349" cy="799" r="2.7" fill="#E8D5AE"/><circle cx="359" cy="806" r="2.7" fill="#E8D5AE"/></g><text x="354" y="832" fill="#172D49">Cài đặt</text>
+  </g>
+</svg>

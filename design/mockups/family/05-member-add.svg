@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Thêm thành viên</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Ghi thông tin cơ bản để dựng gia phả</text>
+
+  <!-- Basic -->
+  <g filter="url(#shadow)"><rect x="16" y="116" width="361" height="126" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="140" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Thông tin cơ bản</text>
+  <text x="30" y="158" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">HỌ VÀ TÊN</text>
+  <rect x="30" y="164" width="333" height="38" rx="10" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="42" y="188" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#806D53">Ví dụ: Nguyễn Văn An</text>
+  <text x="30" y="218" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">GIỚI TÍNH</text>
+  <rect x="102" y="208" width="54" height="26" rx="13" fill="#A52624"/><text x="129" y="225" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#F8F0DC">Nam</text>
+  <rect x="162" y="208" width="50" height="26" rx="13" fill="#F8F0DC" stroke="#BDA77D"/><text x="187" y="225" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#172D49">Nữ</text>
+  <rect x="218" y="208" width="58" height="26" rx="13" fill="#F8F0DC" stroke="#BDA77D"/><text x="247" y="225" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#172D49">Khác</text>
+
+  <!-- Dates -->
+  <g filter="url(#shadow)"><rect x="16" y="252" width="361" height="132" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="276" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Ngày tháng</text>
+  <rect x="30" y="288" width="220" height="38" rx="10" fill="#F8F0DC" stroke="#76502F"/>
+  <path d="M44 300h14v12H44zM44 304h14M48 297v5M54 297v5" fill="none" stroke="#172D49" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="66" y="312" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#806D53">Chọn ngày sinh</text>
+  <rect x="264" y="288" width="99" height="38" rx="19" fill="#F8F0DC" stroke="#BDA77D"/>
+  <text x="278" y="312" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#172D49">Đã mất</text>
+  <circle cx="344" cy="307" r="12" fill="#D3B887"/><circle cx="338" cy="307" r="8" fill="#F8F0DC"/>
+  <text x="30" y="352" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Ngày âm được tính tự động khi xem chi tiết thành viên.</text>
+  <text x="30" y="370" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Mô hình hiện tại chỉ lưu ngày sinh/mất dương lịch.</text>
+
+  <!-- Relations -->
+  <g filter="url(#shadow)"><rect x="16" y="394" width="361" height="172" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="418" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Quan hệ gia đình</text>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11">
+    <text x="30" y="444" fill="#806D53">Cha</text>
+    <rect x="92" y="430" width="271" height="32" rx="9" fill="#F8F0DC" stroke="#BDA77D"/><text x="104" y="451" fill="#806D53">Chọn cha</text><path d="M344 442l4 4 4-4" fill="none" stroke="#806D53" stroke-width="1.6"/>
+    <text x="30" y="484" fill="#806D53">Mẹ</text>
+    <rect x="92" y="470" width="271" height="32" rx="9" fill="#F8F0DC" stroke="#BDA77D"/><text x="104" y="491" fill="#806D53">Chọn mẹ</text><path d="M344 482l4 4 4-4" fill="none" stroke="#806D53" stroke-width="1.6"/>
+    <text x="30" y="524" fill="#806D53">Vợ/chồng</text>
+    <rect x="92" y="510" width="271" height="32" rx="9" fill="#F8F0DC" stroke="#BDA77D"/><text x="104" y="531" fill="#806D53">Chọn vợ/chồng</text><path d="M344 522l4 4 4-4" fill="none" stroke="#806D53" stroke-width="1.6"/>
+  </g>
+  <text x="30" y="558" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Quan hệ vợ/chồng được ghi nhận hai chiều.</text>
+
+  <!-- Notes -->
+  <g filter="url(#shadow)"><rect x="16" y="576" width="361" height="104" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="600" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Ghi chú</text>
+  <rect x="30" y="612" width="333" height="54" rx="10" fill="#F8F0DC" stroke="#BDA77D"/>
+  <text x="42" y="634" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Công việc, tính cách, kỷ niệm gia đình…</text>
+
+  <rect x="16" y="692" width="361" height="58" rx="14" fill="#A52624" opacity=".09"/>
+  <text x="30" y="714" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#A52624">Lưu ý dữ liệu</text>
+  <text x="30" y="732" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#76502F">Chưa hỗ trợ ảnh chân dung, danh xưng và đời thứ trong model hiện tại.</text>
+
+  <rect y="768" width="393" height="84" fill="#F8F0DC"/><path d="M0 768h393" stroke="#BDA77D"/>
+  <rect x="16" y="786" width="112" height="46" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="72" y="814" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#172D49">Hủy</text>
+  <rect x="138" y="786" width="239" height="46" rx="12" fill="#A52624"/>
+  <text x="257" y="814" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#F8F0DC">Lưu thành viên</text>
+</svg>

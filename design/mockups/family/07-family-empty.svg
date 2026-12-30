@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <text x="20" y="59" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Gia phả dòng họ</text>
+  <text x="21" y="78" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Gìn giữ cội nguồn · Kết nối các thế hệ</text>
+
+  <!-- Empty illustration -->
+  <g transform="translate(38 148)" fill="none" stroke="#76502F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="286" cy="26" r="22" opacity=".55"/>
+    <path d="M24 146c42-22 86-24 132-8 44-16 88-16 132 8" opacity=".5"/>
+    <path d="M94 116c18-4 32-20 42-30 5-5 10-5 14 0 10 10 24 26 42 30"/>
+    <path d="M108 116h110M118 116v38M140 116v38M186 116v38M208 116v38M104 154h126"/>
+    <path d="M163 116v-22M150 103l13 9 13-9" opacity=".65"/>
+    <path d="M38 98c0 30 2 50 6 70M42 112c-9-7-15-3-18 4M42 126c8-7 15-3 18 4M300 92c0 34-2 56-6 78M296 110c-8-7-15-3-18 4M296 128c8-7 15-3 18 4"/>
+  </g>
+
+  <text x="196" y="404" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="24" font-weight="700" fill="#102239">Gia phả chưa có ai</text>
+  <text x="196" y="432" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#76502F">Thêm ông bà, cha mẹ, con cháu để dựng cây gia phả.</text>
+  <text x="196" y="452" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#76502F">Quan hệ cha/mẹ và vợ/chồng sẽ tự nối.</text>
+
+  <rect x="52" y="488" width="289" height="50" rx="14" fill="#A52624"/>
+  <text x="196" y="519" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="700" fill="#F8F0DC">Thêm thành viên đầu tiên</text>
+  <text x="196" y="566" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#172D49">Xem hướng dẫn sắp xếp quan hệ</text>
+
+  <g transform="translate(28 608)" filter="url(#shadow)">
+    <rect width="337" height="112" rx="16" fill="#F8F0DC" stroke="#BDA77D"/>
+    <text x="18" y="28" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Gợi ý bắt đầu</text>
+    <text x="18" y="53" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#76502F">1. Thêm cụ tổ hoặc người lớn tuổi nhất.</text>
+    <text x="18" y="73" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#76502F">2. Thêm con cháu và chọn cha/mẹ tương ứng.</text>
+    <text x="18" y="93" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#76502F">3. Cây gia phả sẽ tự sắp xếp theo thế hệ.</text>
+  </g>
+
+  <rect y="780" width="393" height="72" fill="#F8F0DC"/><path d="M0 780h393" stroke="#BDA77D"/>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" text-anchor="middle">
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><rect x="28" y="791" width="22" height="19" rx="4"/><path d="M28 798h22M34 787v6M44 787v6"/></g><text x="39" y="832" fill="#172D49">Lịch</text>
+    <g fill="none" stroke="#A52624" stroke-width="1.7" stroke-linecap="round"><circle cx="118" cy="794" r="3"/><circle cx="106" cy="809" r="3"/><circle cx="118" cy="809" r="3"/><circle cx="130" cy="809" r="3"/><path d="M118 797v6M107 806h24"/></g><text x="118" y="832" fill="#A52624">Gia phả</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M196 790c-5 0-8 4-8 9v5l-3 3h22l-3-3v-5c0-5-3-9-8-9z"/><path d="M193 811c1 2 5 2 6 0"/></g><text x="196" y="832" fill="#172D49">Sự kiện</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M275 794c-4-3-8-4-12-3v18c4-1 8 0 12 3 4-3 8-4 12-3v-18c-4-1-8 0-12 3zM275 794v18"/></g><text x="275" y="832" fill="#172D49">Văn khấn</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M342 799h24M342 806h24M342 813h24"/><circle cx="349" cy="799" r="2.7" fill="#E8D5AE"/><circle cx="359" cy="806" r="2.7" fill="#E8D5AE"/></g><text x="354" y="832" fill="#172D49">Cài đặt</text>
+  </g>
+</svg>

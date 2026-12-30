@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820">
+  <defs>
+    <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#102239" flood-opacity=".25"/></filter>
+  </defs>
+  <rect width="1600" height="820" fill="#171A1D"/>
+  <rect width="1600" height="120" fill="#22272B"/>
+  <rect y="120" width="1600" height="2" fill="#6E6254"/>
+  <text x="44" y="58" font-family="'Noto Serif',Georgia,serif" font-size="32" font-weight="700" fill="#F0E6D4">BỐN MẪU ẢNH LỊCH MÀN HÌNH KHÓA</text>
+  <text x="46" y="90" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#C0B39D">CÙNG THƯƠNG HIỆU · KHÁC SẮC THÁI · GIỮ VÙNG AN TOÀN CHO ĐỒNG HỒ KHÓA</text>
+
+  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-1-giay-do.svg" x="34" y="154" width="362" height="644"/></g>
+  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-2-hoang-gia.svg" x="420" y="154" width="362" height="644"/></g>
+  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-3-dong-son.svg" x="806" y="154" width="362" height="644"/></g>
+  <g filter="url(#shadow)"><image href="../assets/wallpaper/mau-4-toi-gian.svg" x="1192" y="154" width="362" height="644"/></g>
+</svg>

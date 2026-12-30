@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">9:41</text>
+  <g transform="translate(18 44)"><rect width="42" height="42" rx="11" fill="#A52624"/><g fill="none" stroke="#F8F0DC" stroke-width="1.6"><circle cx="21" cy="21" r="13" opacity=".55"/><path d="M21 11c6 6 7 11 0 17-7-6-6-11 0-17z"/><path d="M12 20c7-5 14-4 17 8-9 4-15-1-17-8zM30 20c-7-5-14-4-17 8 9 4 15-1 17-8z"/></g></g>
+  <text x="72" y="62" font-family="'Noto Serif',Georgia,serif" font-size="22" font-weight="700" fill="#102239">Văn khấn cổ truyền</text>
+  <text x="73" y="81" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" letter-spacing="1.2" fill="#806D53">THƯ VIỆN GIA ĐÌNH VIỆT</text>
+  <g transform="translate(342 48)" fill="none" stroke="#172D49" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></g>
+  <path d="M92 96h285" stroke="#BDA77D"/>
+
+  <g filter="url(#shadow)"><rect x="16" y="112" width="361" height="42" rx="13" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><circle cx="38" cy="133" r="5"/><path d="M42 137l5 5"/></g>
+  <text x="56" y="137" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#806D53">Tìm bài văn khấn, dịp cúng…</text>
+
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600">
+    <rect x="16" y="168" width="74" height="28" rx="14" fill="#A52624"/><text x="53" y="186" text-anchor="middle" fill="#F8F0DC">Tất cả (10)</text>
+    <rect x="96" y="168" width="68" height="28" rx="14" fill="#F3E7CA" stroke="#BDA77D"/><text x="130" y="186" text-anchor="middle" fill="#172D49">Gia tiên</text>
+    <rect x="170" y="168" width="68" height="28" rx="14" fill="#F3E7CA" stroke="#BDA77D"/><text x="204" y="186" text-anchor="middle" fill="#172D49">Tết</text>
+    <rect x="244" y="168" width="70" height="28" rx="14" fill="#F3E7CA" stroke="#BDA77D"/><text x="279" y="186" text-anchor="middle" fill="#172D49">Ngày Rằm</text>
+    <rect x="320" y="168" width="70" height="28" rx="14" fill="#F3E7CA" stroke="#BDA77D"/><text x="355" y="186" text-anchor="middle" fill="#172D49">Đền chùa</text>
+  </g>
+
+  <!-- Category grid -->
+  <g filter="url(#shadow)"><rect x="16" y="212" width="172" height="104" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(30 228)" fill="none" stroke="#A52624" stroke-width="1.6" stroke-linecap="round"><path d="M8 28c8-4 16-4 24 0 8-4 16-4 24 0V6c-8-4-16-4-24 0-8-4-16-4-24 0zM32 6v22"/></g>
+  <text x="30" y="290" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#102239">Gia tiên</text>
+  <text x="30" y="307" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">3 bài · thường ngày, mùng 1, Vu Lan</text>
+
+  <g filter="url(#shadow)"><rect x="204" y="212" width="173" height="104" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(218 228)" fill="none" stroke="#76502F" stroke-width="1.6" stroke-linecap="round"><path d="M12 40c10 4 30 4 40 0M16 34c8 3 24 3 32 0M8 26c12-4 20-10 24-18 4 8 12 14 24 18" opacity=".8"/><circle cx="32" cy="12" r="4" fill="#A52624" stroke="none"/></g>
+  <text x="218" y="290" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#102239">Tết</text>
+  <text x="218" y="307" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">2 bài · Nguyên Đán, Rằm Giêng</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="330" width="172" height="104" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(30 346)" fill="none" stroke="#172D49" stroke-width="1.6" stroke-linecap="round"><circle cx="32" cy="16" r="5"/><path d="M9 24c4-8 14-8 18 0M12 38c14 4 28 4 40 0M16 32c12 3 24 3 32 0"/></g>
+  <text x="30" y="408" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#102239">Ngày Rằm</text>
+  <text x="30" y="425" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">1 bài</text>
+
+  <g filter="url(#shadow)"><rect x="204" y="330" width="173" height="104" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(218 346)" fill="none" stroke="#A52624" stroke-width="1.6" stroke-linecap="round"><path d="M10 30h44M14 30c10-12 26-12 36 0M20 30V18h24v12M26 30v-8h12v8"/></g>
+  <text x="218" y="408" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#102239">Bếp</text>
+  <text x="218" y="425" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">1 bài · Ông Công – Ông Táo</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="448" width="172" height="104" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(30 464)" fill="none" stroke="#A66A25" stroke-width="1.6" stroke-linecap="round"><circle cx="32" cy="18" r="8"/><path d="M32 6v4M32 26v4M20 18h4M40 18h4M24 10l3 3M37 23l3 3M24 26l3-3M37 13l3-3"/></g>
+  <text x="30" y="526" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#102239">Thần Tài</text>
+  <text x="30" y="543" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">1 bài · Thần Tài – Thổ Địa</text>
+
+  <g filter="url(#shadow)"><rect x="204" y="448" width="173" height="104" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(218 464)" fill="none" stroke="#172D49" stroke-width="1.6" stroke-linecap="round"><path d="M8 34h48M14 34c10-8 26-8 36 0M20 34V20h24v14M26 34v-8h12v8M8 42h48"/></g>
+  <text x="218" y="526" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#102239">Đền chùa</text>
+  <text x="218" y="543" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">2 bài · đền chùa, Giỗ Tổ</text>
+
+  <!-- Recent -->
+  <text x="18" y="590" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Bài văn khấn</text>
+  <g filter="url(#shadow)"><rect x="16" y="604" width="361" height="58" rx="14" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="614" width="38" height="38" rx="10" fill="#172D49"/><text x="47" y="638" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="15" fill="#F8F0DC">VK</text>
+  <text x="78" y="630" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#102239">Văn khấn gia tiên ngày thường</text>
+  <text x="78" y="648" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Gia tiên · Đọc ngắn</text>
+  <g filter="url(#shadow)"><rect x="16" y="670" width="361" height="58" rx="14" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="680" width="38" height="38" rx="10" fill="#A52624"/><text x="47" y="704" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="15" fill="#F8F0DC">T</text>
+  <text x="78" y="696" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#102239">Văn khấn Tết Nguyên Đán</text>
+  <text x="78" y="714" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Tết · Mùng 1 Tết</text>
+
+  <rect y="780" width="393" height="72" fill="#F8F0DC"/><path d="M0 780h393" stroke="#BDA77D"/>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" text-anchor="middle">
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><rect x="28" y="791" width="22" height="19" rx="4"/><path d="M28 798h22M34 787v6M44 787v6"/></g><text x="39" y="832" fill="#172D49">Lịch</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><circle cx="118" cy="794" r="3"/><circle cx="106" cy="809" r="3"/><circle cx="118" cy="809" r="3"/><circle cx="130" cy="809" r="3"/><path d="M118 797v6M107 806h24"/></g><text x="118" y="832" fill="#172D49">Gia phả</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M196 790c-5 0-8 4-8 9v5l-3 3h22l-3-3v-5c0-5-3-9-8-9z"/><path d="M193 811c1 2 5 2 6 0"/></g><text x="196" y="832" fill="#172D49">Sự kiện</text>
+    <g fill="none" stroke="#A52624" stroke-width="1.7" stroke-linecap="round"><path d="M275 794c-4-3-8-4-12-3v18c4-1 8 0 12 3 4-3 8-4 12-3v-18c-4-1-8 0-12 3zM275 794v18"/></g><text x="275" y="832" fill="#A52624">Văn khấn</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M342 799h24M342 806h24M342 813h24"/><circle cx="349" cy="799" r="2.7" fill="#E8D5AE"/><circle cx="359" cy="806" r="2.7" fill="#E8D5AE"/></g><text x="354" y="832" fill="#172D49">Cài đặt</text>
+  </g>
+</svg>

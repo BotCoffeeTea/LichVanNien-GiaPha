@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch Vạn Niên &amp; Gia Phả Việt — Heritage Modern Design Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --heritage: #E8D5AE;
+      --rice: #F3E7CA;
+      --antique: #D3B887;
+      --light: #F8F0DC;
+      --shadow: #B99D70;
+      --cinnabar: #A52624;
+      --deep-red: #801D1C;
+      --navy: #172D49;
+      --deep-navy: #102239;
+      --ink: #76502F;
+      --muted: #806D53;
+      --divider: #BDA77D;
+      --success: #426B45;
+      --warning: #A66A25;
+      --dark-bg: #171A1D;
+      --dark-surface: #22272B;
+      --dark-paper: #35312A;
+      --dark-cinnabar: #D36A5D;
+      --dark-navy: #7892B2;
+      --dark-text: #F0E6D4;
+      --dark-muted: #C0B39D;
+      --serif: "Noto Serif", Georgia, "Times New Roman", serif;
+      --sans: "Be Vietnam Pro", Roboto, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--deep-navy);
+      font-family: var(--sans);
+      background-color: var(--heritage);
+      background-image: url("assets/paper/paper_background.svg");
+      background-size: 540px 960px;
+      background-attachment: fixed;
+    }
+    a { color: var(--cinnabar); }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 18px;
+      padding: 12px 22px;
+      background: rgba(16, 34, 57, .97);
+      border-bottom: 2px solid var(--antique);
+      color: var(--light);
+      backdrop-filter: blur(8px);
+    }
+    .topbar img { width: 42px; height: 42px; }
+    .topbar strong { font-family: var(--serif); font-size: 18px; }
+    .topbar nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 14px; }
+    .topbar nav a { color: var(--antique); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .topbar nav a:hover { color: var(--light); }
+    .hero {
+      max-width: 1180px; margin: 26px auto 0; padding: 46px 34px 38px;
+      background: linear-gradient(135deg, rgba(23,45,73,.98), rgba(16,34,57,.98));
+      color: var(--light);
+      border-radius: 26px;
+      border: 1px solid rgba(211,184,135,.55);
+      box-shadow: 0 14px 40px rgba(16,34,57,.24);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -80px; bottom: -120px;
+      width: 380px; height: 380px; border-radius: 50%;
+      border: 38px solid rgba(211,184,135,.16);
+      box-shadow: 0 0 0 28px rgba(165,38,36,.18), 0 0 0 58px rgba(211,184,135,.08);
+    }
+    .hero .eyebrow { color: var(--antique); font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+    .hero h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(32px, 5vw, 56px); line-height: 1.08; margin: 10px 0 12px; max-width: 820px; }
+    .hero p { max-width: 720px; font-size: 16px; line-height: 1.65; color: #E8D5AE; }
+    .hero .tagline { color: var(--antique); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-size: 13px; margin-top: 20px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 0 22px 70px; }
+    section { margin-top: 42px; }
+    h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 8px; color: var(--deep-navy); }
+    .section-sub { color: var(--muted); margin: 0 0 18px; max-width: 780px; line-height: 1.6; }
+    .panel {
+      background: rgba(248,240,220,.9);
+      border: 1px solid var(--divider);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 20px rgba(118,80,47,.10);
+    }
+    .palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 12px; }
+    .swatch { border-radius: 14px; overflow: hidden; border: 1px solid var(--divider); min-height: 104px; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 12px; }
+    .swatch b { font-size: 13px; }
+    .swatch span { font-size: 11px; opacity: .86; }
+    .type-samples { display: grid; gap: 16px; }
+    .type-row { border-bottom: 1px dashed var(--divider); padding-bottom: 14px; }
+    .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .type-row small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+    .asset-card { background: var(--rice); border: 1px solid var(--divider); border-radius: 16px; padding: 14px; text-align: center; }
+    .asset-card img { max-width: 100%; height: 100px; object-fit: contain; display: block; margin: 0 auto 10px; }
+    .asset-card b { font-size: 12px; display: block; }
+    .asset-card span { font-size: 11px; color: var(--muted); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; align-items: start; }
+    figure.screen { margin: 0; background: rgba(248,240,220,.92); border: 1px solid var(--divider); border-radius: 20px; padding: 12px; box-shadow: 0 8px 18px rgba(118,80,47,.12); }
+    figure.screen img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(189,167,125,.7); }
+    figure.screen figcaption { padding: 10px 4px 2px; }
+    figure.screen figcaption b { display: block; font-family: var(--serif); font-size: 16px; color: var(--deep-navy); }
+    figure.screen figcaption span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 3px; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px; margin-top: 7px; }
+    .badge.new { background: rgba(165,38,36,.12); color: var(--cinnabar); }
+    .badge.exists { background: rgba(23,45,73,.12); color: var(--navy); }
+    .dark-band { background: var(--dark-bg); color: var(--dark-text); border-radius: 24px; padding: 28px; border: 1px solid #3D3830; }
+    .dark-band h2 { color: var(--dark-text); }
+    .dark-band p { color: var(--dark-muted); }
+    .dark-band .asset-card { background: var(--dark-surface); border-color: #4A4239; color: var(--dark-text); }
+    .dark-band .asset-card span { color: var(--dark-muted); }
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .doc-grid a { display: block; background: var(--rice); border: 1px solid var(--divider); border-radius: 14px; padding: 14px; text-decoration: none; color: var(--deep-navy); }
+    .doc-grid a:hover { border-color: var(--cinnabar); }
+    .doc-grid b { display: block; font-family: var(--serif); font-size: 15px; margin-bottom: 4px; }
+    .doc-grid span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    footer { max-width: 1180px; margin: 0 auto; padding: 22px; color: var(--ink); font-size: 12px; text-align: center; }
+    @media (max-width: 640px) {
+      .topbar nav { display: none; }
+      .hero { margin: 14px 12px 0; padding: 30px 20px; border-radius: 20px; }
+      main { padding: 0 12px 50px; }
+      .gallery { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <img src="assets/logo/logo-mark.svg" alt="Logo Lịch Vạn Niên">
+    <strong>Lịch Vạn Niên &amp; Gia Phả Việt</strong>
+    <nav>
+      <a href="#identity">Nhận diện</a>
+      <a href="#palette">Màu</a>
+      <a href="#type">Typography</a>
+      <a href="#assets">Assets</a>
+      <a href="#calendar">Lịch</a>
+      <a href="#family">Gia phả</a>
+      <a href="#events">Sự kiện</a>
+      <a href="#prayers">Văn khấn</a>
+      <a href="#wallpaper">Ảnh lịch</a>
+      <a href="#settings">Cài đặt</a>
+      <a href="#docs">Tài liệu</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="identity">
+    <div class="eyebrow">Vietnamese Heritage Modern · Design System 2026</div>
+    <h1>Một cuốn lịch cổ Việt Nam,<br>một cuốn gia phả được gìn giữ.</h1>
+    <p>Hệ thống thiết kế lấy chất liệu giấy dó vàng ngả nâu, mực xanh navy, đỏ son và họa tiết Việt Nam làm nền tảng. Material 3 chỉ là khung tương tác; bản sắc thương hiệu dẫn dắt mọi màn hình.</p>
+    <div class="tagline">Gìn giữ truyền thống – Kết nối các thế hệ</div>
+  </section>
+
+  <main>
+    <section id="palette">
+      <h2>Bảng màu thương hiệu</h2>
+      <p class="section-sub">Tỷ lệ tham khảo: 55% vàng giấy cổ · 20% giấy dó · 12% navy · 9% đỏ son · 4% màu phụ. Không dùng trắng tinh làm nền, không đổi đỏ son thành cam, không dùng xanh lá làm màu nhận diện chính.</p>
+      <div class="panel palette">
+        <div class="swatch" style="background:#E8D5AE;color:#102239"><b>HeritagePaper</b><span>#E8D5AE · nền chính</span></div>
+        <div class="swatch" style="background:#F3E7CA;color:#102239"><b>RicePaper</b><span>#F3E7CA · nền thẻ</span></div>
+        <div class="swatch" style="background:#D3B887;color:#102239"><b>AntiquePaper</b><span>#D3B887 · viền</span></div>
+        <div class="swatch" style="background:#F8F0DC;color:#102239"><b>LightPaper</b><span>#F8F0DC · bề mặt sáng</span></div>
+        <div class="swatch" style="background:#B99D70;color:#102239"><b>PaperShadow</b><span>#B99D70 · bóng</span></div>
+        <div class="swatch" style="background:#A52624;color:#F8F0DC"><b>CinnabarRed</b><span>#A52624 · hành động</span></div>
+        <div class="swatch" style="background:#801D1C;color:#F8F0DC"><b>DeepRed</b><span>#801D1C · pressed</span></div>
+        <div class="swatch" style="background:#172D49;color:#F8F0DC"><b>NavyBlue</b><span>#172D49 · quản lý</span></div>
+        <div class="swatch" style="background:#102239;color:#F8F0DC"><b>DeepNavy</b><span>#102239 · chữ chính</span></div>
+        <div class="swatch" style="background:#76502F;color:#F8F0DC"><b>InkBrown</b><span>#76502F · mực cổ</span></div>
+        <div class="swatch" style="background:#426B45;color:#F8F0DC"><b>Success</b><span>#426B45</span></div>
+        <div class="swatch" style="background:#A66A25;color:#F8F0DC"><b>Warning</b><span>#A66A25</span></div>
+        <div class="swatch" style="background:#806D53;color:#F8F0DC"><b>MutedText</b><span>#806D53</span></div>
+        <div class="swatch" style="background:#BDA77D;color:#102239"><b>Divider</b><span>#BDA77D</span></div>
+      </div>
+    </section>
+
+    <section id="type">
+      <h2>Typography</h2>
+      <p class="section-sub">Noto Serif cho tiêu đề và ngày lớn; Be Vietnam Pro cho nội dung, biểu mẫu và điều hướng. Cả hai hỗ trợ đầy đủ tiếng Việt có dấu.</p>
+      <div class="panel type-samples">
+        <div class="type-row"><small>Hero date · 60–72sp · Noto Serif 700</small><div style="font-family:var(--serif);font-size:62px;font-weight:700;line-height:1;color:var(--deep-navy)">10</div></div>
+        <div class="type-row"><small>Display title · 28–32sp · Noto Serif 700</small><div style="font-family:var(--serif);font-size:30px;font-weight:700;color:var(--deep-navy)">Gia phả dòng họ</div></div>
+        <div class="type-row"><small>Screen title · 23–26sp · Noto Serif 700</small><div style="font-family:var(--serif);font-size:24px;font-weight:700;color:var(--deep-navy)">Chi tiết ngày</div></div>
+        <div class="type-row"><small>Section title · 18–20sp · Noto Serif 700</small><div style="font-family:var(--serif);font-size:19px;font-weight:700;color:var(--deep-navy)">Giờ hoàng đạo</div></div>
+        <div class="type-row"><small>Body · 14–16sp · Be Vietnam Pro 400</small><div style="font-size:15px;line-height:1.65;max-width:760px">Nam mô A Di Đà Phật. Con kính lạy chín phương Trời, mười phương Chư Phật, chư vị Tôn thần, các cụ Tổ khảo, Tổ tỷ và Hương linh gia tiên nội ngoại.</div></div>
+        <div class="type-row"><small>Secondary / Caption · 11–13sp · Be Vietnam Pro</small><div style="font-size:12px;color:var(--muted)">Còn 14 ngày · Ngày lễ · Lịch âm 01/01</div></div>
+      </div>
+    </section>
+
+    <section id="assets">
+      <h2>Thư viện tài nguyên thương hiệu</h2>
+      <p class="section-sub">Logo, texture giấy, họa tiết trống đồng – sen – mây – đình làng, dấu triện, bộ icon nét mảnh và bốn mẫu ảnh lịch.</p>
+      <div class="panel asset-grid">
+        <div class="asset-card"><img src="assets/logo/logo-primary.svg" alt="Logo chính"><b>Logo chính</b><span>assets/logo/logo-primary.svg</span></div>
+        <div class="asset-card"><img src="assets/logo/logo-mark.svg" alt="Logo biểu tượng"><b>Logo biểu tượng</b><span>assets/logo/logo-mark.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/dong-son-emblem.svg" alt="Trống đồng"><b>Trống đồng Đông Sơn</b><span>assets/ornaments/dong-son-emblem.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/lotus.svg" alt="Hoa sen"><b>Hoa sen</b><span>assets/ornaments/lotus.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/cloud.svg" alt="Mây cổ"><b>Mây cổ</b><span>assets/ornaments/cloud.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/red-seal.svg" alt="Dấu triện"><b>Dấu triện đỏ</b><span>assets/ornaments/red-seal.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/temple-line.svg" alt="Đình làng"><b>Đình làng</b><span>assets/ornaments/temple-line.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/antique-border.svg" alt="Viền cổ"><b>Viền hoa văn cổ</b><span>assets/ornaments/antique-border.svg</span></div>
+        <div class="asset-card"><img src="assets/ornaments/divider.svg" alt="Đường phân cách"><b>Đường phân cách</b><span>assets/ornaments/divider.svg</span></div>
+        <div class="asset-card"><img src="assets/illustrations/temple-village.svg" alt="Minh họa đình làng"><b>Minh họa đình làng</b><span>assets/illustrations/temple-village.svg</span></div>
+        <div class="asset-card"><img src="assets/paper/paper_background.svg" alt="Giấy cổ"><b>Giấy cổ nền</b><span>assets/paper/paper_background.svg</span></div>
+        <div class="asset-card"><img src="assets/paper/paper_card.svg" alt="Giấy dó"><b>Giấy dó thẻ</b><span>assets/paper/paper_card.svg</span></div>
+      </div>
+    </section>
+
+    <section id="calendar">
+      <h2>Nhóm A — Lịch Vạn Niên</h2>
+      <p class="section-sub">Lưới lịch là trọng tâm. Header navy, chi tiết ngày dùng header đỏ son; không bịa thêm dữ liệu “việc nên làm/kiêng” khi model chưa có.</p>
+      <div class="gallery">
+        <figure class="screen"><img src="mockups/calendar/01-calendar-month.svg" alt="Lịch tháng"><figcaption><b>A01 · Lịch tháng</b><span>Lưới âm dương, chi tiết ngày đang chọn, sự kiện sắp tới.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/02-month-picker.svg" alt="Chọn tháng năm"><figcaption><b>A02 · Chọn tháng/năm</b><span>Dialog giấy cổ, navy, đỏ son; chọn nhanh tháng và năm.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/03-day-detail.svg" alt="Chi tiết ngày"><figcaption><b>A03 · Chi tiết ngày</b><span>Lịch pháp, ngày lễ, giờ hoàng đạo, sự kiện, văn khấn gợi ý.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/04-holiday-detail.svg" alt="Chi tiết ngày lễ"><figcaption><b>A04 · Chi tiết ngày lễ</b><span>Chỉ hiển thị dữ liệu ngày lễ hiện có; ghi rõ phần mô tả còn thiếu.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/calendar/05-calendar-dark.svg" alt="Lịch tháng dark mode"><figcaption><b>A01 · Dark mode</b><span>Nền than ấm, giấy tối, đỏ son dịu; không đen tuyệt đối.</span><span class="badge exists">Biến thể bắt buộc</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="family">
+      <h2>Nhóm B — Gia phả dòng họ</h2>
+      <p class="section-sub">Trang trọng nhất trong ứng dụng. Header navy, cây gia phả trên giấy dó, đường nối nâu, avatar chữ cái vì model chưa có ảnh chân dung.</p>
+      <div class="gallery">
+        <figure class="screen"><img src="mockups/family/01-family-overview.svg" alt="Tổng quan gia phả"><figcaption><b>B01 · Tổng quan gia phả</b><span>Huy hiệu, tổng thành viên, thế hệ, CTA cây/danh sách.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/02-family-tree.svg" alt="Cây gia phả"><figcaption><b>B02 · Cây gia phả</b><span>3 thế hệ, đường nối nâu, zoom/fit, thẻ thành viên.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/03-member-list.svg" alt="Danh sách thành viên"><figcaption><b>B03 · Danh sách thành viên</b><span>Tìm kiếm, chip lọc cơ bản, hàng thành viên kiểu danh bạ gia đình.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/04-member-detail.svg" alt="Chi tiết thành viên"><figcaption><b>B04 · Chi tiết thành viên</b><span>Hồ sơ, thông tin cá nhân, quan hệ gia đình, CTA chỉnh sửa.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/05-member-add.svg" alt="Thêm thành viên"><figcaption><b>B05 · Thêm thành viên</b><span>Biểu mẫu nhóm rõ ràng, lưu đỏ son, hủy outline.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/06-member-edit.svg" alt="Sửa thành viên"><figcaption><b>B06 · Sửa thành viên</b><span>Cùng cấu trúc B05, phân biệt rõ trạng thái chỉnh sửa.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/family/07-family-empty.svg" alt="Gia phả rỗng"><figcaption><b>B07 · Empty gia phả</b><span>Minh họa đình làng, thông điệp rõ, CTA thêm thành viên đầu tiên.</span><span class="badge exists">Trạng thái rỗng</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="events">
+      <h2>Nhóm C — Sự kiện &amp; Nhắc nhở</h2>
+      <p class="section-sub">Header đỏ son cho danh sách và chi tiết; form dùng navy để phân biệt thêm/sửa. Không bịa trường “giờ diễn ra” vì model chỉ có giờ nhắc.</p>
+      <div class="gallery">
+        <figure class="screen"><img src="mockups/events/01-events-list.svg" alt="Danh sách sự kiện"><figcaption><b>C01 · Danh sách sự kiện</b><span>Bộ lọc mở rộng, thẻ sự kiện, trạng thái bật/tắt, FAB thêm.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/02-event-detail.svg" alt="Chi tiết sự kiện"><figcaption><b>C02 · Chi tiết sự kiện</b><span>Xem trước khi sửa/xóa, xác nhận trước khi xóa.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/03-event-add.svg" alt="Thêm sự kiện"><figcaption><b>C03 · Thêm sự kiện</b><span>Form nhóm, lưu cố định, tránh bàn phím che nút.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/events/04-event-edit.svg" alt="Sửa sự kiện"><figcaption><b>C04 · Sửa sự kiện</b><span>Tái sử dụng C03, có xóa và xác nhận.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="prayers">
+      <h2>Nhóm D — Thư viện văn khấn</h2>
+      <p class="section-sub">Chỉ hiển thị 6 danh mục thực tế trong `prayers.json`; không thêm danh mục giao thừa/khai trương/giỗ chạp khi chưa có dữ liệu.</p>
+      <div class="gallery">
+        <figure class="screen"><img src="mockups/prayers/01-prayer-library.svg" alt="Thư viện văn khấn"><figcaption><b>D01 · Thư viện văn khấn</b><span>Phong cách sách cổ, danh mục có số lượng bài thật.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/prayers/02-prayer-search.svg" alt="Tìm kiếm văn khấn"><figcaption><b>D02 · Tìm kiếm văn khấn</b><span>Kết quả, từ khóa và trạng thái không có kết quả.</span><span class="badge exists">Đã có · bổ sung trạng thái</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/prayers/03-prayer-detail.svg" alt="Đọc văn khấn"><figcaption><b>D03 · Đọc văn khấn</b><span>Ưu tiên khả năng đọc, A−/A+, sao chép, chia sẻ.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="wallpaper">
+      <h2>Nhóm E — Ảnh lịch màn hình khóa</h2>
+      <p class="section-sub">Hệ thống tạo ảnh riêng, không chụp màn hình ứng dụng. Giữ vùng an toàn phía trên cho đồng hồ khóa; bốn mẫu dùng chung nhận diện.</p>
+      <div class="panel">
+        <img src="previews/wallpaper-collection.svg" alt="Bốn mẫu ảnh lịch" style="width:100%;height:auto;border-radius:14px;display:block">
+      </div>
+      <div class="gallery" style="margin-top:24px">
+        <figure class="screen"><img src="mockups/wallpaper/01-wallpaper-preview.svg" alt="Xem trước ảnh lịch"><figcaption><b>E01 · Xem trước ảnh lịch</b><span>Tỷ lệ điện thoại, vùng an toàn, đặt khóa/lưu ảnh.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/02-wallpaper-templates.svg" alt="Chọn mẫu ảnh lịch"><figcaption><b>E02 · Chọn mẫu ảnh lịch</b><span>4 mẫu cùng thương hiệu; chỉ triển khai mẫu renderer hỗ trợ.</span><span class="badge new">Đề xuất mới</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/03-wallpaper-manage.svg" alt="Quản lý ảnh lịch"><figcaption><b>E03 · Quản lý ảnh lịch</b><span>Trạng thái thật, lần cập nhật gần nhất, không báo thành công giả.</span><span class="badge exists">Đã có · mở rộng</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/wallpaper/04-auto-wallpaper-settings.svg" alt="Cài đặt tự động thay ảnh"><figcaption><b>E04 · Tự động thay ảnh</b><span>Lịch trình, trạng thái WorkManager, hướng dẫn OEM.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="settings">
+      <h2>Nhóm F — Cài đặt</h2>
+      <p class="section-sub">Header navy. Tách rõ cài đặt chính, giao diện và quyền hệ thống; trạng thái quyền đọc thật từ Android.</p>
+      <div class="gallery">
+        <figure class="screen"><img src="mockups/settings/01-settings.svg" alt="Cài đặt chính"><figcaption><b>F01 · Cài đặt chính</b><span>Giao diện, ảnh lịch, thông báo, quyền, dữ liệu và thông tin.</span><span class="badge exists">Đã có · thiết kế lại</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/settings/02-appearance.svg" alt="Cài đặt giao diện"><figcaption><b>F02 · Cài đặt giao diện</b><span>Ba lựa chọn có preview; dark mode giữ đỏ son và navy.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
+        <figure class="screen"><img src="mockups/settings/03-permissions.svg" alt="Thông báo và quyền"><figcaption><b>F03 · Thông báo &amp; quyền</b><span>4 trạng thái quyền, nút mở cài đặt, hướng dẫn Xiaomi/Redmi/POCO.</span><span class="badge new">Đề xuất tách màn hình</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="overview" class="dark-band">
+      <h2>Tổng quan toàn bộ màn hình</h2>
+      <p>26 mockup trên cùng một hệ thống nhận diện. Xem ảnh tổng hợp độ phân giải cao trong <code>design/previews/</code>.</p>
+      <div class="asset-grid">
+        <div class="asset-card"><a href="previews/all-screens-overview.svg"><img src="previews/all-screens-overview.svg" alt="Tất cả màn hình" style="height:220px;object-fit:cover;object-position:top"></a><b>All screens overview</b><span>previews/all-screens-overview.svg</span></div>
+        <div class="asset-card"><a href="previews/heritage-overview.svg"><img src="previews/heritage-overview.svg" alt="Bốn màn hình tiêu biểu" style="height:220px;object-fit:cover;object-position:top"></a><b>Heritage overview</b><span>previews/heritage-overview.svg</span></div>
+        <div class="asset-card"><a href="previews/dark-mode-board.svg"><img src="previews/dark-mode-board.svg" alt="Dark mode board" style="height:220px;object-fit:cover;object-position:top"></a><b>Dark mode board</b><span>previews/dark-mode-board.svg</span></div>
+        <div class="asset-card"><a href="previews/wallpaper-collection.svg"><img src="previews/wallpaper-collection.svg" alt="Bộ sưu tập ảnh lịch" style="height:220px;object-fit:cover;object-position:center"></a><b>Wallpaper collection</b><span>previews/wallpaper-collection.svg</span></div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <h2>Tài liệu bàn giao</h2>
+      <p class="section-sub">Mỗi tài liệu đủ chi tiết để lập trình viên Android triển khai mà không cần đoán bố cục.</p>
+      <div class="doc-grid">
+        <a href="01_REPOSITORY_UI_AUDIT.md"><b>01 · Repository UI Audit</b><span>Bản đồ 11 màn hình hiện có, 8 khoảng trống, component và luồng.</span></a>
+        <a href="02_BRAND_IDENTITY.md"><b>02 · Brand Identity</b><span>Logo, màu, texture, hoa văn, giọng điệu thị giác.</span></a>
+        <a href="03_MEGA_DESIGN_SYSTEM.md"><b>03 · Mega Design System</b><span>Kiến trúc token, component, nguyên tắc mở rộng.</span></a>
+        <a href="04_COLOR_TOKENS.md"><b>04 · Color Tokens</b><span>Light/Dark token và ánh xạ Material 3.</span></a>
+        <a href="05_TYPOGRAPHY_SYSTEM.md"><b>05 · Typography System</b><span>Font, thang chữ, line-height, fallback tiếng Việt.</span></a>
+        <a href="06_COMPONENT_LIBRARY.md"><b>06 · Component Library</b><span>Đặc tả component dùng chung và ánh xạ Compose.</span></a>
+        <a href="07_SCREEN_SPECIFICATIONS.md"><b>07 · Screen Specifications</b><span>Đặc tả 26 màn hình theo 13 mục bắt buộc.</span></a>
+        <a href="08_NAVIGATION_FLOW.md"><b>08 · Navigation Flow</b><span>5 tab, route, luồng con và quy tắc quay lại.</span></a>
+        <a href="09_INTERACTION_STATES.md"><b>09 · Interaction States</b><span>Empty, loading, error, confirm, permission.</span></a>
+        <a href="10_ANDROID_RESPONSIVE_GUIDELINES.md"><b>10 · Android Responsive</b><span>360/393/411dp, edge-to-edge, bàn phím, font scale.</span></a>
+        <a href="11_WALLPAPER_DESIGN_SPEC.md"><b>11 · Wallpaper Design Spec</b><span>Bố cục 1080×1920, vùng an toàn, 4 mẫu.</span></a>
+        <a href="12_DESIGN_QA_CHECKLIST.md"><b>12 · Design QA Checklist</b><span>Điểm từng màn hình, checklist trước triển khai.</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Lịch Vạn Niên &amp; Gia Phả Việt · Vietnamese Heritage Modern · Thiết kế trên nhánh <code>design/heritage-modern</code> · Không thay đổi logic nghiệp vụ.
+  </footer>
+</body>
+</html>

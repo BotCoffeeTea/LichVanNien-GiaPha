@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="#A52624"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".8"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="61" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Ngày lễ</text>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.8" stroke-linecap="round"><circle cx="351" cy="61" r="3"/><path d="M351 55v-3M340 67l-2 2M362 67l2 2"/></g>
+
+  <g filter="url(#shadow)"><rect x="16" y="118" width="361" height="228" rx="18" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <g transform="translate(196 168)" fill="none" stroke="#76502F" stroke-width="1.5" opacity=".65">
+    <circle cx="0" cy="0" r="56" stroke="#D3B887"/><circle cx="0" cy="0" r="46" stroke="#D3B887"/>
+    <path d="M-36 38c24-6 48-6 72 0M-24 38v-17h48v17M-14 24c0-18 8-30 14-36 6 6 14 18 14 36" opacity=".7"/>
+  </g>
+  <text x="196" y="286" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.3" fill="#A52624">NGÀY LỄ TRỌNG ĐẠI</text>
+  <text x="196" y="310" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="26" font-weight="700" fill="#102239">Tết Nguyên Đán</text>
+  <rect x="117" y="322" width="158" height="24" rx="12" fill="#A52624"/>
+  <text x="196" y="338" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#F8F0DC">Mùng 1 Tết · 10/02/2024</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="358" width="361" height="132" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="30" y="383" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Thông tin ngày lễ</text>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12">
+    <text x="30" y="409" fill="#806D53">Dương lịch</text><text x="112" y="409" fill="#102239">Thứ Bảy, 10/02/2024</text>
+    <text x="30" y="432" fill="#806D53">Âm lịch</text><text x="112" y="432" fill="#102239">Mùng 1 tháng Giêng, năm Giáp Thìn</text>
+    <text x="30" y="455" fill="#806D53">Ghi chú</text><text x="112" y="455" fill="#102239">Mùng 1 Tết</text>
+    <text x="30" y="478" fill="#806D53">Can Chi</text><text x="112" y="478" fill="#102239">Ngày Giáp Thìn · Tiết Lập xuân</text>
+  </g>
+
+  <g filter="url(#shadow)"><rect x="16" y="502" width="361" height="104" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="528" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Nội dung văn hóa</text>
+  <text x="30" y="552" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#806D53">Dữ liệu hiện tại chỉ có tên và ghi chú ngắn của ngày lễ.</text>
+  <text x="30" y="572" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#806D53">Không hiển thị mô tả lịch sử chưa được kiểm chứng.</text>
+  <text x="30" y="592" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#A52624">Đề xuất bổ sung mô tả có nguồn ở giai đoạn sau.</text>
+
+  <rect x="16" y="620" width="361" height="74" rx="16" fill="#172D49"/>
+  <text x="32" y="648" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#F8F0DC">Sự kiện liên quan</text>
+  <text x="32" y="670" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#D3B887">Thêm việc cần nhắc cho ngày này</text>
+  <rect x="284" y="640" width="78" height="34" rx="10" fill="#A52624"/>
+  <text x="323" y="662" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="700" fill="#F8F0DC">Thêm</text>
+
+  <rect y="792" width="393" height="60" fill="#F8F0DC"/><path d="M0 792h393" stroke="#BDA77D"/>
+  <text x="196" y="828" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#172D49">Quay lại lịch</text>
+</svg>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.16 0"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".20"/>
+    </filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%">
+      <stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/>
+      <stop offset="1" stop-color="#B99D70" stop-opacity=".25"/>
+    </radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/>
+    </linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/>
+  <rect width="393" height="852" filter="url(#grain)"/>
+  <rect width="393" height="852" fill="url(#glow)"/>
+
+  <!-- Navy header -->
+  <rect width="393" height="104" fill="url(#navy)"/>
+  <rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <g fill="#F8F0DC" opacity=".85"><rect x="332" y="15" width="14" height="8" rx="2"/><rect x="350" y="12" width="20" height="11" rx="3"/></g>
+  <g transform="translate(18 42)">
+    <rect width="38" height="38" rx="10" fill="#A52624"/>
+    <g fill="none" stroke="#F8F0DC" stroke-width="1.6">
+      <circle cx="19" cy="19" r="12" opacity=".55"/>
+      <path d="M19 10c5 5 6 10 0 15-6-5-5-10 0-15z"/>
+      <path d="M11 18c6-4 12-3 15 7-8 3-13-1-15-7zM27 18c-6-4-12-3-15 7 8 3 13-1 15-7z"/>
+    </g>
+  </g>
+  <text x="68" y="59" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Lịch Vạn Niên</text>
+  <text x="69" y="77" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="#D3B887">GÌN GIỮ TRUYỀN THỐNG</text>
+  <g transform="translate(334 45)" fill="none" stroke="#F8F0DC" stroke-width="1.7">
+    <rect x="2" y="4" width="22" height="17" rx="4"/><circle cx="13" cy="12.5" r="3"/><path d="M7 4l2-3h8l2 3"/>
+  </g>
+
+  <!-- Month selector -->
+  <g filter="url(#shadow)">
+    <rect x="16" y="117" width="361" height="48" rx="12" fill="#F3E7CA" stroke="#BDA77D"/>
+  </g>
+  <g fill="none" stroke="#172D49" stroke-width="2" stroke-linecap="round">
+    <path d="M36 135l-6 6 6 6M357 135l6 6-6 6"/>
+  </g>
+  <text x="196" y="147" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="20" font-weight="700" fill="#172D49">Tháng 2 · 2024</text>
+  <rect x="284" y="127" width="56" height="28" rx="14" fill="#A52624"/>
+  <text x="312" y="145" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#F8F0DC">Hôm nay</text>
+
+  <!-- Calendar card -->
+  <g filter="url(#shadow)">
+    <rect x="16" y="175" width="361" height="303" rx="16" fill="#F3E7CA" stroke="#BDA77D"/>
+    <path d="M30 190h20M343 190h20" stroke="#D3B887" stroke-width="1.2" opacity=".7"/>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#806D53" text-anchor="middle">
+    <text x="43" y="203">T2</text><text x="94" y="203">T3</text><text x="145" y="203">T4</text><text x="196" y="203">T5</text><text x="247" y="203">T6</text><text x="298" y="203">T7</text><text x="349" y="203" fill="#A52624">CN</text>
+  </g>
+  <path d="M30 213h333" stroke="#BDA77D" stroke-width="1"/>
+
+  <!-- Week 1: Jan 29 - Feb 4 -->
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle">
+    <g fill="#806D53" opacity=".65"><text x="43" y="238" font-size="15">29</text><text x="94" y="238" font-size="15">30</text><text x="145" y="238" font-size="15">31</text></g>
+    <g fill="#102239" font-size="15"><text x="196" y="238">1</text><text x="247" y="238">2</text><text x="298" y="238">3</text><text x="349" y="238" fill="#A52624">4</text></g>
+    <g fill="#806D53" font-size="8.5"><text x="43" y="252">19</text><text x="94" y="252">20</text><text x="145" y="252">21</text><text x="196" y="252">22</text><text x="247" y="252">23</text><text x="298" y="252">24</text><text x="349" y="252" fill="#A52624">25</text></g>
+  </g>
+  <!-- Week 2: Feb 5-11 -->
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle" font-size="15">
+    <text x="43" y="286" fill="#102239">5</text><text x="94" y="286" fill="#102239">6</text><text x="145" y="286" fill="#102239">7</text><text x="196" y="286" fill="#102239">8</text><text x="247" y="286" fill="#102239">9</text>
+    <circle cx="298" cy="279" r="17" fill="#A52624"/>
+    <text x="298" y="286" fill="#F8F0DC" font-weight="700">10</text>
+    <text x="349" y="286" fill="#A52624">11</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" text-anchor="middle" fill="#806D53">
+    <text x="43" y="300">26</text><text x="94" y="300">27</text><text x="145" y="300">28</text><text x="196" y="300">29</text><text x="247" y="300">30</text><text x="298" y="300" fill="#F8F0DC">1/1</text><text x="349" y="300" fill="#A52624">2</text>
+  </g>
+  <!-- Week 3: Feb 12-18 -->
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle" font-size="15" fill="#102239">
+    <text x="43" y="334">12</text><text x="94" y="334">13</text><text x="145" y="334">14</text><text x="196" y="334">15</text><text x="247" y="334">16</text><text x="298" y="334">17</text><text x="349" y="334" fill="#A52624">18</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" text-anchor="middle" fill="#806D53">
+    <text x="43" y="348">3</text><text x="94" y="348">4</text><text x="145" y="348">5</text><text x="196" y="348">6</text><text x="247" y="348">7</text><text x="298" y="348">8</text><text x="349" y="348" fill="#A52624">9</text>
+  </g>
+  <!-- Week 4: Feb 19-25 -->
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle" font-size="15" fill="#102239">
+    <text x="43" y="382">19</text><text x="94" y="382">20</text><text x="145" y="382">21</text><text x="196" y="382">22</text><text x="247" y="382">23</text><text x="298" y="382">24</text><text x="349" y="382" fill="#A52624">25</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" text-anchor="middle" fill="#806D53">
+    <text x="43" y="396">10</text><text x="94" y="396">11</text><text x="145" y="396">12</text><text x="196" y="396">13</text><text x="247" y="396">14</text><text x="298" y="396" fill="#A52624" font-weight="600">Rằm</text><text x="349" y="396" fill="#A52624">16</text>
+  </g>
+  <circle cx="298" cy="392" r="2.2" fill="#A66A25"/>
+  <!-- Week 5: Feb 26 - Mar 3 -->
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle" font-size="15" fill="#102239">
+    <text x="43" y="430">26</text><text x="94" y="430">27</text><text x="145" y="430">28</text><text x="196" y="430">29</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle" font-size="15" fill="#806D53" opacity=".65">
+    <text x="247" y="430">1</text><text x="298" y="430">2</text><text x="349" y="430">3</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" text-anchor="middle" fill="#806D53">
+    <text x="43" y="444">17</text><text x="94" y="444">18</text><text x="145" y="444">19</text><text x="196" y="444">20</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8.5" text-anchor="middle" fill="#806D53" opacity=".65">
+    <text x="247" y="444">21</text><text x="298" y="444">22</text><text x="349" y="444">23</text>
+  </g>
+  <circle cx="298" cy="274" r="2.2" fill="#A66A25"/>
+
+  <!-- Selected day detail -->
+  <g filter="url(#shadow)">
+    <rect x="16" y="492" width="361" height="146" rx="16" fill="#F8F0DC" stroke="#BDA77D"/>
+    <rect x="16" y="492" width="6" height="146" rx="3" fill="#A52624"/>
+  </g>
+  <text x="38" y="521" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#806D53">NGÀY ĐANG CHỌN</text>
+  <text x="36" y="582" font-family="'Noto Serif',Georgia,serif" font-size="58" font-weight="700" fill="#172D49">10</text>
+  <text x="110" y="543" font-family="'Noto Serif',Georgia,serif" font-size="18" font-weight="700" fill="#102239">Mùng 1 Tết Nguyên Đán</text>
+  <text x="110" y="565" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#76502F">Thứ Bảy · Tháng 2, 2024</text>
+  <text x="110" y="586" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#172D49">Ngày Giáp Thìn · Tiết Lập xuân</text>
+  <rect x="110" y="599" width="245" height="24" rx="12" fill="#A52624" opacity=".11"/>
+  <text x="122" y="615" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#A52624">Giờ hoàng đạo: Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+  <text x="38" y="628" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#A52624">Xem chi tiết ngày  →</text>
+
+  <!-- Upcoming -->
+  <text x="18" y="668" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Sắp tới</text>
+  <text x="365" y="668" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#A52624">Tất cả</text>
+  <g filter="url(#shadow)">
+    <rect x="16" y="680" width="361" height="82" rx="14" fill="#F3E7CA" stroke="#BDA77D"/>
+  </g>
+  <g transform="translate(28 690)">
+    <rect width="38" height="38" rx="10" fill="#172D49"/>
+    <text x="19" y="18" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#F8F0DC">24</text>
+    <text x="19" y="31" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#D3B887">THG 2</text>
+    <text x="50" y="15" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#102239">Rằm tháng Giêng</text>
+    <text x="50" y="32" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Còn 14 ngày · Ngày lễ</text>
+  </g>
+  <path d="M28 742h337" stroke="#D3B887" stroke-width="1"/>
+  <g transform="translate(28 746)">
+    <rect width="38" height="38" rx="10" fill="#A52624"/>
+    <text x="19" y="18" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#F8F0DC">08</text>
+    <text x="19" y="31" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" fill="#F8F0DC">THG 4</text>
+    <text x="50" y="15" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#102239">Giỗ Tổ Hùng Vương</text>
+    <text x="50" y="32" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Còn 57 ngày · Ngày lễ</text>
+  </g>
+
+  <!-- Bottom navigation -->
+  <rect y="780" width="393" height="72" fill="#F8F0DC"/>
+  <path d="M0 780h393" stroke="#BDA77D" stroke-width="1.2"/>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" text-anchor="middle">
+    <g fill="none" stroke="#A52624" stroke-width="1.7" stroke-linecap="round">
+      <rect x="28" y="791" width="22" height="19" rx="4"/><path d="M28 798h22M34 787v6M44 787v6"/><path d="M34 805h2M40 805h2M46 805h1"/>
+    </g>
+    <text x="39" y="832" fill="#A52624">Lịch</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><circle cx="118" cy="794" r="3"/><circle cx="106" cy="809" r="3"/><circle cx="118" cy="809" r="3"/><circle cx="130" cy="809" r="3"/><path d="M118 797v6M107 806h24"/></g>
+    <text x="118" y="832" fill="#172D49">Gia phả</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M196 790c-5 0-8 4-8 9v5l-3 3h22l-3-3v-5c0-5-3-9-8-9z"/><path d="M193 811c1 2 5 2 6 0"/></g>
+    <text x="196" y="832" fill="#172D49">Sự kiện</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M275 794c-4-3-8-4-12-3v18c4-1 8 0 12 3 4-3 8-4 12-3v-18c-4-1-8 0-12 3zM275 794v18"/></g>
+    <text x="275" y="832" fill="#172D49">Văn khấn</text>
+    <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><path d="M342 799h24M342 806h24M342 813h24"/><circle cx="349" cy="799" r="2.7" fill="#E8D5AE"/><circle cx="359" cy="806" r="2.7" fill="#E8D5AE"/><circle cx="352" cy="813" r="2.7" fill="#E8D5AE"/></g>
+    <text x="354" y="832" fill="#172D49">Cài đặt</text>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#102239" flood-opacity=".25"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Ảnh lịch màn hình khóa</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Xem trước theo tỷ lệ điện thoại</text>
+
+  <!-- Phone preview -->
+  <g filter="url(#shadow)">
+    <rect x="96" y="126" width="201" height="358" rx="26" fill="#102239"/>
+    <rect x="102" y="132" width="189" height="346" rx="21" fill="#E8D5AE"/>
+  </g>
+  <g clip-path="inset(0 round 21px)">
+    <rect x="102" y="132" width="189" height="346" fill="#F3E7CA"/>
+    <g transform="translate(196 162)" fill="none" stroke="#76502F" stroke-width="1.4" opacity=".7"><circle r="19"/><circle r="15" opacity=".55"/><path d="M0-11c4 4 5 8 0 12-5-4-4-8 0-12z"/></g>
+    <text x="120" y="214" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.4" fill="#806D53">THỨ BẢY · 10 · 02 · 2024</text>
+    <text x="116" y="270" font-family="'Noto Serif',Georgia,serif" font-size="58" font-weight="700" fill="#102239">10</text>
+    <text x="188" y="238" font-family="'Noto Serif',Georgia,serif" font-size="13" font-weight="700" fill="#172D49">Tháng Hai</text>
+    <text x="188" y="254" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" fill="#806D53">Năm Giáp Thìn</text>
+    <text x="188" y="272" font-family="'Noto Serif',Georgia,serif" font-size="12" font-weight="700" fill="#A52624">Mùng 1 Tết</text>
+    <path d="M116 294h162" stroke="#BDA77D"/>
+    <text x="116" y="314" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#172D49">Ngày Giáp Thìn · Tiết Lập xuân</text>
+    <rect x="116" y="326" width="162" height="38" rx="10" fill="#F8F0DC" opacity=".6" stroke="#BDA77D"/>
+    <text x="124" y="342" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="6.5" font-weight="700" letter-spacing="1" fill="#A52624">GIỜ HOÀNG ĐẠO</text>
+    <text x="124" y="356" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" fill="#172D49">Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+    <text x="196" y="416" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="10" font-style="italic" fill="#76502F">Mừng xuân an khang, gia đạo yên vui.</text>
+    <rect x="116" y="446" width="18" height="18" rx="4" fill="#A52624"/>
+    <text x="139" y="457" font-family="'Noto Serif',Georgia,serif" font-size="7.5" font-weight="700" fill="#172D49">LỊCH VẠN NIÊN</text>
+    <text x="139" y="466" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="5" letter-spacing="1" fill="#806D53">GÌN GIỮ TRUYỀN THỐNG</text>
+  </g>
+
+  <text x="196" y="510" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Giấy dó cổ điển</text>
+  <text x="196" y="528" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Mẫu 1/4 · 1080 × 2400</text>
+  <text x="196" y="550" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Vùng an toàn cho đồng hồ khóa được giữ trống ở phía trên.</text>
+
+  <rect x="16" y="572" width="361" height="48" rx="13" fill="#A52624"/>
+  <text x="196" y="601" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#F8F0DC">Đặt làm màn hình khóa</text>
+  <rect x="16" y="630" width="361" height="44" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="196" y="657" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#172D49">Lưu ảnh vào thư viện</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="688" width="361" height="54" rx="14" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="711" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">Tự động đổi ảnh mỗi ngày</text>
+  <text x="30" y="728" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Ảnh mới được tạo và đặt khi sang ngày mới.</text>
+  <rect x="320" y="704" width="40" height="24" rx="12" fill="#A52624"/><circle cx="349" cy="716" r="9" fill="#F8F0DC"/>
+
+  <text x="196" y="772" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Một số thiết bị không cho đặt riêng màn hình khóa; khi đó ảnh vẫn được lưu.</text>
+</svg>

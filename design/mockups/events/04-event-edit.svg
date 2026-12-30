@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Sửa sự kiện</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Sinh nhật mẹ</text>
+  <text x="362" y="62" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="700" fill="#F8F0DC">Lưu</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="116" width="361" height="122" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="140" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Sự kiện</text>
+  <text x="30" y="156" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">TÊN SỰ KIỆN</text>
+  <rect x="30" y="162" width="333" height="36" rx="10" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="42" y="185" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">Sinh nhật mẹ</text>
+  <text x="30" y="210" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">LOẠI SỰ KIỆN</text>
+  <rect x="112" y="197" width="66" height="25" rx="12" fill="#A52624"/><text x="145" y="214" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#F8F0DC">Cá nhân</text>
+  <rect x="184" y="197" width="66" height="25" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="217" y="214" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#172D49">Ngày giỗ</text>
+  <rect x="256" y="197" width="48" height="25" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="280" y="214" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#172D49">Khác</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="248" width="361" height="162" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="272" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Thời gian</text>
+  <text x="30" y="288" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">LOẠI LỊCH</text>
+  <rect x="112" y="274" width="80" height="25" rx="12" fill="#172D49"/><text x="152" y="291" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#F8F0DC">Dương lịch</text>
+  <rect x="198" y="274" width="72" height="25" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="234" y="291" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#172D49">Âm lịch</text>
+  <text x="30" y="322" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">NGÀY</text>
+  <rect x="30" y="328" width="220" height="36" rx="10" fill="#F8F0DC" stroke="#76502F"/>
+  <path d="M44 340h14v12H44zM44 344h14M48 337v5M54 337v5" fill="none" stroke="#172D49" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="66" y="351" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#102239">20/03/1990</text>
+  <text x="30" y="388" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">LẶP LẠI</text>
+  <rect x="112" y="374" width="76" height="25" rx="12" fill="#A52624"/><text x="150" y="391" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#F8F0DC">Hằng năm</text>
+  <rect x="194" y="374" width="64" height="25" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="226" y="391" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#172D49">Một lần</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="420" width="361" height="152" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="444" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Nhắc nhở</text>
+  <text x="30" y="460" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">NHẮC TRƯỚC (NGÀY)</text>
+  <rect x="30" y="466" width="128" height="36" rx="10" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="42" y="489" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">3</text>
+  <text x="132" y="489" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">ngày</text>
+  <text x="178" y="480" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">0 = nhắc đúng ngày</text>
+  <text x="178" y="496" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Tối đa 365 ngày</text>
+  <text x="30" y="522" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#806D53">GIỜ NHẮC</text>
+  <rect x="30" y="528" width="170" height="34" rx="10" fill="#F8F0DC" stroke="#76502F"/>
+  <circle cx="45" cy="545" r="6" fill="none" stroke="#172D49" stroke-width="1.5"/><path d="M45 541v4l3 2" fill="none" stroke="#172D49" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="58" y="549" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#102239">08:00</text>
+  <rect x="258" y="534" width="50" height="24" rx="12" fill="#426B45"/><circle cx="296" cy="546" r="9" fill="#F8F0DC"/>
+  <text x="216" y="550" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#172D49">Bật nhắc</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="582" width="361" height="88" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="606" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Ghi chú</text>
+  <rect x="30" y="616" width="333" height="40" rx="10" fill="#F8F0DC" stroke="#BDA77D"/>
+  <text x="42" y="638" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#102239">Nhắc chuẩn bị quà và gọi điện cho mẹ.</text>
+
+  <text x="196" y="700" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#A52624">Xóa sự kiện</text>
+  <rect y="744" width="393" height="108" fill="#F8F0DC"/><path d="M0 744h393" stroke="#BDA77D"/>
+  <rect x="16" y="760" width="110" height="46" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="71" y="788" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#172D49">Hủy</text>
+  <rect x="136" y="760" width="241" height="46" rx="12" fill="#A52624"/>
+  <text x="256" y="788" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#F8F0DC">Lưu thay đổi</text>
+  <text x="196" y="832" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Vùng nút lưu nằm trên bàn phím khi bàn phím mở</text>
+</svg>

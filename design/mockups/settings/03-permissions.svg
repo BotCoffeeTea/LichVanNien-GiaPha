@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Thông báo &amp; quyền</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Android 13 · trạng thái thật từ hệ thống</text>
+
+  <!-- Notification permission -->
+  <g filter="url(#shadow)"><rect x="16" y="120" width="361" height="156" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="148" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Quyền thông báo</text>
+  <rect x="292" y="132" width="70" height="23" rx="11" fill="#426B45" opacity=".14"/><text x="327" y="148" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#426B45">Đã cấp</text>
+  <text x="30" y="172" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#806D53">Cần cho nhắc sự kiện, ngày giỗ và thông báo ảnh lịch.</text>
+  <text x="30" y="190" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Trạng thái được đọc lại mỗi lần mở màn hình.</text>
+  <rect x="30" y="208" width="180" height="40" rx="12" fill="#172D49"/>
+  <text x="120" y="233" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">Mở cài đặt thông báo</text>
+  <text x="30" y="266" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Nếu chưa cấp, nút sẽ đổi thành “Cấp quyền thông báo”.</text>
+
+  <!-- Exact alarm -->
+  <g filter="url(#shadow)"><rect x="16" y="292" width="361" height="164" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="320" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#172D49">Báo thức chính xác</text>
+  <rect x="270" y="304" width="92" height="23" rx="11" fill="#A66A25" opacity=".14"/><text x="316" y="320" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#A66A25">Chưa cho phép</text>
+  <text x="30" y="344" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#806D53">Nếu chưa cấp, nhắc có thể trễ vài phút do tiết kiệm pin.</text>
+  <text x="30" y="362" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Mở màn hình hệ thống để cấp quyền “Báo thức &amp; nhắc nhở”.</text>
+  <rect x="30" y="380" width="164" height="40" rx="12" fill="#A52624"/>
+  <text x="112" y="405" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="700" fill="#F8F0DC">Cho phép báo thức</text>
+  <text x="30" y="438" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Sau khi trở lại màn hình, trạng thái sẽ tự cập nhật.</text>
+
+  <!-- Event categories -->
+  <g filter="url(#shadow)"><rect x="16" y="472" width="361" height="108" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="30" y="498" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Nhắc sự kiện &amp; ngày giỗ</text>
+  <text x="30" y="520" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Bật/tắt theo từng sự kiện trong tab Sự kiện.</text>
+  <text x="30" y="540" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Chưa có công tắc chung theo loại trong mô hình hiện tại.</text>
+  <text x="30" y="562" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#A52624">Mở tab Sự kiện →</text>
+
+  <!-- 4 permission states -->
+  <g filter="url(#shadow)"><rect x="16" y="596" width="361" height="160" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="622" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Bốn trạng thái quyền</text>
+  <circle cx="38" cy="646" r="6" fill="#BDA77D"/><text x="54" y="650" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#102239">Chưa yêu cầu</text>
+  <circle cx="38" cy="670" r="6" fill="#A66A25"/><text x="54" y="674" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#102239">Đã từ chối · gợi ý mở cài đặt hệ thống</text>
+  <circle cx="38" cy="694" r="6" fill="#426B45"/><text x="54" y="698" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#102239">Đã cấp · hiển thị trạng thái đang bật</text>
+  <circle cx="38" cy="718" r="6" fill="#A52624"/><text x="54" y="722" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#102239">Bị hệ thống hạn chế · giải thích và mở cài đặt</text>
+  <text x="30" y="746" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Không hiển thị đã cấp khi hệ thống thực tế chưa cấp.</text>
+
+  <text x="196" y="792" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Xiaomi / Redmi / POCO: bật Tự khởi động để nhắc sau reboot.</text>
+</svg>

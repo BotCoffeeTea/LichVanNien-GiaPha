@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Tự động thay ảnh</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">WorkManager · cập nhật khi sang ngày mới</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="120" width="361" height="82" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="30" y="148" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#102239">Tự động thay ảnh mỗi ngày</text>
+  <text x="30" y="170" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#806D53">Ảnh mới được tạo và đặt khi bước sang ngày mới.</text>
+  <text x="30" y="186" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Đang bật · sẽ chạy nền, không cần mở ứng dụng.</text>
+  <rect x="316" y="140" width="46" height="27" rx="14" fill="#426B45"/><circle cx="349" cy="153" r="10" fill="#F8F0DC"/>
+
+  <g filter="url(#shadow)"><rect x="16" y="216" width="361" height="188" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="242" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Lịch trình hiện tại</text>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12">
+    <text x="30" y="270" fill="#806D53">Thời điểm cập nhật</text><text x="176" y="270" fill="#102239">Khi sang ngày mới</text>
+    <text x="30" y="294" fill="#806D53">Mẫu ảnh</text><text x="176" y="294" fill="#102239">Giấy dó cổ điển</text>
+    <text x="30" y="318" fill="#806D53">Trạng thái WorkManager</text>
+    <rect x="176" y="304" width="100" height="22" rx="11" fill="#426B45" opacity=".14"/><text x="226" y="319" text-anchor="middle" font-size="9.5" font-weight="600" fill="#426B45">Đã lên lịch</text>
+    <text x="30" y="346" fill="#806D53">Lần cập nhật gần nhất</text><text x="176" y="346" fill="#102239">10/02/2024 · 06:00</text>
+    <text x="30" y="374" fill="#806D53">Kết quả gần nhất</text><text x="176" y="374" fill="#426B45">Thành công</text>
+  </g>
+  <text x="30" y="396" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Trạng thái WorkManager cần được đọc thật từ WorkManager.</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="420" width="361" height="48" rx="13" fill="#A52624"/></g>
+  <text x="196" y="449" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#F8F0DC">Chạy cập nhật ngay</text>
+  <rect x="16" y="480" width="174" height="44" rx="12" fill="#172D49"/>
+  <text x="103" y="508" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#F8F0DC">Đổi mẫu ảnh</text>
+  <rect x="200" y="480" width="177" height="44" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="288" y="508" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#172D49">Xem trước ảnh</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="548" width="361" height="132" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="30" y="574" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Hướng dẫn khi thiết bị hạn chế</text>
+  <text x="30" y="598" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#76502F">• Xiaomi / Redmi / POCO: bật Tự khởi động và tắt tối ưu pin</text>
+  <text x="30" y="616" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#76502F">cho ứng dụng nếu ảnh không tự cập nhật sau nửa đêm.</text>
+  <text x="30" y="638" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#76502F">• Nếu thiết bị chặn đặt màn hình khóa, ảnh vẫn được lưu</text>
+  <text x="30" y="656" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#76502F">vào thư viện và ứng dụng sẽ thông báo rõ.</text>
+
+  <text x="196" y="728" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Không hiển thị “thành công” nếu thao tác Android thực tế chưa xong.</text>
+  <text x="196" y="770" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Logic WorkManager hiện tại không bị thay đổi bởi thiết kế này.</text>
+</svg>

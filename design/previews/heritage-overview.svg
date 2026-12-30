@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080">
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172D49"/><stop offset="1" stop-color="#102239"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#102239" flood-opacity=".24"/></filter>
+  </defs>
+  <rect width="1600" height="1080" fill="#E8D5AE"/>
+  <rect width="1600" height="210" fill="url(#navy)"/>
+  <rect y="210" width="1600" height="4" fill="#D3B887"/>
+  <g transform="translate(58 48)">
+    <rect width="110" height="110" rx="28" fill="#A52624"/>
+    <g fill="none" stroke="#F8F0DC" stroke-width="2.8"><circle cx="55" cy="55" r="37" opacity=".55"/><path d="M55 31c13 12 16 26 0 42-16-16-13-30 0-42z"/><path d="M36 52c16-9 30-6 37 19-20 7-31-2-37-19zM74 52c-16-9-30-6-37 19 20 7 31-2 37-19z"/></g>
+  </g>
+  <text x="198" y="100" font-family="'Noto Serif',Georgia,serif" font-size="50" font-weight="700" fill="#F8F0DC">LỊCH VẠN NIÊN &amp; GIA PHẢ VIỆT</text>
+  <text x="200" y="146" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="4" fill="#D3B887">VIETNAMESE HERITAGE MODERN</text>
+  <text x="200" y="184" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="18" fill="#E8D5AE">Gìn giữ truyền thống – Kết nối các thế hệ</text>
+
+  <!-- Palette -->
+  <text x="58" y="266" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#172D49">BẢNG MÀU THƯƠNG HIỆU</text>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <rect x="58" y="284" width="180" height="92" rx="14" fill="#E8D5AE" stroke="#BDA77D"/><text x="148" y="362" fill="#76502F">HeritagePaper #E8D5AE</text>
+    <rect x="252" y="284" width="180" height="92" rx="14" fill="#F3E7CA" stroke="#BDA77D"/><text x="342" y="362" fill="#76502F">RicePaper #F3E7CA</text>
+    <rect x="446" y="284" width="180" height="92" rx="14" fill="#172D49"/><text x="536" y="362" fill="#F8F0DC">NavyBlue #172D49</text>
+    <rect x="640" y="284" width="180" height="92" rx="14" fill="#A52624"/><text x="730" y="362" fill="#F8F0DC">Cinnabar #A52624</text>
+    <rect x="834" y="284" width="180" height="92" rx="14" fill="#76502F"/><text x="924" y="362" fill="#F8F0DC">InkBrown #76502F</text>
+    <rect x="1028" y="284" width="180" height="92" rx="14" fill="#171A1D"/><text x="1118" y="362" fill="#F0E6D4">Dark #171A1D</text>
+  </g>
+  <text x="58" y="416" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#172D49">BỐN MÀN HÌNH TIÊU BIỂU</text>
+
+  <g filter="url(#shadow)"><image href="../mockups/calendar/01-calendar-month.svg" x="58" y="440" width="330" height="564"/></g>
+  <text x="223" y="1034" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" fill="#172D49">A01 · Lịch tháng</text>
+  <g filter="url(#shadow)"><image href="../mockups/family/02-family-tree.svg" x="428" y="440" width="330" height="564"/></g>
+  <text x="593" y="1034" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" fill="#172D49">B02 · Cây gia phả</text>
+  <g filter="url(#shadow)"><image href="../mockups/wallpaper/01-wallpaper-preview.svg" x="798" y="440" width="330" height="564"/></g>
+  <text x="963" y="1034" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" fill="#172D49">E01 · Ảnh lịch màn hình khóa</text>
+  <g filter="url(#shadow)"><image href="../mockups/prayers/03-prayer-detail.svg" x="1168" y="440" width="330" height="564"/></g>
+  <text x="1333" y="1034" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" fill="#172D49">D03 · Đọc văn khấn</text>
+</svg>

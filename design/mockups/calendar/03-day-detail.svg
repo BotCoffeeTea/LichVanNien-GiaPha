@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="#A52624"/>
+  <rect y="100" width="393" height="3" fill="#D3B887" opacity=".8"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <g fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 58l-7 7 7 7"/></g>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Chi tiết ngày</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#F8F0DC" opacity=".85">Thứ Bảy · 10/02/2024</text>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.8" stroke-linecap="round"><circle cx="351" cy="61" r="3"/><path d="M351 55v-3M340 67l-2 2M362 67l2 2"/></g>
+
+  <!-- Hero -->
+  <g filter="url(#shadow)"><rect x="16" y="118" width="361" height="128" rx="18" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(286 132)" fill="none" stroke="#D3B887" stroke-width="2" opacity=".55"><circle cx="42" cy="42" r="40"/><circle cx="42" cy="42" r="32"/><path d="M42 14v56M14 42h56M22 22l40 40M62 22L22 62"/></g>
+  <text x="36" y="158" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#806D53">THỨ BẢY · THÁNG 2, 2024</text>
+  <text x="34" y="220" font-family="'Noto Serif',Georgia,serif" font-size="58" font-weight="700" fill="#102239">10</text>
+  <text x="122" y="190" font-family="'Noto Serif',Georgia,serif" font-size="22" font-weight="700" fill="#A52624">Mùng 1 Tết</text>
+  <text x="122" y="212" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#76502F">01/01 âm lịch · Năm Giáp Thìn</text>
+  <rect x="122" y="222" width="146" height="20" rx="10" fill="#A52624" opacity=".11"/>
+  <text x="195" y="236" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#A52624">Ngày lễ trọng đại</text>
+
+  <!-- Info -->
+  <g filter="url(#shadow)"><rect x="16" y="258" width="361" height="102" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="281" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Lịch pháp</text>
+  <text x="30" y="302" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#102239">Ngày Giáp Thìn · Tháng Bính Dần</text>
+  <text x="30" y="322" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#102239">Năm Giáp Thìn · Tiết Lập xuân</text>
+  <text x="30" y="344" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Dữ liệu lịch được tính từ lõi âm lịch hiện có.</text>
+
+  <!-- Holiday -->
+  <g filter="url(#shadow)"><rect x="16" y="372" width="361" height="72" rx="16" fill="#A52624"/></g>
+  <rect x="30" y="386" width="42" height="42" rx="10" fill="#F8F0DC" opacity=".16"/>
+  <path d="M51 395l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#F8F0DC"/>
+  <text x="84" y="400" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#F8F0DC">Tết Nguyên Đán</text>
+  <text x="84" y="422" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#F8F0DC" opacity=".88">Mùng 1 Tết · Ngày lễ lớn của Việt Nam</text>
+  <text x="358" y="412" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#F8F0DC">Xem →</text>
+
+  <!-- Auspicious hours -->
+  <g filter="url(#shadow)"><rect x="16" y="456" width="361" height="154" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="482" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Giờ hoàng đạo</text>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" text-anchor="middle">
+    <g fill="#F8F0DC" stroke="#BDA77D"><rect x="28" y="496" width="106" height="42" rx="10"/><rect x="143" y="496" width="106" height="42" rx="10"/><rect x="258" y="496" width="106" height="42" rx="10"/><rect x="28" y="546" width="106" height="42" rx="10"/><rect x="143" y="546" width="106" height="42" rx="10"/><rect x="258" y="546" width="106" height="42" rx="10"/></g>
+    <g font-size="11.5" font-weight="700" fill="#172D49"><text x="81" y="514">Dần</text><text x="196" y="514">Thìn</text><text x="311" y="514">Tỵ</text><text x="81" y="564">Thân</text><text x="196" y="564">Dậu</text><text x="311" y="564">Hợi</text></g>
+    <g font-size="10" fill="#806D53"><text x="81" y="530">03:00 – 05:00</text><text x="196" y="530">07:00 – 09:00</text><text x="311" y="530">09:00 – 11:00</text><text x="81" y="580">15:00 – 17:00</text><text x="196" y="580">17:00 – 19:00</text><text x="311" y="580">21:00 – 23:00</text></g>
+  </g>
+  <text x="30" y="603" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Giờ hắc đạo chưa có trong mô hình dữ liệu hiện tại.</text>
+
+  <!-- Event + prayer suggestion -->
+  <g filter="url(#shadow)"><rect x="16" y="622" width="361" height="68" rx="14" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="647" font-family="'Noto Serif',Georgia,serif" font-size="14" font-weight="700" fill="#172D49">Sự kiện trong ngày</text>
+  <text x="30" y="667" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#806D53">Chưa có sự kiện nào trong ngày này.</text>
+  <text x="362" y="655" text-anchor="end" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#A52624">Thêm</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="702" width="361" height="70" rx="14" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="716" width="40" height="40" rx="10" fill="#172D49"/>
+  <path d="M48 726c-5-3-9-4-13-3v18c4-1 8 0 13 3 5-3 9-4 13-3v-18c-4-1-8 0-13 3zM48 726v18" fill="none" stroke="#F8F0DC" stroke-width="1.6"/>
+  <text x="80" y="733" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#102239">Văn khấn gợi ý: Tết Nguyên Đán</text>
+  <text x="80" y="752" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Đọc văn khấn cổ truyền →</text>
+
+  <rect y="788" width="393" height="64" fill="#F8F0DC"/><path d="M0 788h393" stroke="#BDA77D"/>
+  <rect x="18" y="802" width="168" height="40" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="102" y="827" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#172D49">‹ Ngày trước</text>
+  <rect x="196" y="802" width="179" height="40" rx="12" fill="#A52624"/>
+  <text x="285" y="827" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="700" fill="#F8F0DC">Ngày sau ›</text>
+</svg>

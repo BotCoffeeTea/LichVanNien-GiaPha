@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="82%">
+      <stop offset="0" stop-color="#B93430"/>
+      <stop offset=".55" stop-color="#A52624"/>
+      <stop offset="1" stop-color="#801D1C"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.28  0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0.20 0"/>
+    </filter>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <rect width="1080" height="1920" filter="url(#grain)"/>
+
+  <!-- Dong Son watermark -->
+  <g transform="translate(540 960)" fill="none" stroke="#E8D5AE" opacity=".14">
+    <circle r="560" stroke-width="26"/><circle r="500" stroke-width="8"/>
+    <circle r="430" stroke-width="4"/><circle r="310" stroke-width="10"/>
+    <g stroke-width="5">
+      <path d="M0-500V500M-500 0H500M-354-354L354 354M-354 354L354-354M-193-465L193 465M-465-193L465 193M-465 193L465-193M-193 465L193-465"/>
+    </g>
+    <path d="M0-300L74-96 282-96 116 32 178 234 0 110-178 234-116 32-282-96-74-96Z" stroke-width="12"/>
+  </g>
+
+  <g fill="none" stroke="#E8D5AE" stroke-width="4">
+    <rect x="46" y="46" width="988" height="1828" rx="10" opacity=".7"/>
+    <rect x="68" y="68" width="944" height="1784" rx="6" opacity=".4"/>
+  </g>
+
+  <!-- top safe emblem -->
+  <g transform="translate(540 170)" fill="none" stroke="#F8F0DC" stroke-width="3.5">
+    <circle r="70"/><circle r="58" opacity=".55"/>
+    <path d="M0-40l12 26 28 2-21 19 6 28-25-14-25 14 6-28-21-19 28-2z"/>
+  </g>
+
+  <g font-family="'Be Vietnam Pro','Noto Sans',Roboto,Arial,sans-serif" fill="#F8F0DC">
+    <text x="108" y="652" font-size="36" font-weight="600" letter-spacing="5" fill="#E8D5AE">THỨ BẢY · 10 · 02 · 2024</text>
+    <text x="100" y="1026" font-family="'Noto Serif','Lora',Georgia,serif" font-size="300" font-weight="700" fill="#F8F0DC">10</text>
+    <text x="684" y="838" font-size="46" font-weight="700" letter-spacing="2">THÁNG HAI</text>
+    <text x="684" y="908" font-size="38" fill="#E8D5AE">Năm Giáp Thìn</text>
+    <rect x="684" y="944" width="288" height="92" rx="14" fill="#E8D5AE"/>
+    <text x="828" y="1004" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="44" font-weight="700" fill="#801D1C">MÙNG 1 TẾT</text>
+    <text x="684" y="1084" font-size="32" fill="#E8D5AE">01/01 âm lịch · Giáp Thìn</text>
+
+    <path d="M108 1150h864" stroke="#E8D5AE" stroke-width="2.5" opacity=".8"/>
+    <g font-size="34">
+      <text x="108" y="1230">Ngày Giáp Thìn</text>
+      <text x="436" y="1230">Tháng Bính Dần</text>
+      <text x="774" y="1230">Tiết Lập xuân</text>
+    </g>
+    <g transform="translate(108 1294)">
+      <rect width="864" height="116" rx="22" fill="#102239" opacity=".42"/>
+      <rect width="864" height="116" rx="22" fill="none" stroke="#E8D5AE" stroke-width="2" opacity=".7"/>
+      <text x="30" y="44" font-size="27" font-weight="700" letter-spacing="2" fill="#E8D5AE">GIỜ HOÀNG ĐẠO</text>
+      <text x="30" y="90" font-size="33">Dần · Thìn · Tỵ · Thân · Dậu · Hợi</text>
+    </g>
+  </g>
+
+  <g transform="translate(540 1624)" text-anchor="middle">
+    <text y="0" font-family="'Noto Serif','Lora',Georgia,serif" font-size="42" font-style="italic" fill="#F8F0DC">Gìn giữ truyền thống, kết nối các thế hệ.</text>
+    <path d="M-180 46h150M30 46h150" stroke="#E8D5AE" stroke-width="2" opacity=".8"/>
+    <path d="M0 36l10 10-10 10-10-10z" fill="#E8D5AE"/>
+  </g>
+  <g transform="translate(108 1764)">
+    <rect width="58" height="58" rx="13" fill="#E8D5AE"/>
+    <path d="M20 38c7-10 14-10 21 0M29 17c6 6 6 12 0 18M29 17c-6 6-6 12 0 18" fill="none" stroke="#801D1C" stroke-width="2.5"/>
+    <text x="78" y="28" font-family="'Noto Serif',Georgia,serif" font-size="28" font-weight="700" fill="#F8F0DC">LỊCH VẠN NIÊN</text>
+    <text x="78" y="55" font-size="21" letter-spacing="2" fill="#E8D5AE">ĐÔNG SƠN · VIỆT NAM</text>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#171A1D"/>
+  <rect width="1200" height="120" fill="#22272B"/>
+  <text x="42" y="56" font-family="'Noto Serif',Georgia,serif" font-size="30" font-weight="700" fill="#F0E6D4">DARK MODE · GIỮ TINH THẦN CỔ</text>
+  <text x="44" y="88" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#C0B39D">KHÔNG ĐEN TUYỆT ĐỐI · ĐỎ SON DỊU · NAVY SÁNG HƠN</text>
+  <image href="../mockups/calendar/05-calendar-dark.svg" x="42" y="150" width="330" height="714"/>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif">
+    <text x="430" y="184" font-size="16" font-weight="700" letter-spacing="2" fill="#C0B39D">TOKEN CHẾ ĐỘ TỐI</text>
+    <g font-size="14" text-anchor="middle" font-weight="600">
+      <rect x="430" y="204" width="160" height="80" rx="12" fill="#171A1D" stroke="#6E6254"/><text x="510" y="270" fill="#F0E6D4">Background</text>
+      <rect x="604" y="204" width="160" height="80" rx="12" fill="#22272B" stroke="#6E6254"/><text x="684" y="270" fill="#F0E6D4">Surface</text>
+      <rect x="778" y="204" width="160" height="80" rx="12" fill="#35312A" stroke="#6E6254"/><text x="858" y="270" fill="#F0E6D4">PaperDark</text>
+      <rect x="952" y="204" width="190" height="80" rx="12" fill="#D36A5D"/><text x="1047" y="270" fill="#171A1D">Cinnabar #D36A5D</text>
+      <rect x="430" y="300" width="160" height="80" rx="12" fill="#7892B2"/><text x="510" y="366" fill="#101820">NavyAccent</text>
+      <rect x="604" y="300" width="210" height="80" rx="12" fill="#22272B" stroke="#6E6254"/><text x="709" y="366" fill="#F0E6D4">PrimaryText #F0E6D4</text>
+      <rect x="828" y="300" width="210" height="80" rx="12" fill="#22272B" stroke="#6E6254"/><text x="933" y="366" fill="#C0B39D">SecondaryText #C0B39D</text>
+    </g>
+    <text x="430" y="438" font-size="16" font-weight="700" letter-spacing="2" fill="#C0B39D">NGUYÊN TẮC</text>
+    <text x="430" y="474" font-size="15" fill="#F0E6D4">• Nền than ấm, không dùng #000000.</text>
+    <text x="430" y="504" font-size="15" fill="#F0E6D4">• Đỏ son sáng hơn (#D36A5D) để giữ vai trò hành động chính.</text>
+    <text x="430" y="534" font-size="15" fill="#F0E6D4">• Navy chuyển thành #7892B2 cho icon và liên kết.</text>
+    <text x="430" y="564" font-size="15" fill="#F0E6D4">• Thẻ dùng PaperDark #35312A, viền #6E6254.</text>
+    <text x="430" y="594" font-size="15" fill="#F0E6D4">• Texture giấy tối chỉ phủ rất nhẹ, không giảm tương phản.</text>
+    <text x="430" y="624" font-size="15" fill="#F0E6D4">• Trạng thái chọn vẫn dùng đỏ son + vòng sáng.</text>
+    <text x="430" y="654" font-size="15" fill="#F0E6D4">• Không đảo màu máy móc từ bảng màu sáng.</text>
+  </g>
+</svg>

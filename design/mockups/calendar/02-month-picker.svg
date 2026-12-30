@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#102239" flood-opacity=".28"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="852" fill="#102239" opacity=".42"/>
+
+  <g filter="url(#shadow)">
+    <rect x="22" y="154" width="349" height="544" rx="20" fill="#F3E7CA" stroke="#BDA77D"/>
+  </g>
+  <path d="M22 194a20 20 0 0 1 20-20h309a20 20 0 0 1 20 20v36H22z" fill="#172D49"/>
+  <text x="42" y="180" font-family="'Noto Serif',Georgia,serif" font-size="20" font-weight="700" fill="#F8F0DC">Chọn tháng · năm</text>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.8" stroke-linecap="round"><path d="M328 167l5 5-5 5M351 167l-5 5 5 5"/></g>
+
+  <text x="196" y="226" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="26" font-weight="700" fill="#102239">2024</text>
+  <text x="196" y="246" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Năm Giáp Thìn</text>
+  <path d="M42 258h309" stroke="#BDA77D"/>
+
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+    <rect x="38" y="276" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="73" y="304" fill="#172D49">Th 1</text>
+    <rect x="116" y="276" width="70" height="46" rx="12" fill="#A52624"/><text x="151" y="304" fill="#F8F0DC">Th 2</text>
+    <rect x="194" y="276" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="229" y="304" fill="#172D49">Th 3</text>
+    <rect x="272" y="276" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="307" y="304" fill="#172D49">Th 4</text>
+    <rect x="38" y="332" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="73" y="360" fill="#172D49">Th 5</text>
+    <rect x="116" y="332" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="151" y="360" fill="#172D49">Th 6</text>
+    <rect x="194" y="332" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="229" y="360" fill="#172D49">Th 7</text>
+    <rect x="272" y="332" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="307" y="360" fill="#172D49">Th 8</text>
+    <rect x="38" y="388" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="73" y="416" fill="#172D49">Th 9</text>
+    <rect x="116" y="388" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="151" y="416" fill="#172D49">Th 10</text>
+    <rect x="194" y="388" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="229" y="416" fill="#172D49">Th 11</text>
+    <rect x="272" y="388" width="70" height="46" rx="12" fill="#F8F0DC" stroke="#BDA77D"/><text x="307" y="416" fill="#172D49">Th 12</text>
+  </g>
+
+  <path d="M42 462h309" stroke="#BDA77D"/>
+  <rect x="38" y="486" width="142" height="46" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="109" y="514" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="600" fill="#172D49">Tháng này</text>
+  <rect x="194" y="486" width="148" height="46" rx="12" fill="#A52624"/>
+  <text x="268" y="514" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#F8F0DC">Xác nhận</text>
+  <text x="196" y="574" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" fill="#806D53">Hủy và quay lại lịch</text>
+  <text x="196" y="654" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" fill="#806D53">Chọn tháng để xem lịch âm, ngày lễ và sự kiện</text>
+</svg>
