@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
 data class PrayerState(
@@ -27,7 +28,7 @@ class PrayerRepository(
         scope.launch(Dispatchers.IO) { load() }
     }
 
-    suspend fun reload() = load()
+    suspend fun reload() = withContext(Dispatchers.IO) { load() }
 
     private fun load() {
         _state.value = runCatching {
