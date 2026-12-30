@@ -55,9 +55,9 @@ class WallpaperService(
         )
     }
 
-    /** Small 9:16 preview used by the template chooser. */
+    /** Small 9:20 preview used by the template chooser (same ratio as the full wallpaper). */
     fun renderTemplatePreview(template: WallpaperTemplate, date: LocalDate = LocalDate.now()): Bitmap =
-        renderForTemplate(date, template, width = 270, height = 480)
+        renderForTemplate(date, template, width = 270, height = 600)
 
     fun saveToGallery(bitmap: Bitmap, date: LocalDate = LocalDate.now()): String? {
         val name = "lich_van_nien_${date}.png"
