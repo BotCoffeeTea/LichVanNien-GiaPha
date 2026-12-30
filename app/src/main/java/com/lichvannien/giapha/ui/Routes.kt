@@ -10,7 +10,7 @@ object Routes {
     const val MemberEdit = "member/edit/{memberId}"
     const val Events = "events"
     const val EventDetail = "event/{eventId}"
-    const val EventEdit = "event/edit?eventId={eventId}&date={date}"
+    const val EventEdit = "event-edit?eventId={eventId}&date={date}"
     const val Prayers = "prayers"
     const val PrayerDetail = "prayer/{prayerId}"
     const val Settings = "settings"
@@ -35,7 +35,7 @@ object Routes {
             if (!id.isNullOrBlank()) add("eventId=$id")
             if (presetDate != null) add("date=$presetDate")
         }
-        return if (params.isEmpty()) "event/edit" else "event/edit?${params.joinToString("&")}"
+        return if (params.isEmpty()) "event-edit" else "event-edit?${params.joinToString("&")}"
     }
 
     fun prayer(id: String): String = "prayer/$id"
