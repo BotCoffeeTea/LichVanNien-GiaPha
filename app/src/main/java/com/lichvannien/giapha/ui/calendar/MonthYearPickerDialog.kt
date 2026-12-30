@@ -177,8 +177,15 @@ fun MonthYearPickerDialog(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Hủy")
+                        Text("Hủy và quay lại lịch")
                     }
+                    Text(
+                        text = "Chọn tháng để xem lịch âm, ngày lễ và sự kiện",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    )
                 }
             }
         }
