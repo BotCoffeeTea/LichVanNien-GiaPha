@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +56,7 @@ import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import kotlinx.coroutines.launch
 
 @Composable
 fun PrayerListScreen(
@@ -64,6 +67,8 @@ fun PrayerListScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("Tất cả") }
     val searchFocus = remember { FocusRequester() }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     val categories = remember(state.prayers) {
         listOf("Tất cả") + state.prayers.map { it.occasion }.distinct().sorted()
@@ -89,7 +94,14 @@ fun PrayerListScreen(
                 style = HeritageTopBarStyle.Paper,
                 emblem = true,
                 actions = {
-                    IconButton(onClick = { runCatching { searchFocus.requestFocus() } }) {
+                    IconButton(onClick = {
+                        scope.launch {
+                            if (!state.isLoading && state.error == null) {
+                                runCatching { listState.animateScrollToItem(0) }
+                            }
+                            runCatching { searchFocus.requestFocus() }
+                        }
+                    }) {
                         Icon(Icons.Outlined.Search, contentDescription = "Tìm kiếm văn khấn")
                     }
                 },
@@ -112,6 +124,7 @@ fun PrayerListScreen(
                     }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
+                        state = listState,
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 28.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
