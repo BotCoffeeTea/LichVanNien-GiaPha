@@ -33,7 +33,7 @@ class EventRepository(
         scope.launch { refresh() }
     }
 
-    suspend fun refresh() {
+    suspend fun refresh() = writeMutex.withLock {
         _events.value = store.readArray().toEvents()
         _loaded.value = true
     }

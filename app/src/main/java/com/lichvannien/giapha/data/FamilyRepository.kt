@@ -31,7 +31,7 @@ class FamilyRepository(
         scope.launch { refresh() }
     }
 
-    suspend fun refresh() {
+    suspend fun refresh() = writeMutex.withLock {
         _members.value = store.readArray().toMembers()
         _loaded.value = true
     }
