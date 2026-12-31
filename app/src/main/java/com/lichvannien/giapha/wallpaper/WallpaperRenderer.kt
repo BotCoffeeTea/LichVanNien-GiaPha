@@ -88,22 +88,19 @@ object WallpaperRenderer {
         SVG.getFromAsset(context.assets, assetFor(template))
             .renderToCanvas(canvas, RectF(0f, 0f, 1080f, 2400f))
 
-        // Brand header. Android itself supplies the status icons and the live lock-screen clock.
-        textCentered(canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 540f, 150f, 31f, colors.red, true, paint, serif = true)
-
-        // The system clock occupies the broad clear area above this line.
-        textCentered(canvas, dayInfo.weekday.uppercase(), 540f, 700f, 43f, colors.ink, true, paint, serif = true)
+        // Android owns the live lock-screen clock. Keep the upper safe area completely clear.
         textCentered(
             canvas,
             "Tháng ${dayInfo.date.monthValue}  ·  ${dayInfo.date.year}",
             540f,
-            760f,
-            40f,
+            665f,
+            42f,
             colors.ink,
             true,
             paint,
             serif = true,
         )
+        textCentered(canvas, dayInfo.weekday, 540f, 785f, 48f, colors.cream, true, paint, serif = true)
 
         // Solar and lunar date panel.
         textCentered(canvas, "DƯƠNG LỊCH", 292f, 900f, 34f, colors.ink, true, paint, serif = true)
@@ -132,8 +129,8 @@ object WallpaperRenderer {
         textCentered(canvas, hours.drop(3).joinToString("   "), 540f, 1300f, 27f, colors.ink, false, paint)
 
         // Upcoming family events: three rows, populated from EventRepository.
-        textCentered(canvas, "SỰ KIỆN SẮP TỚI", 283f, 1465f, 27f, colors.cream, true, paint, serif = true)
-        textCentered(canvas, "THÔNG TIN NGÀY", 797f, 1465f, 27f, colors.cream, true, paint, serif = true)
+        textCentered(canvas, "Sự Kiện Sắp Tới", 283f, 1465f, 32f, colors.cream, true, paint, serif = true)
+        textCentered(canvas, "Thông Tin Ngày", 797f, 1465f, 32f, colors.cream, true, paint, serif = true)
 
         if (upcomingEvents.isEmpty()) {
             fitText(canvas, "Chưa có sự kiện", 82f, 1555f, 420f, 29f, colors.ink, true, paint, serif = true)

@@ -115,3 +115,12 @@ Không hiển thị:
 | Mẫu 4 Tối giản | `design/assets/wallpaper/mau-4-toi-gian.svg` |
 | Bộ sưu tập | `design/previews/wallpaper-collection.svg` |
 | Mockup màn hình | `design/mockups/wallpaper/01..04-*.svg` |
+
+
+## 10. Lock-screen clock ownership and Giấy dó composition update
+
+- The wallpaper bitmap must never draw a clock, time, status bar, battery, or notification indicators. Android owns these live system elements.
+- Keep the upper lock-screen clock safe area visually clear; do not place date text or decorative focal elements there.
+- The Giấy dó template uses the supplied blank heritage composition: plum blossom branch, cloud ornaments, red weekday plaque, two-column solar/lunar panel, event and day-information panels, Tết countdown plaque, and Vietnamese temple/lotus landscape.
+- Date-dependent labels are painted by `WallpaperRenderer` from `DayInfo` and event repository data. The background SVG remains static and contains no sample dates or clock text.
+- Daily refresh continues through the existing `DailyWallpaperWorker` and `WallpaperWorkScheduler`; do not introduce a second scheduler.
