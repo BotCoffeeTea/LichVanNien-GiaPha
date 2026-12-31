@@ -2,10 +2,12 @@ package com.lichvannien.giapha.wallpaper
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.util.Base64
 import com.caverock.androidsvg.SVG
 import com.lichvannien.giapha.core.calendar.CalendarFormat
 import com.lichvannien.giapha.core.calendar.DayInfo
@@ -64,7 +66,7 @@ object WallpaperRenderer {
     }
 
     private fun assetFor(template: WallpaperTemplate): String = when (template) {
-        WallpaperTemplate.GIAY_DO -> "wallpapers/paper-do.svg"
+        WallpaperTemplate.GIAY_DO -> "wallpapers/giay-do-template.webp.b64"
         WallpaperTemplate.HOANG_GIA -> "wallpapers/royal.svg"
         WallpaperTemplate.DONG_SON -> "wallpapers/dong-son.svg"
         WallpaperTemplate.TOI_GIAN -> "wallpapers/minimal.svg"
@@ -84,34 +86,32 @@ object WallpaperRenderer {
         val colors = palette(template)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
 
-        // Static artwork: paper, hand-drawn border, clouds, blossoms, calendar frames and temple scene.
-        SVG.getFromAsset(context.assets, assetFor(template))
-            .renderToCanvas(canvas, RectF(0f, 0f, 1080f, 2400f))
+        // Giấy dó uses the exact supplied raster artwork. Other themes retain their SVG assets.
+        if (template == WallpaperTemplate.GIAY_DO) {
+            val encoded = context.assets.open(assetFor(template)).bufferedReader().use { it.readText() }
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            val background = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: error("Không thể giải mã ảnh nền Giấy dó")
+            canvas.drawBitmap(background, null, RectF(0f, 0f, 1080f, 2400f), paint)
+            background.recycle()
+        } else {
+            SVG.getFromAsset(context.assets, assetFor(template))
+                .renderToCanvas(canvas, RectF(0f, 0f, 1080f, 2400f))
+        }
 
-        // Android owns the live lock-screen clock. Keep the upper safe area completely clear.
-        textCentered(
-            canvas,
-            "Tháng ${dayInfo.date.monthValue}  ·  ${dayInfo.date.year}",
-            540f,
-            665f,
-            42f,
-            colors.ink,
-            true,
-            paint,
-            serif = true,
-        )
-        textCentered(canvas, dayInfo.weekday, 540f, 785f, 48f, colors.cream, true, paint, serif = true)
+        // Android owns the live lock-screen clock. No clock or date is painted into the top area.
+        textCentered(canvas, dayInfo.weekday, 540f, 770f, 48f, colors.cream, true, paint, serif = true)
 
         // Solar and lunar date panel.
         textCentered(canvas, "DƯƠNG LỊCH", 292f, 900f, 34f, colors.ink, true, paint, serif = true)
         textCentered(canvas, "ÂM LỊCH", 788f, 900f, 34f, colors.ink, true, paint, serif = true)
-        textCentered(canvas, dayInfo.date.dayOfMonth.toString(), 292f, 1070f, 150f, colors.red, true, paint, serif = true)
-        textCentered(canvas, dayInfo.lunar.day.toString(), 788f, 1070f, 150f, colors.ink, true, paint, serif = true)
+        textCentered(canvas, dayInfo.date.dayOfMonth.toString(), 292f, 1060f, 150f, colors.red, true, paint, serif = true)
+        textCentered(canvas, dayInfo.lunar.day.toString(), 788f, 1060f, 150f, colors.ink, true, paint, serif = true)
         textCentered(
             canvas,
             "Tháng ${dayInfo.date.monthValue} - ${dayInfo.date.year}",
             292f,
-            1145f,
+            1130f,
             31f,
             colors.muted,
             true,
@@ -119,35 +119,35 @@ object WallpaperRenderer {
             serif = true,
         )
         val lunarMonth = "Tháng ${dayInfo.lunar.month}${if (dayInfo.lunar.isLeapMonth) " nhuận" else ""} - ${dayInfo.lunar.year}"
-        textCentered(canvas, lunarMonth, 788f, 1145f, 30f, colors.muted, true, paint, serif = true)
+        textCentered(canvas, lunarMonth, 788f, 1130f, 30f, colors.muted, true, paint, serif = true)
 
         val hours = dayInfo.auspiciousHours.take(6).map { hour ->
             val end = if (hour.endHour == 0) "00" else "%02d".format(hour.endHour)
             "${hour.branch} (${hour.startHour.toString().padStart(2, '0')}-${end}h)"
         }
-        textCentered(canvas, hours.take(3).joinToString("   "), 540f, 1250f, 27f, colors.ink, false, paint)
-        textCentered(canvas, hours.drop(3).joinToString("   "), 540f, 1300f, 27f, colors.ink, false, paint)
+        textCentered(canvas, hours.take(3).joinToString("   "), 540f, 1260f, 27f, colors.ink, false, paint)
+        textCentered(canvas, hours.drop(3).joinToString("   "), 540f, 1330f, 27f, colors.ink, false, paint)
 
         // Upcoming family events: three rows, populated from EventRepository.
-        textCentered(canvas, "Sự Kiện Sắp Tới", 283f, 1465f, 32f, colors.cream, true, paint, serif = true)
-        textCentered(canvas, "Thông Tin Ngày", 797f, 1465f, 32f, colors.cream, true, paint, serif = true)
+        textCentered(canvas, "Sự Kiện Sắp Tới", 283f, 1525f, 32f, colors.cream, true, paint, serif = true)
+        textCentered(canvas, "Thông Tin Ngày", 797f, 1525f, 32f, colors.cream, true, paint, serif = true)
 
         if (upcomingEvents.isEmpty()) {
-            fitText(canvas, "Chưa có sự kiện", 82f, 1555f, 420f, 29f, colors.ink, true, paint, serif = true)
-            fitText(canvas, "Thêm ngày kỷ niệm gia đình", 82f, 1625f, 420f, 23f, colors.muted, false, paint)
+            fitText(canvas, "Chưa có sự kiện", 82f, 1620f, 420f, 29f, colors.ink, true, paint, serif = true)
+            fitText(canvas, "Thêm ngày kỷ niệm gia đình", 82f, 1690f, 420f, 23f, colors.muted, false, paint)
         } else {
             upcomingEvents.take(3).forEachIndexed { index, event ->
-                val baseline = 1555f + index * 82f
+                val baseline = 1620f + index * 82f
                 val remaining = ChronoUnit.DAYS.between(dayInfo.date, event.date).coerceAtLeast(0)
                 fitText(canvas, event.title, 82f, baseline, 315f, 27f, colors.ink, true, paint, serif = true)
                 textRight(canvas, "${remaining} ngày", 490f, baseline, 25f, colors.ink, true, paint)
             }
         }
 
-        textCentered(canvas, "Ngày ${dayInfo.dayCanChi}", 797f, 1555f, 29f, colors.ink, true, paint, serif = true)
-        textCentered(canvas, "Tháng ${dayInfo.monthCanChi}", 797f, 1625f, 27f, colors.ink, false, paint, serif = true)
-        textCentered(canvas, "Năm ${dayInfo.yearCanChi}", 797f, 1680f, 27f, colors.ink, false, paint, serif = true)
-        fitCentered(canvas, "Tiết ${dayInfo.solarTerm}", 797f, 1720f, 410f, 25f, colors.red, true, paint, serif = true)
+        textCentered(canvas, "Ngày ${dayInfo.dayCanChi}", 797f, 1620f, 29f, colors.ink, true, paint, serif = true)
+        textCentered(canvas, "Tháng ${dayInfo.monthCanChi}", 797f, 1690f, 27f, colors.ink, false, paint, serif = true)
+        textCentered(canvas, "Năm ${dayInfo.yearCanChi}", 797f, 1750f, 27f, colors.ink, false, paint, serif = true)
+        fitCentered(canvas, "Tiết ${dayInfo.solarTerm}", 797f, 1800f, 410f, 25f, colors.red, true, paint, serif = true)
 
         // Countdown to the next lunar new year.
         val nextTet = runCatching {
@@ -164,7 +164,7 @@ object WallpaperRenderer {
             null -> "AN KHANG  ·  SUM VẦY  ·  HẠNH PHÚC"
             else -> "Còn $daysToTet ngày nữa tới Tết Nguyên Đán"
         }
-        fitCentered(canvas, tetLabel, 540f, 1850f, 825f, 34f, colors.cream, true, paint, serif = true)
+        fitCentered(canvas, tetLabel, 540f, 1985f, 825f, 34f, colors.cream, true, paint, serif = true)
 
         return bitmap
     }
