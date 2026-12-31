@@ -32,17 +32,18 @@ upscaled = Image.fromarray(cv2.cvtColor(upsampled, cv2.COLOR_BGR2RGB))
 if upscaled.size != (W, H):
     upscaled = upscaled.resize((W, H), Image.LANCZOS)
 
-# Light sharpening: EDSR reconstructs clean edges but tends to look slightly soft at 100%.
-upscaled = upscaled.filter(ImageFilter.UnsharpMask(radius=1.4, percent=65, threshold=2))
+# Sharpening: EDSR reconstructs clean edges but tends to look slightly soft at 100%.
+upscaled = upscaled.filter(ImageFilter.UnsharpMask(radius=1.1, percent=140, threshold=1))
+upscaled = upscaled.filter(ImageFilter.UnsharpMask(radius=2.0, percent=45, threshold=3))
 
 # Fine full-resolution paper grain: restores the print-like crispness of real paper stock.
 arr = np.asarray(upscaled).astype(np.float32)
 rng = np.random.default_rng(20261231)
-fine = rng.normal(0.0, 2.4, size=(H, W, 1)).astype(np.float32)
+fine = rng.normal(0.0, 3.0, size=(H, W, 1)).astype(np.float32)
 base = rng.normal(0.0, 1.0, size=(H // 3, W // 24)).astype(np.float32)
 streaks = np.asarray(
     Image.fromarray(base, mode="F").resize((W, H), Image.BICUBIC)
-).astype(np.float32)[:, :, None] * 1.8
+).astype(np.float32)[:, :, None] * 2.2
 arr = np.clip(arr + fine + streaks, 0, 255).astype(np.uint8)
 result = Image.fromarray(arr, mode="RGB")
 
