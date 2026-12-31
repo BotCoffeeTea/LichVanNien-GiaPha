@@ -78,7 +78,7 @@ fun WallpaperTemplatesScreen(
         topBar = {
             LichTopBar(
                 title = "Chọn mẫu ảnh lịch",
-                subtitle = "4 mẫu · cùng một nhận diện",
+                subtitle = "4 mẫu · tranh nền và hoa văn Việt cổ",
                 onBack = onBack,
             )
         },
@@ -137,7 +137,7 @@ fun WallpaperTemplatesScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .aspectRatio(9f / 16f)
+                                        .aspectRatio(9f / 20f)
                                         .clip(MaterialTheme.shapes.small),
                                     contentAlignment = Alignment.Center,
                                 ) {
