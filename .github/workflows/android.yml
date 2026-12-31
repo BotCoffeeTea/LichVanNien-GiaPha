@@ -44,6 +44,13 @@ jobs:
             grep -nE "Error:|FAILED|Caused by:|Exception" lint.log | head -n 120 || true
             echo "::endgroup::"
           fi
+          report=app/build/reports/lint-results-debug.txt
+          if [ -f "$report" ]; then
+            echo "::group::Lint report summary"
+            echo "errors: $(grep -c ': Error:' "$report" || true), warnings: $(grep -c ': Warning:' "$report" || true)"
+            grep -n ": Warning:" "$report" | head -n 80 || true
+            echo "::endgroup::"
+          fi
           exit $status
 
       - name: Upload lint report
