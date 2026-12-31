@@ -15,6 +15,9 @@ import java.io.File
 import java.io.FileOutputStream
 
 object ExportUtils {
+    /** Keeps the off-screen WebView strongly reachable until its print adapter is created. */
+    private val printingViews = mutableSetOf<WebView>()
+
     fun shareText(context: Context, title: String, text: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -27,11 +30,16 @@ object ExportUtils {
     /** In tài liệu HTML qua PrintManager (khổ A4). */
     fun printHtml(context: Context, title: String, html: String) {
         val webView = WebView(context)
+        printingViews.add(webView)
+        var started = false
         webView.settings.javaScriptEnabled = false
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
+                if (started) return
+                started = true
                 val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
                 val adapter = webView.createPrintDocumentAdapter(title)
+                printingViews.remove(webView)
                 printManager.print(title, adapter, PrintAttributes.Builder().build())
             }
         }
@@ -39,7 +47,7 @@ object ExportUtils {
     }
 
     fun buildPrintHtml(title: String, bodyHtml: String): String {
-        return """<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>$title</title>
+        return """<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${escapeTitle(title)}</title>
 <style>
 @page { size: A4; margin: 12mm; }
 body { font-family: "Noto Serif", Georgia, serif; color: #1C140D; font-size: 13pt; line-height: 1.45; }
@@ -81,4 +89,7 @@ h2 { color: #991B1B; font-size: 14pt; margin: 14pt 0 4pt; }
         file.writeText(content, Charsets.UTF_8)
         return file
     }
+
+    private fun escapeTitle(text: String): String =
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 }
