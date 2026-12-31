@@ -10,6 +10,8 @@
 | 6 | 2026-12-31 | BOTAI cycle: gi reminder reschedule fix, branded/open-tab notification, lazy imported view model, FileProvider narrowed, upstream HomeScreen removed, new JVM tests | CI run for `08afcbc` (see `TEST_REPORT.md`) |
 | 7 | 2026-12-31 | BOTAI cycle 2a: export bitmaps (Tranh Phả Đồ, prayer card) capped to a 12 MP / 12k-side budget via `BitmapBudget`; new tests for budget, CSV round trip, văn khấn text helpers | CI green run 53020351020 (`fc84b14`) |
 | 8 | 2026-12-31 | BOTAI cycle 2b: print WebView kept strongly referenced until the print adapter is created, duplicate `onPageFinished` guarded, print document title escaped; test for print HTML | CI green run 53020585148 (`b5231bf`) |
+| 9 | 2026-12-31 | BOTAI cycle 3a: Android lint gate added to CI with report artifact; first run found `MissingPermission` on notification calls and the explicit POST_NOTIFICATIONS guard was added at both call sites | Failed run 53021752232 (`ab98d7d`) exposed the error; green run 53022220931 (`2444aa9`) |
+| 10 | 2026-12-31 | BOTAI cycle 3b: JVM tests for custom wallpaper line texts (solar/lunar, leap month, hours, three event rows, Tết countdown) and line clamping | CI green run 53022220931 (`2444aa9`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.

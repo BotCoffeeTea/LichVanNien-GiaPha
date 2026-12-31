@@ -10,6 +10,8 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
   `BOOT_COMPLETED` broadcast only; they perform no privileged action from intent data.
 - Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`; the document title is
   HTML-escaped and the view reference is dropped once the print adapter is created.
+- Notification calls check `POST_NOTIFICATIONS` (and notification-enabled state) directly before
+  notifying; Android lint's `MissingPermission` gate now enforces this in CI.
 - Reminder/file data is written through temp-file rename inside `filesDir`/`noBackupFilesDir`.
 - Notification tap extras (`eventId`, `openWallpaper`, `openFamily`) are consumed from the intent so
   stale extras cannot retrigger navigation.
@@ -18,6 +20,7 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
 - Local JSON data (sổ giỗ, gia phả, ảnh đính kèm base64) is unencrypted and `allowBackup` is true.
 - Imported `MemberDetail`/`GiaPhaViews` start external `tel:`, `https://zalo.me`, and user-entered social
   URLs via `Intent`; values come from local user input only.
-- No static analysis (lint/detekt) is run in CI; only compilation and unit tests.
+- Static analysis: Android lint runs in CI on the debug variant and blocks on errors; warnings stay in the
+  uploaded report and are not triaged yet. No detekt/ktlint configured.
 
 Verdict: no blocking security issue found in the audited changes.

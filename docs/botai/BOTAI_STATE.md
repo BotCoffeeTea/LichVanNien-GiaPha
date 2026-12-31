@@ -1,7 +1,7 @@
 # BOTAI State — Lịch Vạn Niên & Gia Phả Việt
 
 - Repository: `BotCoffeeTea/LichVanNien-GiaPha`, branch `design/heritage-modern`
-- Last verified code commit: `b5231bf` (CI green: run 53020585148, tests + debug APK). Previous commit `fc84b14` also green (run 53020351020).
+- Last verified code commit: `2444aa9` (CI green: run 53022220931, unit tests + debug APK + Android lint). Earlier verified: `b5231bf` (run 53020585148), `fc84b14` (run 53020351020).
 - Execution mode: role-based single agent (see `AGENT_REGISTRY.json`); no parallel agents claimed.
 
 ## Current capability map
@@ -14,14 +14,14 @@
 ## Quality gates (this cycle)
 - G1 Architecture — PASS with known hybrid styling (TD-1).
 - G2 Functional correctness — PASS by build + unit tests only; on-device flows untested (T-07).
-- G3 Security — PASS, FileProvider narrowed, print title escaped; residual notes in `SECURITY_REPORT.md`.
+- G3 Security — PASS, FileProvider narrowed, print title escaped, notification permission checked at each notify call; residual notes in `SECURITY_REPORT.md`.
 - G4 Performance — PASS by design change (lazy VM; export bitmaps capped to 12 MP / 12k side); no device measurements (`PERFORMANCE_REPORT.md`).
 - G5 Reliability — gi reminder reschedule + file-store read fixed; print WebView lifetime fixed; alarms still inexact by upstream design.
-- G6 Regression — existing unit suites plus new gi/lunar/CSV/bitmap-budget/print tests pass in CI.
-- G7 CI/CD — build + unit tests + APK upload succeeded on runs 53020351020 and 53020585148.
+- G6 Regression — existing unit suites plus new gi/lunar/CSV/bitmap-budget/print/wallpaper-lines tests pass in CI.
+- G7 CI/CD — unit tests, debug APK and Android lint (`:app:lintDebug`, report uploaded) succeeded on run 53022220931.
 - G8 Independent audit — limited: single-agent self-audit; no second agent exists in this environment.
 
 ## Next actions
-1. Install APK from run 53020585148 (or 53020351020) on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list.
+1. Install APK from run 53022220931 on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list.
 2. Decide whether imported suites keep their gold/red look or are restyled to VHM.
-3. Optionally add Android lint/detekt and emulator-based UI smoke tests to CI.
+3. Optionally triage the lint report artifact's warnings and add emulator-based UI smoke tests to CI.

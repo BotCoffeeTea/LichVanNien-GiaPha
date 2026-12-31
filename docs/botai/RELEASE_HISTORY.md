@@ -12,6 +12,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Imported Văn Khấn & Gia Tiên | `39435d6` | Replaced old prayer/family features; APK run #102 |
 | BOTAI hardening cycle | `08afcbc` | Reminder reschedule, notification behavior, lazy VM, FileProvider, tests |
 | BOTAI cycle 2 — export robustness | `fc84b14`, `b5231bf` | Bitmap pixel budget, print WebView lifetime, title escaping, new JVM tests |
+| BOTAI cycle 3 — lint gate, notification permission fix, wallpaper tests | `ab98d7d`, `da3c682`, `2444aa9` | Android lint runs in CI; POST_NOTIFICATIONS guarded at call sites; wallpaper line tests |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53020585148 for `b5231bf` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53022220931 for `2444aa9` (recorded in `TEST_REPORT.md`).

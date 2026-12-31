@@ -10,3 +10,4 @@
 | TD-6 | Low | Reminder policy | Gi reminders use `setInexactRepeating` (doze may delay); the app's own event reminders use exact alarms. | Optionally unify scheduling when exact-alarm permission is granted. |
 | TD-7 | Low | Backup | `android:allowBackup="true"` copies filesDir JSON (sổ giỗ, gia phả) to cloud backup, not encrypted. | Document or disable per product decision. |
 | TD-8 | Low | Docs | Legacy architecture sections still mention old design notes; BOTAI reports are snapshot-based. | Update when architecture changes again. |
+| TD-9 | Low | CI | Android lint errors block CI, but warnings are only collected in the report artifact and are not triaged. | Review the report artifact and fix or baseline warning classes when touching those files. |
