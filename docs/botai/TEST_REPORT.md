@@ -1,6 +1,10 @@
 # Test Report
 
 ## Verified in CI
+- Run 53025719902, commit `3a87e3c` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 11s job).
+- Run 53025149230, commit `e78a3de` — PASS (3m 29s job).
+- Run 53024508490, commit `5be5d8b` — PASS (3m 27s job); lint warnings 35 → 25 (remaining are dependency/targetSdk upgrade notices).
+- Run 53023650228, commit `235070d` — PASS (2m 40s job); lint summary now printed in the log.
 - Run 53022220931, commit `2444aa9` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 26s job, APK and lint report uploaded).
 - Run 53021752232, commit `ab98d7d` — lint gate added; failed with one `MissingPermission` error in `NotificationChannels`, fixed in `da3c682`/`2444aa9`.
 - Run 53020585148, commit `b5231bf` — PASS (1m 35s job).
@@ -10,7 +14,8 @@
 
 ## JVM unit tests currently in `app/src/test`
 - `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest`, `PrayerSuggestionTest`.
-- `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants).
+- `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
+  events in leap years matching only the regular month, one-time leap-month events matching that month).
 - `core/family`: removed with the old Gia Phả feature.
 - Imported suites: `com.lichviet.offline.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
   honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, CSV round
@@ -22,8 +27,9 @@
   texts for solar/lunar dates, leap month, hours, three events, Tết countdown and line clamping).
 
 ## Static analysis
-- GitHub Actions runs `:app:lintDebug`; errors fail the build and the report (`lint-results-debug.*`) is
-  uploaded as artifact `android-lint-report`. Warnings are not yet triaged (TD-9).
+- GitHub Actions runs `:app:lintDebug`; errors fail the build, a compact summary (error/warning counts and
+  the first warnings) is printed in the log, and the report (`lint-results-debug.*`) is uploaded as
+  artifact `android-lint-report`. The 25 remaining warnings are version-upgrade notices (TD-10).
 
 ## Not covered (evidence-based limitations)
 - No Android instrumentation/UI tests; screen behavior, insets, permission dialogs and file pickers were
@@ -33,4 +39,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53022220931 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53025719902 on a real Android 13 device and follow `docs/BACKLOG.md`.

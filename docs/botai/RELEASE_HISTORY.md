@@ -13,6 +13,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | BOTAI hardening cycle | `08afcbc` | Reminder reschedule, notification behavior, lazy VM, FileProvider, tests |
 | BOTAI cycle 2 — export robustness | `fc84b14`, `b5231bf` | Bitmap pixel budget, print WebView lifetime, title escaping, new JVM tests |
 | BOTAI cycle 3 — lint gate, notification permission fix, wallpaper tests | `ab98d7d`, `da3c682`, `2444aa9` | Android lint runs in CI; POST_NOTIFICATIONS guarded at call sites; wallpaper line tests |
+| BOTAI cycle 4 — lint triage, leap-year events, event editor copy | `235070d`, `5be5d8b`, `e78a3de`, `3a87e3c` | Lint summary in log; actionable warnings fixed; annual lunar events match regular month only; QA note removed |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53022220931 for `2444aa9` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53025719902 for `3a87e3c` (recorded in `TEST_REPORT.md`).

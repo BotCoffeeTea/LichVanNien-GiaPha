@@ -12,6 +12,9 @@
 | 8 | 2026-12-31 | BOTAI cycle 2b: print WebView kept strongly referenced until the print adapter is created, duplicate `onPageFinished` guarded, print document title escaped; test for print HTML | CI green run 53020585148 (`b5231bf`) |
 | 9 | 2026-12-31 | BOTAI cycle 3a: Android lint gate added to CI with report artifact; first run found `MissingPermission` on notification calls and the explicit POST_NOTIFICATIONS guard was added at both call sites | Failed run 53021752232 (`ab98d7d`) exposed the error; green run 53022220931 (`2444aa9`) |
 | 10 | 2026-12-31 | BOTAI cycle 3b: JVM tests for custom wallpaper line texts (solar/lunar, leap month, hours, three event rows, Tết countdown) and line clamping | CI green run 53022220931 (`2444aa9`) |
+| 11 | 2026-12-31 | BOTAI cycle 4a: lint report summary printed in CI log; all actionable lint warnings fixed (Application instead of Context in ViewModels, Modifier parameter order, redundant SDK checks, unused bitmap removed, adaptive icon moved to `mipmap-anydpi` with monochrome layer, androidsvg moved to version catalog, `mutableFloatStateOf`) → 35 to 25 warnings, remaining are version notices | CI green run 53024508490 (`5be5d8b`) |
+| 12 | 2026-12-31 | BOTAI cycle 4b: annual lunar events no longer matched in the leap month as well as the regular month; tests for annual and one-time leap events | CI green run 53025149230 (`e78a3de`) |
+| 13 | 2026-12-31 | BOTAI cycle 4c: removed the leftover QA note ("Vùng nút lưu nằm trên bàn phím…") from the event editor bottom bar | CI green run 53025719902 (`3a87e3c`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.

@@ -10,4 +10,5 @@
 | TD-6 | Low | Reminder policy | Gi reminders use `setInexactRepeating` (doze may delay); the app's own event reminders use exact alarms. | Optionally unify scheduling when exact-alarm permission is granted. |
 | TD-7 | Low | Backup | `android:allowBackup="true"` copies filesDir JSON (sổ giỗ, gia phả) to cloud backup, not encrypted. | Document or disable per product decision. |
 | TD-8 | Low | Docs | Legacy architecture sections still mention old design notes; BOTAI reports are snapshot-based. | Update when architecture changes again. |
-| TD-9 | Low | CI | Android lint errors block CI, but warnings are only collected in the report artifact and are not triaged. | Review the report artifact and fix or baseline warning classes when touching those files. |
+| TD-9 | Closed | CI | Android lint triaged: actionable warnings fixed in `5be5d8b`; remaining warnings are dependency version notices. | Tracked by TD-10. |
+| TD-10 | Low | Build | AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, targetSdk 35 are behind current releases (25 lint version notices). | Upgrade in a dedicated cycle with full regression (AGP/Kotlin compatibility, compileSdk/targetSdk 36). |

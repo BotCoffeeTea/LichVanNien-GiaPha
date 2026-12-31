@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "2444aa9",
+  "updated_from_commit": "3a87e3c",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -18,6 +18,9 @@
     {"id": "T-12", "objective": "Add JVM regression tests for CSV round trip, văn khấn text helpers, bitmap budget and print HTML", "agent": "20 QA Engineer", "status": "done", "evidence": "fc84b14, b5231bf; CI green"},
     {"id": "T-13", "objective": "Add Android lint gate to CI and fix its findings", "agent": "16 DevOps Engineer", "status": "done", "evidence": "ab98d7d added gate, failed run 53021752232 on MissingPermission; da3c682 fixed; green run 53022220931"},
     {"id": "T-14", "objective": "Add JVM tests for custom wallpaper line texts (dates, hours, events, Tết, clamping)", "agent": "20 QA Engineer", "status": "done", "evidence": "2444aa9; CI run 53022220931"},
-    {"id": "T-15", "objective": "Triage Android lint warnings from the uploaded report", "agent": "22 Technical Debt Specialist", "status": "pending", "evidence": "TD-9; errors block CI, warnings not yet reviewed"}
+    {"id": "T-15", "objective": "Triage Android lint warnings from the uploaded report", "agent": "22 Technical Debt Specialist", "status": "done", "evidence": "235070d printed the summary; 5be5d8b fixed every actionable warning (35 to 25, remaining are version notices, TD-10); run 53024508490"},
+    {"id": "T-16", "objective": "Fix annual lunar events matching both regular and leap months", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "e78a3de; EventScheduleTest leap-month cases; CI run 53025149230"},
+    {"id": "T-17", "objective": "Remove the leftover QA layout note from the event editor bottom bar", "agent": "11 UI/UX Designer", "status": "done", "evidence": "3a87e3c; CI run 53025719902"},
+    {"id": "T-18", "objective": "Upgrade build dependencies and compileSdk/targetSdk in a dedicated cycle", "agent": "16 DevOps Engineer", "status": "pending", "evidence": "TD-10; lint version notices; needs full regression"}
   ]
 }
