@@ -55,8 +55,10 @@ object Routes {
         "&spouseOfId=${Uri.encode(spouseOfId.orEmpty())}" +
         "&addAncestor=$addAncestor"
 
-    fun giaTienPrayer(prayerId: String, ancestor: String = ""): String =
-        "giatien/prayer/${Uri.encode(prayerId)}?ancestor=${Uri.encode(ancestor)}"
+    fun giaTienPrayer(prayerId: String, ancestor: String = ""): String {
+        val base = "giatien/prayer/${Uri.encode(prayerId)}"
+        return if (ancestor.isBlank()) base else "$base?ancestor=${Uri.encode(ancestor)}"
+    }
 
     fun giaTienClassical(prayerId: Int): String = "giatien/classical/$prayerId"
 

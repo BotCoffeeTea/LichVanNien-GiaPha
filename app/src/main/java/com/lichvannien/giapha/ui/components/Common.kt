@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import com.lichvannien.giapha.data.model.Gender
 import com.lichvannien.giapha.ui.theme.AntiquePaper
 import com.lichvannien.giapha.ui.theme.CinnabarRed
 import com.lichvannien.giapha.ui.theme.DarkOutline
@@ -316,39 +315,6 @@ fun ErrorState(message: String, onRetry: (() -> Unit)? = null) {
 fun ScreenWidth(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 720.dp)) { content() }
-    }
-}
-
-@Composable
-fun MemberAvatar(
-    initials: String,
-    gender: Gender,
-    size: Int = 42,
-    modifier: Modifier = Modifier,
-) {
-    val color = when (gender) {
-        Gender.MALE -> MaterialTheme.colorScheme.secondary
-        Gender.FEMALE -> MaterialTheme.colorScheme.primary
-        Gender.OTHER -> MaterialTheme.colorScheme.tertiary
-    }
-    Surface(
-        modifier = modifier
-            .size(size.dp)
-            .semantics {
-                role = Role.Image
-                contentDescription = "Ảnh đại diện chữ cái $initials"
-            },
-        shape = CircleShape,
-        color = color.copy(alpha = 0.16f),
-        contentColor = color,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = initials,
-                fontSize = (size / 3).sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
     }
 }
 
