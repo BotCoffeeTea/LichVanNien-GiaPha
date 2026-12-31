@@ -44,12 +44,14 @@ class WallpaperService(
         val events = eventRepository.events.value
         val today = date
         val upcoming = events.mapNotNull { event ->
-            EventSchedule.nextOccurrence(event, today)?.let { date -> WallpaperEvent(event.title, date) }
-        }.minByOrNull { it.date }
+            EventSchedule.nextOccurrence(event, today)?.let { occurrence ->
+                WallpaperEvent(event.title, occurrence)
+            }
+        }.sortedBy { it.date }.take(3)
         return WallpaperRenderer.render(
             context = context,
             dayInfo = dayInfoProvider.dayInfo(today),
-            upcomingEvent = upcoming,
+            upcomingEvents = upcoming,
             template = template,
             width = width,
             height = height,
