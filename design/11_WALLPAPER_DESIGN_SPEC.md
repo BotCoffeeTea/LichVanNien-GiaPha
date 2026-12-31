@@ -120,7 +120,8 @@ Không hiển thị:
 ## 10. Lock-screen clock ownership and Giấy dó composition update
 
 - The wallpaper bitmap must never draw a clock, time, status bar, battery, or notification indicators. Android owns these live system elements.
-- The band between the weekday line (y≈300) and the solar month line (y≈652) stays clear for the lock-screen clock; the top block otherwise carries the brand rule, the weekday and the solar month so the upper third is no longer empty.
+- The band between the brand rule (y≈212) and the solar month line (y≈652) stays clear for the lock-screen clock and date; the weekday appears once, inside the red plaque, so the top block carries only the brand rule and the solar month.
+- The supplied Giấy dó raster is upscaled to 1080×2400 with EDSR super-resolution, a light unsharp pass and fine paper grain so the artwork's crispness stays close to the live text.
 - The Giấy dó template uses the supplied blank heritage composition: plum blossom branch, cloud ornaments, red weekday plaque, two-column solar/lunar panel, event and day-information panels, Tết countdown plaque, and Vietnamese temple/lotus landscape.
 - Date-dependent labels are painted by `WallpaperRenderer` from `DayInfo` and event repository data using geometry measured against each artwork template (`rasterLayout` for the supplied Giấy dó raster, `vectorLayout` for the three SVG themes): red weekday plaque, `Dương Lịch`/`Âm Lịch` headings with the solar day in ink and the lunar day in cinnabar, month lines, auspicious hours, `Sự Kiện Sắp Tới` rows with event-kind icons and remaining-day counts, `Ngày <Can Chi>` with month/year/solar-term rows, and the Tết countdown banner.
 - The background artwork stays static and contains no sample dates or clock text. Design previews of the composed result live in `design/previews/wallpaper-*-layout-preview.jpg` (renderer-aid output, not a device screenshot).
