@@ -83,7 +83,7 @@ def palette(name):
     if name == "royal":
         return dict(ink=(16, 34, 57), red=(142, 33, 30), muted=(101, 69, 31), cream=(255, 240, 207))
     if name == "dong-son":
-        return dict(ink=(248, 240, 220), red=(233, 201, 142), muted=(240, 221, 184), cream=(248, 240, 220))
+        return dict(ink=(16, 34, 57), red=(165, 38, 36), muted=(118, 80, 47), cream=(248, 240, 220))
     return dict(ink=(16, 34, 57), red=(165, 38, 36), muted=(118, 80, 47), cream=(255, 248, 230))
 
 
@@ -151,7 +151,7 @@ def render(template_img, name, layout):
         for dx, dy in ((0, -6), (-14, 2), (14, 2)):
             draw.ellipse((540 + dx - 9, y + dy - 12, 540 + dx + 9, y + dy + 4), outline=red, width=3)
     left_text("THỨ NĂM", 88, layout["weekday_top"], 42, ink)
-    centered("11:06", 540, layout["clock_baseline"], layout["clock_size"], ink, max_width=720)
+    # The band between the weekday and the month line stays clear for the lock-screen clock.
     centered("Tháng 12  ·  2026", 540, layout["month_line"], 46, muted)
     y = layout["month_line"] - 14
     draw.line((110, y, 300, y), fill=muted, width=2)

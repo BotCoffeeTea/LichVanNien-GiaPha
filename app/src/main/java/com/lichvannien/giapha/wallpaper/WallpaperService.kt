@@ -45,7 +45,7 @@ class WallpaperService(
         val today = date
         val upcoming = events.mapNotNull { event ->
             EventSchedule.nextOccurrence(event, today)?.let { occurrence ->
-                WallpaperEvent(event.title, occurrence)
+                WallpaperEvent(event.title, occurrence, event.kind)
             }
         }.sortedBy { it.date }.take(3)
         return WallpaperRenderer.render(
