@@ -33,7 +33,7 @@
 <rect x="42" y="40" width="996" height="2320" rx="26" fill="none" stroke="#B89A68" stroke-width="2.5" opacity=".8"/>
 <!-- header ornament and calendar panels -->
 <path d="M190 174H430M650 174H890" stroke="#8D3029" stroke-width="3"/>
-<use href="#lotus" x="466" y="112" width="148" height="92"/>
+
 <rect x="48" y="785" width="984" height="565" rx="34" fill="#FFF7E5" fill-opacity=".68" stroke="#8D3029" stroke-width="6"/>
 <rect x="61" y="798" width="958" height="539" rx="25" fill="none" stroke="#B89A68" stroke-width="2.5"/>
 <path d="M540 885V1190M90 1198H990" stroke="#8D3029" stroke-width="3"/>
@@ -45,7 +45,24 @@
 <rect x="576" y="1414" width="442" height="74" rx="18" fill="#102239"/>
 <rect x="86" y="1780" width="908" height="106" rx="28" fill="#A52624" stroke="#B89A68" stroke-width="5"/>
 <rect x="100" y="1793" width="880" height="80" rx="20" fill="none" stroke="#F8F0DC" stroke-width="2"/>
-<!-- bottom landscape -->
+<g fill="none" stroke="#76502F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".98">
+ <path d="M235 2020Q540 1810 845 2020Q760 1990 700 1970Q540 1888 380 1970Q320 1990 235 2020Z"/>
+ <path d="M275 2018Q540 1850 805 2018M315 2005Q540 1882 765 2005M365 1984Q540 1900 715 1984"/>
+ <path d="M280 2022H800M310 2040H770"/>
+ <path d="M345 2035V2220M735 2035V2220M395 2040V2220M685 2040V2220"/>
+ <path d="M455 2220V2085Q540 1988 625 2085V2220M485 2220V2100Q540 2045 595 2100V2220"/>
+ <path d="M515 2220V2130Q540 2100 565 2130V2220"/>
+ <path d="M250 2220H830M220 2240H860M185 2260H895"/>
+ <path d="M430 2055h220M450 2075h180M470 2095h140"/>
+ <path d="M290 2020l-28-24 30-12M790 2020l28-24-30-12"/>
+ <path d="M480 1950l60-45 60 45M500 1940l40-30 40 30"/>
+ </g>
+ <g fill="none" stroke="#102239" stroke-width="2" opacity=".6">
+ <path d="M330 2030l-22 20M360 2018l-18 22M720 2018l18 22M750 2030l22 20"/>
+ <path d="M505 2050v24M525 2045v28M545 2045v28M565 2050v24"/>
+ <path d="M450 2140h180M450 2170h180"/>
+ </g>
+ <!-- bottom landscape -->
 <path d="M0 2080Q140 1970 270 2060T540 2050T810 2040T1080 2020V2400H0Z" fill="#B89A68" fill-opacity=".18"/>
 <path d="M0 2200Q180 2100 330 2180T650 2180T1080 2140V2400H0Z" fill="#102239" fill-opacity=".13"/>
 <g fill="none" stroke="#8D3029" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
