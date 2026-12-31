@@ -387,7 +387,7 @@ internal fun PhotoEditor(viewModel: WallpaperViewModel, close: () -> Unit) {
                             Text(
                                 text = line.label,
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (line == currentLine) FontWeight.SemiBold else FontWeight.Normal,
+                                fontWeight = if (line == selected) FontWeight.SemiBold else FontWeight.Normal,
                             )
                             Text(
                                 text = texts[line] ?: "Chưa có dữ liệu hôm nay",
