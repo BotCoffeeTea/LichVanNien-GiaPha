@@ -47,6 +47,7 @@ class WallpaperService(
             EventSchedule.nextOccurrence(event, today)?.let { date -> WallpaperEvent(event.title, date) }
         }.minByOrNull { it.date }
         return WallpaperRenderer.render(
+            context = context,
             dayInfo = dayInfoProvider.dayInfo(today),
             upcomingEvent = upcoming,
             template = template,
