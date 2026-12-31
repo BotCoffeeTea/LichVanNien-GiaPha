@@ -29,5 +29,9 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Ảnh lịch**: xem trước đúng mẫu đang chọn, "Đổi mẫu ảnh" hiện 4 ảnh xem trước thật, "Dùng mẫu này" đổi mẫu; "Đặt làm màn hình khóa" xin quyền đặt hình nền; "Lưu ảnh vào thư viện" lưu vào MediaStore.
 - [ ] **Tự động đổi ảnh**: bật switch, "Chạy cập nhật ngay" cập nhật trạng thái thật; trên Xiaomi bật Tự khởi động và tắt tối ưu pin để WorkManager chạy sau reboot.
 - [ ] **Quyền**: cấp/từ chối quyền thông báo Android 13, cấp "Báo thức chính xác", trạng thái đổi đúng sau khi quay lại app.
+- [ ] **Văn khấn**: mở tab Văn khấn, xem 19 bài sớ khấn hiện đại, mở một bài, điền hồ sơ, soạn/in A4; xem 88 bài văn khấn cổ, tìm kiếm/lọc; mở các tab Phong Tục, Cách Thờ, Thọ Mai Lễ, Mẹo Vặt và đọc chi tiết.
+- [ ] **Gia Tiên – Sổ Giỗ**: thêm/sửa/xóa ngày giỗ, chọn nhãn sổ, xuất/nhập sao lưu JSON, đặt giờ nhắc và kiểm tra thông báo giỗ.
+- [ ] **Gia Tiên – Gia Phả**: tạo cây mẫu/đặt lại cây, thêm/sửa/xóa thành viên, xem hồ sơ và vai vế, xuất/nhập JSON/CSV, xem Tranh Phả Đồ, đổi họ nội/ngoại và miền.
+- [ ] **Văn khấn gợi ý từ Lịch**: trong Chi tiết ngày bấm thẻ văn khấn gợi ý, xác nhận mở đúng bài sớ khấn tương ứng.
 - [ ] **Giao diện**: đổi Sáng/Tối/Theo hệ thống, khởi động lại app vẫn giữ lựa chọn; nền giấy chỉ ở chế độ Sáng.
 - [ ] **Dữ liệu**: thêm/sửa/xóa thành viên, sự kiện và khởi động lại app vẫn còn nguyên; không có dữ liệu tự bịa thêm.
