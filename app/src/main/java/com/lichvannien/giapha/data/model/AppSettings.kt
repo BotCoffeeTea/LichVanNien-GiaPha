@@ -10,10 +10,10 @@ enum class WallpaperTemplate(
     val label: String,
     val description: String,
 ) {
-    GIAY_DO("Giấy dó cổ điển", "Vàng sáng · Navy · Dấu son"),
-    HOANG_GIA("Hoàng gia Việt", "Vàng đậm · Viền cổ · Trang trọng"),
-    DONG_SON("Đông Sơn", "Trống đồng · Đỏ son · Vàng giấy"),
-    TOI_GIAN("Tối giản cổ điển", "Giấy nhàu · Ngày lớn · Ít họa tiết"),
+    GIAY_DO("Giấy dó – Sơn thủy", "Giấy dó nhàu · Mây cổ · Mai đỏ · Chùa Việt"),
+    HOANG_GIA("Hoàng gia Việt", "Ấn son · Hoa mai · Viền cung đình · Sơn thủy"),
+    DONG_SON("Đông Sơn", "Họa tiết trống đồng · Đỏ son · Vàng cổ"),
+    TOI_GIAN("Tối giản cổ điển", "Mặt trời son · Mây cổ · Sen và cổng làng"),
 }
 
 data class AppSettings(
