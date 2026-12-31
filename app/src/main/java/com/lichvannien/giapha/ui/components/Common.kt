@@ -242,10 +242,10 @@ fun Pill(
 fun EmptyState(
     title: String,
     body: String,
+    modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Outlined.SearchOff,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
@@ -284,7 +284,7 @@ fun EmptyState(
 }
 
 @Composable
-fun LoadingState(label: String = "Đang tải…", modifier: Modifier = Modifier) {
+fun LoadingState(modifier: Modifier = Modifier, label: String = "Đang tải…") {
     Column(
         modifier = modifier
             .fillMaxWidth()

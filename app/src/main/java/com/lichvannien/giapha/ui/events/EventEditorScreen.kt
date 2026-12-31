@@ -83,7 +83,7 @@ fun EventEditorScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    LoadingState("Đang tải sự kiện…")
+                    LoadingState(label = "Đang tải sự kiện…")
                 }
             }
         }

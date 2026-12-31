@@ -116,16 +116,12 @@ class WallpaperService(
     fun setLockScreen(bitmap: Bitmap): Boolean {
         return runCatching {
             val manager = WallpaperManager.getInstance(context)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                manager.setBitmap(
-                    bitmap,
-                    null,
-                    true,
-                    WallpaperManager.FLAG_LOCK,
-                )
-            } else {
-                manager.setBitmap(bitmap)
-            }
+            manager.setBitmap(
+                bitmap,
+                null,
+                true,
+                WallpaperManager.FLAG_LOCK,
+            )
             true
         }.getOrDefault(false)
     }

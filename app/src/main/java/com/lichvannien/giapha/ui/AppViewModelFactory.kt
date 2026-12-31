@@ -1,6 +1,6 @@
 package com.lichvannien.giapha.ui
 
-import android.content.Context
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.lichvannien.giapha.AppContainer
@@ -11,7 +11,7 @@ import com.lichvannien.giapha.ui.wallpaper.WallpaperViewModel
 
 class AppViewModelFactory(
     private val container: AppContainer,
-    private val context: Context,
+    private val app: Application,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
@@ -22,14 +22,14 @@ class AppViewModelFactory(
             EventsViewModel(container.eventRepository, container.reminderScheduler) as T
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
-            SettingsViewModel(container.settingsRepository, context) as T
+            SettingsViewModel(container.settingsRepository, app) as T
 
         modelClass.isAssignableFrom(WallpaperViewModel::class.java) ->
             WallpaperViewModel(
                 container.wallpaperService,
                 container.eventRepository,
                 container.settingsRepository,
-                context,
+                app,
             ) as T
 
         else -> error("Unknown ViewModel ${modelClass.name}")

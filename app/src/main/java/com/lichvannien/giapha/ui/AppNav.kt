@@ -1,5 +1,6 @@
 package com.lichvannien.giapha.ui
 
+import android.app.Application
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,7 +112,7 @@ fun AppNavHost(
     val navController = rememberNavController()
     val context = LocalContext.current
     val factory = remember(container) {
-        AppViewModelFactory(container, context.applicationContext)
+        AppViewModelFactory(container, context.applicationContext as Application)
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route

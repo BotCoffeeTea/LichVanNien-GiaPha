@@ -1,6 +1,6 @@
 package com.lichvannien.giapha.ui.wallpaper
 
-import android.content.Context
+import android.app.Application
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,7 +29,7 @@ class WallpaperViewModel(
     private val wallpaperService: WallpaperService,
     private val eventRepository: EventRepository,
     private val settingsRepository: SettingsRepository,
-    private val context: Context,
+    private val app: Application,
 ) : ViewModel() {
     private val _state = MutableStateFlow(WallpaperUiState())
     val state: StateFlow<WallpaperUiState> = _state.asStateFlow()
@@ -92,7 +92,7 @@ class WallpaperViewModel(
                 lastLockSet = result.lockSet,
                 lastSaved = result.savedUri != null,
             )
-            WallpaperWorkScheduler.sync(context, settingsRepository.settings.value.autoWallpaper)
+            WallpaperWorkScheduler.sync(app, settingsRepository.settings.value.autoWallpaper)
         }
     }
 
@@ -113,8 +113,8 @@ class WallpaperViewModel(
 
     fun setAutoWallpaper(enabled: Boolean) {
         settingsRepository.setAutoWallpaper(enabled)
-        WallpaperWorkScheduler.sync(context, enabled)
-        if (enabled) WallpaperWorkScheduler.enqueueNow(context)
+        WallpaperWorkScheduler.sync(app, enabled)
+        if (enabled) WallpaperWorkScheduler.enqueueNow(app)
         _state.value = _state.value.copy(
             message = if (enabled) "Ảnh lịch sẽ tự cập nhật mỗi ngày." else "Đã tắt tự cập nhật ảnh lịch.",
         )

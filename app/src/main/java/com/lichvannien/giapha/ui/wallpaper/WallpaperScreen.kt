@@ -163,7 +163,7 @@ fun WallpaperScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             if (state.isLoading && state.bitmap == null) {
-                                LoadingState("Đang tạo ảnh lịch…")
+                                LoadingState(label = "Đang tạo ảnh lịch…")
                             } else {
                                 state.bitmap?.let { bitmap ->
                                     Image(

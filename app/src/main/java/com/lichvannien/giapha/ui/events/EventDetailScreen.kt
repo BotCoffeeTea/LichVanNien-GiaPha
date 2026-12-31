@@ -81,7 +81,7 @@ fun EventDetailScreen(
         },
     ) { padding ->
         when {
-            !loaded -> LoadingState("Đang tải sự kiện…", Modifier.padding(padding))
+            !loaded -> LoadingState(modifier = Modifier.padding(padding), label = "Đang tải sự kiện…")
             event == null -> EmptyState(
                 title = "Không tìm thấy sự kiện",
                 body = "Sự kiện này có thể đã bị xóa.",

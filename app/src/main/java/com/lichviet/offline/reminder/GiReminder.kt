@@ -106,14 +106,12 @@ class GiReminderReceiver : BroadcastReceiver() {
             return
         }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                ReminderScheduler.CHANNEL_ID,
-                "Nhắc ngày giỗ",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "Nhắc trước ngày giỗ Gia Tiên" }
-            manager.createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(
+            ReminderScheduler.CHANNEL_ID,
+            "Nhắc ngày giỗ",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = "Nhắc trước ngày giỗ Gia Tiên" }
+        manager.createNotificationChannel(channel)
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(MainActivity.EXTRA_OPEN_FAMILY, true)

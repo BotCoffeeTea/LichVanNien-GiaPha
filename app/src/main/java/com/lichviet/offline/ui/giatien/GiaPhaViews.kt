@@ -30,7 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -184,7 +184,7 @@ fun TreeMapView(
 ) {
     val members = tree.members
     if (members.isEmpty()) return
-    var zoom by remember { mutableStateOf(1f) }
+    var zoom by remember { mutableFloatStateOf(1f) }
     val branches = GiaPhaHelpers.branchNames(members).ifEmpty { listOf("Thủy Tổ") }
     val allBranches = (listOf("Thủy Tổ") + branches).distinct()
     val maxGen = members.maxOfOrNull { it.generation } ?: 1
