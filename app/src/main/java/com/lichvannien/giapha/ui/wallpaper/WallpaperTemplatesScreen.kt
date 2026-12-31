@@ -60,8 +60,9 @@ fun WallpaperTemplatesScreen(
         mutableStateMapOf<WallpaperTemplate, androidx.compose.ui.graphics.ImageBitmap?>()
     }
 
+    val templates = WallpaperTemplate.entries.filter { it != WallpaperTemplate.CUSTOM || settings.wallpaperTemplate == it }
     LaunchedEffect(Unit) {
-        WallpaperTemplate.entries.forEach { template ->
+        templates.forEach { template ->
             viewModel.renderTemplatePreview(template) { bitmap ->
                 if (bitmap != null) {
                     previews[template] = bitmap.asImageBitmap()
@@ -78,7 +79,7 @@ fun WallpaperTemplatesScreen(
         topBar = {
             LichTopBar(
                 title = "Chọn mẫu ảnh lịch",
-                subtitle = "4 mẫu · tranh nền và hoa văn Việt cổ",
+                subtitle = "${templates.size} mẫu ảnh lịch",
                 onBack = onBack,
             )
         },
@@ -116,7 +117,7 @@ fun WallpaperTemplatesScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(WallpaperTemplate.entries.chunked(2)) { rowTemplates ->
+            items(templates.chunked(2)) { rowTemplates ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -68,7 +68,7 @@ object WallpaperWorkScheduler {
         if (enabled) {
             val delay = delayUntilNextMidnight()
             val request = PeriodicWorkRequestBuilder<DailyWallpaperWorker>(1, TimeUnit.DAYS)
-                .setInitialDelay(delay.toMinutes(), TimeUnit.MINUTES)
+                .setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS)
                 .build()
             manager.enqueueUniquePeriodicWork(
                 UNIQUE_DAILY,

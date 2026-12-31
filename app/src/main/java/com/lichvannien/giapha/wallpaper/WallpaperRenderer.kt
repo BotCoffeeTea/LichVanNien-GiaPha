@@ -39,7 +39,7 @@ object WallpaperRenderer {
     )
 
     private fun palette(template: WallpaperTemplate): Palette = when (template) {
-        WallpaperTemplate.GIAY_DO -> Palette(
+        WallpaperTemplate.CUSTOM, WallpaperTemplate.GIAY_DO -> Palette(
             ink = 0xFF102239.toInt(),
             red = 0xFFA52624.toInt(),
             muted = 0xFF76502F.toInt(),
@@ -66,6 +66,7 @@ object WallpaperRenderer {
     }
 
     private fun assetFor(template: WallpaperTemplate): String = when (template) {
+        WallpaperTemplate.CUSTOM -> error("Custom artwork is stored locally")
         WallpaperTemplate.GIAY_DO -> "wallpapers/giay-do-template.webp.b64"
         WallpaperTemplate.HOANG_GIA -> "wallpapers/royal.svg"
         WallpaperTemplate.DONG_SON -> "wallpapers/dong-son.svg"
@@ -76,7 +77,6 @@ object WallpaperRenderer {
     private data class Layout(
         val brandBaseline: Float,
         val ornamentY: Float?,
-        val monthLineBaseline: Float,
         val plaque: Boolean,
         val plaqueCenterY: Float,
         val headingsBaseline: Float,
@@ -104,7 +104,6 @@ object WallpaperRenderer {
     private val rasterLayout = Layout(
         brandBaseline = 168f,
         ornamentY = 212f,
-        monthLineBaseline = 652f,
         plaque = true,
         plaqueCenterY = 756f,
         headingsBaseline = 880f,
@@ -131,7 +130,6 @@ object WallpaperRenderer {
     private val vectorLayout = Layout(
         brandBaseline = 232f,
         ornamentY = null,
-        monthLineBaseline = 705f,
         plaque = false,
         plaqueCenterY = 0f,
         headingsBaseline = 880f,
@@ -166,23 +164,31 @@ object WallpaperRenderer {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.scale(width / 1080f, height / 2400f)
-        val colors = palette(template)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.FILTER_BITMAP_FLAG)
-        val layout = if (template == WallpaperTemplate.GIAY_DO) rasterLayout else vectorLayout
 
-        drawArtwork(context, canvas, paint, template)
+        if (template == WallpaperTemplate.CUSTOM) {
+            val saved = PhotoStore.load(context)
+            if (saved != null) {
+                canvas.drawBitmap(saved.photo, null, RectF(0f, 0f, 1080f, 2400f), paint)
+                blocks(dayInfo, upcomingEvents).forEach { (block, image) ->
+                    val p = saved.positions.getValue(block)
+                    canvas.drawBitmap(image, null, android.graphics.Rect(p.x, p.y, p.x + block.w, p.y + block.h), paint)
+                }
+                return bitmap
+            }
+        }
+        // A missing or unreadable photo falls back to the Giấy dó theme instead of failing.
+        val theme = if (template == WallpaperTemplate.CUSTOM) WallpaperTemplate.GIAY_DO else template
+        val colors = palette(theme)
+        val layout = if (theme == WallpaperTemplate.GIAY_DO) rasterLayout else vectorLayout
+        drawArtwork(context, canvas, paint, theme)
 
-        // Top block: brand and solar month. The band between the brand rule and the month line
-        // stays clear for the lock-screen clock and date the system draws above the wallpaper.
+        // Leave room for the system clock.
         textCentered(
             canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 540f, layout.brandBaseline, 34f,
             colors.red, true, paint, maxWidth = 820f,
         )
         layout.ornamentY?.let { drawLotusRule(canvas, paint, colors.red, it) }
-        drawMonthLine(
-            canvas, paint, colors.muted, layout.monthLineBaseline,
-            "Tháng ${dayInfo.date.monthValue}  ·  ${dayInfo.date.year}",
-        )
         if (layout.plaque) {
             textCentered(
                 canvas, dayInfo.weekday, 540f, layout.plaqueCenterY + 18f, 50f,
@@ -279,6 +285,14 @@ object WallpaperRenderer {
         )
 
         // Countdown to the next lunar new year.
+        fitCentered(
+            canvas, tetText(dayInfo), 540f, layout.bannerBaseline, 700f, 38f,
+            colors.cream, true, paint, italic = true,
+        )
+        return bitmap
+    }
+
+    private fun tetText(dayInfo: DayInfo): String {
         val nextTet = runCatching {
             val thisYearTet = LunarCalendar.lunarToSolar(LunarDate(dayInfo.lunar.year, 1, 1, false))
             if (thisYearTet.isBefore(dayInfo.date)) {
@@ -293,12 +307,54 @@ object WallpaperRenderer {
             null -> "AN KHANG  ·  SUM VẦY  ·  HẠNH PHÚC"
             else -> "Còn $daysToTet ngày nữa tới Tết Nguyên Đán"
         }
-        fitCentered(
-            canvas, tetLabel, 540f, layout.bannerBaseline, 700f, 38f,
-            colors.cream, true, paint, italic = true,
-        )
+        return tetLabel
+    }
 
-        return bitmap
+    fun blocks(day: DayInfo, events: List<WallpaperEvent>) = CalendarBlock.entries.associateWith { block ->
+        val image = Bitmap.createBitmap(block.w, block.h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(image)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val colors = palette(WallpaperTemplate.CUSTOM)
+        val banner = block == CalendarBlock.TET || block == CalendarBlock.WEEKDAY
+        p.color = if (banner) colors.red else colors.cream
+        c.drawRoundRect(0f, 0f, block.w.toFloat(), block.h.toFloat(), 30f, 30f, p)
+        fun line(value: String, y: Int, size: Int, color: Int = colors.ink) {
+            textCentered(c, value, block.w / 2f, y.toFloat(), size.toFloat(), color, true, p, maxWidth = block.w - 40f)
+        }
+        when (block) {
+            CalendarBlock.WEEKDAY -> line(day.weekday, 67, 50, colors.cream)
+            CalendarBlock.TET -> line(tetText(day), 69, 39, colors.cream)
+            CalendarBlock.SOLAR, CalendarBlock.LUNAR -> {
+                val lunar = block == CalendarBlock.LUNAR
+                line(if (lunar) "Âm lịch" else "Dương lịch", 59, 42)
+                line((if (lunar) day.lunar.day else day.date.dayOfMonth).toString(), 245, 205, if (lunar) colors.red else colors.ink)
+                val leap = if (day.lunar.isLeapMonth) " nhuận" else ""
+                line(if (lunar) "Tháng ${day.lunar.month}$leap · ${day.lunar.year}" else "Tháng ${day.date.monthValue} · ${day.date.year}", 307, 36, colors.muted)
+            }
+            CalendarBlock.HOURS -> day.auspiciousHours.take(6).chunked(3).forEachIndexed { i, row ->
+                line(row.joinToString(" · ") { "${it.branch} (${it.startHour}-${it.endHour}h)" }, 60 + i * 58, 36)
+            }
+            CalendarBlock.EVENTS -> {
+                line("Sự kiện sắp tới", 54, 39, colors.red)
+                if (events.isEmpty()) line("Chưa có sự kiện", 157, 34)
+                events.take(3).forEachIndexed { i, event ->
+                    val days = ChronoUnit.DAYS.between(day.date, event.date)
+                    val y = 113f + i * 59f
+                    val count = "$days ngày"
+                    configure(p, 28f, colors.ink, false, false)
+                    val available = 406f - p.measureText(count)
+                    fitText(c, event.title.take(64), 20f, y, available, 33f, colors.ink, true, p)
+                    textRight(c, count, 440f, y, 28f, colors.ink, false, p, serif = false)
+                }
+            }
+            CalendarBlock.STEMS -> {
+                line("Ngày ${day.dayCanChi}", 54, 39, colors.red)
+                line("Tháng ${day.monthCanChi}", 113, 35)
+                line("Năm ${day.yearCanChi}", 172, 35)
+                line("Tiết ${day.solarTerm}", 231, 35, colors.red)
+            }
+        }
+        image
     }
 
     private fun drawArtwork(context: Context, canvas: Canvas, paint: Paint, template: WallpaperTemplate) {
@@ -328,16 +384,6 @@ object WallpaperRenderer {
         paint.style = Paint.Style.FILL
     }
 
-    private fun drawMonthLine(canvas: Canvas, paint: Paint, color: Int, baseline: Float, value: String) {
-        paint.color = color
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2f
-        val y = baseline - 14f
-        canvas.drawLine(110f, y, 300f, y, paint)
-        canvas.drawLine(780f, y, 970f, y, paint)
-        paint.style = Paint.Style.FILL
-        textCentered(canvas, value, 540f, baseline, 46f, color, true, paint, maxWidth = 430f)
-    }
 
     private fun drawEventIcon(
         canvas: Canvas,

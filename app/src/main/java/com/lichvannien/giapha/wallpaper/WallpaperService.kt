@@ -35,19 +35,20 @@ class WallpaperService(
     fun renderFor(date: LocalDate = LocalDate.now()): Bitmap =
         renderForTemplate(date, settingsRepository.settings.value.wallpaperTemplate)
 
+    fun blocks(date: LocalDate = LocalDate.now()) = WallpaperRenderer.blocks(dayInfoProvider.dayInfo(date), upcoming(date))
+
+    private fun upcoming(today: LocalDate): List<WallpaperEvent> = eventRepository.events.value.mapNotNull { event ->
+        EventSchedule.nextOccurrence(event, today)?.let { WallpaperEvent(event.title, it, event.kind) }
+    }.sortedBy { it.date }.take(3)
+
     fun renderForTemplate(
         date: LocalDate = LocalDate.now(),
         template: WallpaperTemplate,
         width: Int = 1080,
         height: Int = 2400,
     ): Bitmap {
-        val events = eventRepository.events.value
         val today = date
-        val upcoming = events.mapNotNull { event ->
-            EventSchedule.nextOccurrence(event, today)?.let { occurrence ->
-                WallpaperEvent(event.title, occurrence, event.kind)
-            }
-        }.sortedBy { it.date }.take(3)
+        val upcoming = upcoming(today)
         return WallpaperRenderer.render(
             context = context,
             dayInfo = dayInfoProvider.dayInfo(today),
@@ -130,11 +131,14 @@ class WallpaperService(
     }
 
     fun generateAndSet(date: LocalDate = LocalDate.now()): WallpaperResult {
-        val bitmap = renderFor(date)
-        val savedUri = saveToGallery(bitmap, date)
+        val template = settingsRepository.settings.value.wallpaperTemplate
+        val bitmap = renderForTemplate(date, template)
         val lockSet = setLockScreen(bitmap)
+        val savedUri = if (template == WallpaperTemplate.CUSTOM) null
+            else saveToGallery(bitmap, date)
         val message = when {
             lockSet -> "Đã đặt ảnh lịch làm màn hình khóa."
+            template == WallpaperTemplate.CUSTOM -> "Không thể đặt màn hình khóa. Chọn Lưu ảnh vào thư viện để đặt thủ công."
             savedUri != null -> "Thiết bị không cho đặt màn hình khóa. Ảnh đã được lưu."
             else -> "Không thể đặt màn hình khóa hoặc lưu ảnh trên thiết bị này."
         }

@@ -14,6 +14,7 @@ enum class WallpaperTemplate(
     HOANG_GIA("Hoàng gia Việt", "Ấn son · Hoa mai · Viền cung đình · Sơn thủy"),
     DONG_SON("Đông Sơn", "Họa tiết trống đồng · Đỏ son · Vàng cổ"),
     TOI_GIAN("Tối giản cổ điển", "Mặt trời son · Mây cổ · Sen và cổng làng"),
+    CUSTOM("Ảnh của tôi", "Ảnh riêng và bố cục đã lưu"),
 }
 
 data class AppSettings(

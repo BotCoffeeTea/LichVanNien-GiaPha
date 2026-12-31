@@ -166,7 +166,7 @@ fun SettingsScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Mẫu ảnh", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "${settings.wallpaperTemplate.label} · Mẫu $templateIndex/4",
+                                if (settings.wallpaperTemplate == WallpaperTemplate.CUSTOM) "Ảnh của tôi" else "${settings.wallpaperTemplate.label} · Mẫu $templateIndex/4",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

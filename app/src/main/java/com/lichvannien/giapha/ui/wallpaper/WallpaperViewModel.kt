@@ -41,13 +41,27 @@ class WallpaperViewModel(
         settingsRepository.refreshWallpaperStatus()
     }
 
+    fun editorBlocks() = wallpaperService.blocks()
+
+    fun usePhoto() {
+        selectTemplate(WallpaperTemplate.CUSTOM)
+        renderedTemplate = null
+        _state.value = WallpaperUiState()
+    }
+
     fun refreshPreview() {
         val template = settingsRepository.settings.value.wallpaperTemplate
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
-            val bitmap = withContext(Dispatchers.Default) {
-                eventRepository.refresh()
-                wallpaperService.renderForTemplate(LocalDate.now(), template)
+            val bitmap = try {
+                withContext(Dispatchers.IO) {
+                    eventRepository.refresh()
+                    wallpaperService.renderForTemplate(LocalDate.now(), template)
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _state.value = WallpaperUiState(isLoading = false, message = "Không đọc được ảnh. Hãy chọn lại ảnh nền hoặc đổi mẫu.")
+                return@launch
             }
             renderedTemplate = template
             _state.value = WallpaperUiState(bitmap = bitmap, isLoading = false)
@@ -62,7 +76,13 @@ class WallpaperViewModel(
     fun applyNow() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, message = null)
-            val result = withContext(Dispatchers.Default) { wallpaperService.generateAndSet() }
+            val result = try {
+                withContext(Dispatchers.IO) { wallpaperService.generateAndSet() }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _state.value = WallpaperUiState(isLoading = false, message = "Không tạo được ảnh lịch. Hãy chọn lại ảnh nền.")
+                return@launch
+            }
             renderedTemplate = settingsRepository.settings.value.wallpaperTemplate
             settingsRepository.refreshWallpaperStatus()
             _state.value = WallpaperUiState(

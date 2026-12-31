@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -79,6 +80,13 @@ fun WallpaperScreen(
     val errColor = if (dark) DarkError else MaterialTheme.colorScheme.error
     val templateIndex = WallpaperTemplate.entries.indexOf(settings.wallpaperTemplate) + 1
 
+    val personal = settings.wallpaperTemplate == WallpaperTemplate.CUSTOM
+    val caption = if (personal) "1080 × 2400" else "Mẫu $templateIndex/4 · 1080 × 2400"
+    var editing by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (editing) {
+        PhotoEditor(viewModel) { editing = false }
+        return
+    }
     LaunchedEffect(settings.wallpaperTemplate) {
         viewModel.ensurePreview(settings.wallpaperTemplate)
     }
@@ -189,17 +197,20 @@ fun WallpaperScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "Mẫu $templateIndex/4 · 1080 × 2400",
+                        text = caption,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "Vùng an toàn cho đồng hồ khóa được giữ trống ở phía trên.",
+                        text = if (personal) "Khi đổi ngày, ảnh nền và vị trí các khối lịch vẫn giữ nguyên." else "Vùng an toàn cho đồng hồ khóa được giữ trống ở phía trên.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    TextButton(onClick = onOpenTemplates) { Text("Đổi mẫu ảnh →") }
+                    OutlinedButton(onClick = { editing = true }, enabled = !state.isLoading) {
+                        Text(if (personal) "Chỉnh ảnh và bố cục" else "Thiết kế với ảnh của tôi")
+                    }
+                    TextButton(onClick = onOpenTemplates, enabled = !state.isLoading) { Text("Đổi mẫu ảnh →") }
                 }
             }
             item {
@@ -226,7 +237,7 @@ fun WallpaperScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Trạng thái hiện tại", style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                text = "${settings.wallpaperTemplate.label} · Mẫu $templateIndex/4 · 1080 × 2400",
+                                text = "${settings.wallpaperTemplate.label} · $caption",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -346,7 +357,7 @@ fun WallpaperScreen(
             }
             item {
                 Text(
-                    text = "Tự động đổi ảnh được cấu hình ở màn hình Cài đặt tự động.\nMột số thiết bị không cho đặt riêng màn hình khóa; khi đó ảnh vẫn được lưu.",
+                    text = if (personal) "Ảnh riêng chỉ được lưu vào thư viện khi bạn chọn lưu ảnh." else "Một số thiết bị không cho đặt riêng màn hình khóa; khi đó ảnh vẫn được lưu.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
