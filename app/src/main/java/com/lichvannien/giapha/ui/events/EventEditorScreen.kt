@@ -243,13 +243,6 @@ fun EventEditorScreen(
                             Text(if (existing == null) "Lưu sự kiện" else "Lưu thay đổi")
                         }
                     }
-                    Text(
-                        text = "Vùng nút lưu nằm trên bàn phím khi bàn phím mở",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                    )
                 }
             }
         },
