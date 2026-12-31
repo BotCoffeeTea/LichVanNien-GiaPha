@@ -8,6 +8,8 @@
 | 4 | 2026-12-31 | Custom photo lock screen: per-line drag, on/off switches, colour swatches, size slider, saved layout | CI green; APK run #100 |
 | 5 | 2026-12-31 | Imported Văn Khấn (sớ khấn, 88 cổ văn, phong tục) and Gia Tiên (sổ giỗ, gia phả, tranh phả đồ) from Lịch Việt Offline; replaced old modules | CI green (run for `39435d6`) |
 | 6 | 2026-12-31 | BOTAI cycle: gi reminder reschedule fix, branded/open-tab notification, lazy imported view model, FileProvider narrowed, upstream HomeScreen removed, new JVM tests | CI run for `08afcbc` (see `TEST_REPORT.md`) |
+| 7 | 2026-12-31 | BOTAI cycle 2a: export bitmaps (Tranh Phả Đồ, prayer card) capped to a 12 MP / 12k-side budget via `BitmapBudget`; new tests for budget, CSV round trip, văn khấn text helpers | CI green run 53020351020 (`fc84b14`) |
+| 8 | 2026-12-31 | BOTAI cycle 2b: print WebView kept strongly referenced until the print adapter is created, duplicate `onPageFinished` guarded, print document title escaped; test for print HTML | CI green run 53020585148 (`b5231bf`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.

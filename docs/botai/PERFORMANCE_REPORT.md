@@ -9,6 +9,14 @@
   asset parsing. Instance is still shared/persisted across those screens.
 - FileProvider cache scope reduced (no performance effect, smaller exposure).
 
+## Cycle 2: export bitmap budget
+- `TranhPhaDo.buildTreeBitmap` sized its bitmap from family size (`maxGen * 300` by `maxRows * 190`), and
+  `ModernPrayerScreen.buildPrayerCardBitmap` from prayer length (1080 × text height). Very large trees or
+  long prayers could allocate tens of MB of ARGB_8888 and fail with OutOfMemory.
+- Fix: `util.BitmapBudget.fitScale(width, height)` caps output at 12,000,000 pixels and 12,000 px on the
+  long side; both renderers keep drawing in logical units after `canvas.scale(...)`. Normal trees and
+  prayer cards keep their previous full resolution.
+
 ## Already in place
 - Calendar month grid, prayer library, family screens and wallpaper template previews compute content
   inside `remember` keyed on inputs.

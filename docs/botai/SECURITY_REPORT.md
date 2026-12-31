@@ -8,7 +8,8 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
   exposes `cache/exports/`; sharing uses read-grant flags.
 - `GiReminderReceiver` is `exported="false"`. Both boot receivers are exported for the protected
   `BOOT_COMPLETED` broadcast only; they perform no privileged action from intent data.
-- Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`.
+- Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`; the document title is
+  HTML-escaped and the view reference is dropped once the print adapter is created.
 - Reminder/file data is written through temp-file rename inside `filesDir`/`noBackupFilesDir`.
 - Notification tap extras (`eventId`, `openWallpaper`, `openFamily`) are consumed from the intent so
   stale extras cannot retrigger navigation.

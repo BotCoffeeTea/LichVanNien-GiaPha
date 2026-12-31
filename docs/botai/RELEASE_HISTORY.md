@@ -11,6 +11,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Custom photo lock screen editor | `0515a32` | 18 independent lines, per-line switch/color/size, layout saved |
 | Imported Văn Khấn & Gia Tiên | `39435d6` | Replaced old prayer/family features; APK run #102 |
 | BOTAI hardening cycle | `08afcbc` | Reminder reschedule, notification behavior, lazy VM, FileProvider, tests |
+| BOTAI cycle 2 — export robustness | `fc84b14`, `b5231bf` | Bitmap pixel budget, print WebView lifetime, title escaping, new JVM tests |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run for `08afcbc` is recorded in `TEST_REPORT.md` once CI completes.
+Latest verified run is 53020585148 for `b5231bf` (recorded in `TEST_REPORT.md`).
