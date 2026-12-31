@@ -91,6 +91,85 @@ class GiaPhaHelpersTest {
     }
 
     @Test
+    fun csvRoundTrip_preservesMemberFieldsAndQuotedText() {
+        val source = listOf(
+            Member(
+                id = "m-1",
+                fullName = "Nguyễn Văn \"Tổ\", Con",
+                gender = "nam",
+                generation = 2,
+                branchName = "Chi Nhất",
+                birthOrder = 3,
+                parentId = "m-0",
+                motherId = "m-0w",
+                spouseOfId = null,
+                spouseOrder = 1,
+                isDeceased = true,
+                birthDay = 12,
+                birthMonth = 4,
+                birthYear = 1938,
+                deathYear = 2010,
+                huyName = "Đức Tổ",
+                thuyName = "Thụy Hiệu",
+                lunarDeathDay = 20,
+                lunarDeathMonth = 10,
+                graveLocation = "Nghĩa trang quê; lô 2",
+                phone = "0900000000",
+                zaloPhone = "0900000001",
+                residence = "Hà Nội",
+                socialUrl = "https://example.com/a?x=1&y=2",
+                roleBadge = "Trưởng Chi",
+                note = "Dòng 1\nDòng 2"
+            ),
+            Member(id = "m-2", fullName = "Nguyễn Thị B", gender = "nu", generation = 3, branchName = "Chi Nhì")
+        )
+
+        val csv = GiaPhaHelpers.buildCsv(source)
+        assertTrue(csv.startsWith(GiaPhaHelpers.csvColumns.joinToString(",")))
+        val parsed = GiaPhaHelpers.parseCsv(csv)
+
+        assertEquals(2, parsed.size)
+        val a = parsed[0]
+        assertEquals("m-1", a.id)
+        assertEquals("Nguyễn Văn \"Tổ\", Con", a.fullName)
+        assertEquals("nam", a.gender)
+        assertEquals(2, a.generation)
+        assertEquals("Chi Nhất", a.branchName)
+        assertEquals(3, a.birthOrder)
+        assertEquals("m-0", a.parentId)
+        assertEquals("m-0w", a.motherId)
+        assertEquals(1, a.spouseOrder)
+        assertTrue(a.isDeceased)
+        assertEquals(12, a.birthDay)
+        assertEquals(4, a.birthMonth)
+        assertEquals(1938, a.birthYear)
+        assertEquals(2010, a.deathYear)
+        assertEquals("Đức Tổ", a.huyName)
+        assertEquals("Thụy Hiệu", a.thuyName)
+        assertEquals(20, a.lunarDeathDay)
+        assertEquals(10, a.lunarDeathMonth)
+        assertEquals("Nghĩa trang quê; lô 2", a.graveLocation)
+        assertEquals("0900000000", a.phone)
+        assertEquals("0900000001", a.zaloPhone)
+        assertEquals("Hà Nội", a.residence)
+        assertEquals("https://example.com/a?x=1&y=2", a.socialUrl)
+        assertEquals("Trưởng Chi", a.roleBadge)
+        assertEquals("Dòng 1\nDòng 2", a.note)
+        assertEquals("nu", parsed[1].gender)
+    }
+
+    @Test
+    fun parseCsv_acceptsSemicolonSeparatorAndBom() {
+        val csv = "\uFEFFid;fullName;gender;generation\nm-9;Trần Văn C;nam;1\n"
+        val parsed = GiaPhaHelpers.parseCsv(csv)
+        assertEquals(1, parsed.size)
+        assertEquals("m-9", parsed[0].id)
+        assertEquals("Trần Văn C", parsed[0].fullName)
+        assertEquals("nam", parsed[0].gender)
+        assertEquals(1, parsed[0].generation)
+    }
+
+    @Test
     fun occurrence_rollsToNextLunarDateAndCountsDays() {
         val item = AnniversaryItem(
             id = "gio",

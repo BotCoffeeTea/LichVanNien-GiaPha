@@ -47,6 +47,7 @@ import com.lichviet.offline.ui.OutlineButton
 import com.lichviet.offline.ui.PrimaryButton
 import com.lichviet.offline.ui.SectionCard
 import com.lichviet.offline.ui.SerifFont
+import com.lichviet.offline.util.BitmapBudget
 import com.lichviet.offline.util.ExportUtils
 
 @Composable
@@ -145,10 +146,18 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
     val maxRows = branches.maxOfOrNull { b -> members.count { it.branchName == b || (b == "Thủy Tổ" && it.generation == 1) } } ?: 1
     val height = marginTop + maxRows.coerceAtLeast(1) * cellH + marginBottom
 
-    val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1200), height.coerceAtLeast(1400), Bitmap.Config.ARGB_8888)
+    val logicalW = width.coerceAtLeast(1200)
+    val logicalH = height.coerceAtLeast(1400)
+    val scale = BitmapBudget.fitScale(logicalW, logicalH)
+    val bitmap = Bitmap.createBitmap(
+        (logicalW * scale).toInt().coerceAtLeast(1),
+        (logicalH * scale).toInt().coerceAtLeast(1),
+        Bitmap.Config.ARGB_8888
+    )
     val canvas = Canvas(bitmap)
-    val w = bitmap.width.toFloat()
-    val h = bitmap.height.toFloat()
+    canvas.scale(bitmap.width / logicalW.toFloat(), bitmap.height / logicalH.toFloat())
+    val w = logicalW.toFloat()
+    val h = logicalH.toFloat()
 
     val bgPaint = Paint().apply {
         shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(0xFFFFFDF6.toInt(), 0xFFFDF7E7.toInt(), 0xFFF6EAD0.toInt()), null, Shader.TileMode.CLAMP)

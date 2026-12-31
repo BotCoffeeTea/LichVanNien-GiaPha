@@ -59,6 +59,7 @@ import com.lichviet.offline.ui.PillChip
 import com.lichviet.offline.ui.PrimaryButton
 import com.lichviet.offline.ui.SectionCard
 import com.lichviet.offline.ui.SerifFont
+import com.lichviet.offline.util.BitmapBudget
 import com.lichviet.offline.util.ExportUtils
 import java.util.Calendar
 
@@ -393,8 +394,12 @@ private fun buildPrayerCardBitmap(
     val footerHeight = 140f
     val height = (headerHeight + titleHeight + offeringsHeight + bodyHeight + footerHeight + 100f).toInt()
 
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val scale = BitmapBudget.fitScale(width, height)
+    val outW = (width * scale).toInt().coerceAtLeast(1)
+    val outH = (height * scale).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
+    canvas.scale(outW / width.toFloat(), outH / height.toFloat())
     val bgPaint = Paint().apply {
         shader = LinearGradient(0f, 0f, 0f, height.toFloat(), intArrayOf(0xFFFFFDF7.toInt(), 0xFFFDF7E7.toInt(), 0xFFF9EED2.toInt()), null, Shader.TileMode.CLAMP)
     }
