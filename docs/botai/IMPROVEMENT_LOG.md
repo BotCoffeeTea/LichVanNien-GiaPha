@@ -1,0 +1,13 @@
+# Improvement Log
+
+| # | Date | Change | Evidence |
+|---|---|---|---|
+| 1 | 2026-12-31 | Vietnamese Heritage Modern design system, 26 mockups, previews, brand assets on `design/heritage-modern` | CI green runs listed in `RELEASE_HISTORY.md` |
+| 2 | 2026-12-31 | Applied VHM theme/components and rebuilt every screen; added A02, A04, B01, C02, E02, E04, F02, F03 screens | CI green |
+| 3 | 2026-12-31 | Wallpaper: 4 templates, per-template measured layout, EDSR-sharpened Giấy dó raster, brand rule/ornament, weekday plaque, event icons, Tết banner | CI green; previews in `design/previews/` |
+| 4 | 2026-12-31 | Custom photo lock screen: per-line drag, on/off switches, colour swatches, size slider, saved layout | CI green; APK run #100 |
+| 5 | 2026-12-31 | Imported Văn Khấn (sớ khấn, 88 cổ văn, phong tục) and Gia Tiên (sổ giỗ, gia phả, tranh phả đồ) from Lịch Việt Offline; replaced old modules | CI green (run for `39435d6`) |
+| 6 | 2026-12-31 | BOTAI cycle: gi reminder reschedule fix, branded/open-tab notification, lazy imported view model, FileProvider narrowed, upstream HomeScreen removed, new JVM tests | CI run for `08afcbc` (see `TEST_REPORT.md`) |
+
+Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
+wrong store), never hide failing checks.

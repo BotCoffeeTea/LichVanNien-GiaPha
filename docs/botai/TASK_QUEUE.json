@@ -1,0 +1,17 @@
+{
+  "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
+  "branch": "design/heritage-modern",
+  "updated_from_commit": "08afcbc",
+  "execution_mode": "role-based single-agent (sequential)",
+  "tasks": [
+    {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
+    {"id": "T-02", "objective": "Import Văn Khấn & Gia Tiên suites and replace old tabs", "agent": "09 Integration Engineer", "status": "done", "evidence": "commit 902b2ec, APK run 53017152706"},
+    {"id": "T-03", "objective": "Fix gi reminder scheduling and notification behavior", "agent": "17 Reliability Engineer", "status": "done", "evidence": "08afcbc"},
+    {"id": "T-04", "objective": "Avoid parsing Văn Khấn assets at app launch", "agent": "14 Performance Engineer", "status": "done", "evidence": "08afcbc lazy rememberLegacyViewModel"},
+    {"id": "T-05", "objective": "Restrict FileProvider scope and remove unused upstream screen", "agent": "19 Security Engineer", "status": "done", "evidence": "08afcbc file_paths.xml"},
+    {"id": "T-06", "objective": "Add JVM regression tests for imported gi/family/lunar logic", "agent": "20 QA Engineer", "status": "done", "evidence": "08afcbc CI run 53018810336"},
+    {"id": "T-07", "objective": "Run on-device QA on Xiaomi/Redmi/POCO Android 13", "agent": "20 QA Engineer", "status": "blocked", "evidence": "no device/emulator available in this environment"},
+    {"id": "T-08", "objective": "Unify imported Văn Khấn/Gia Tiên styling with VHM design tokens", "agent": "11 UI/UX Designer", "status": "pending", "evidence": "TD-1; requires product decision"},
+    {"id": "T-09", "objective": "Instrumented Compose UI tests in CI", "agent": "16 DevOps Engineer", "status": "pending", "evidence": "TD-2; needs emulator runner or device farm"}
+  ]
+}

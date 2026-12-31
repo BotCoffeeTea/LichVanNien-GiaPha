@@ -1,0 +1,22 @@
+# Security Report (BOTAI audit)
+
+Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.offline`.
+
+## Findings verified in code
+- No network permission, no accounts, no secrets in repository. All data stays on device.
+- `FileProvider` authority `${applicationId}.fileprovider` is not exported and (after this cycle) only
+  exposes `cache/exports/`; sharing uses read-grant flags.
+- `GiReminderReceiver` is `exported="false"`. Both boot receivers are exported for the protected
+  `BOOT_COMPLETED` broadcast only; they perform no privileged action from intent data.
+- Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`.
+- Reminder/file data is written through temp-file rename inside `filesDir`/`noBackupFilesDir`.
+- Notification tap extras (`eventId`, `openWallpaper`, `openFamily`) are consumed from the intent so
+  stale extras cannot retrigger navigation.
+
+## Residual risks
+- Local JSON data (sổ giỗ, gia phả, ảnh đính kèm base64) is unencrypted and `allowBackup` is true.
+- Imported `MemberDetail`/`GiaPhaViews` start external `tel:`, `https://zalo.me`, and user-entered social
+  URLs via `Intent`; values come from local user input only.
+- No static analysis (lint/detekt) is run in CI; only compilation and unit tests.
+
+Verdict: no blocking security issue found in the audited changes.

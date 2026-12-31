@@ -1,0 +1,16 @@
+# Release History (branch `design/heritage-modern`)
+
+All entries are debug builds validated by GitHub Actions (`Android build`: unit tests + assembleDebug)
+and uploaded as artifact `lich-van-nien-debug-apk`. No production release has been made.
+
+| Milestone | Commit | Notes |
+|---|---|---|
+| VHM design system + mockups | `a3e16b9` | 26 mockups, showcase, brand assets, docs |
+| Applied VHM UI + new screens | `92227ed` etc. | All tabs and settings screens rebuilt |
+| Wallpaper redesign + sharpen | `6f7c250`..`ae51e2a` | 4 measured templates, EDSR-sharpened Giấy dó art |
+| Custom photo lock screen editor | `0515a32` | 18 independent lines, per-line switch/color/size, layout saved |
+| Imported Văn Khấn & Gia Tiên | `39435d6` | Replaced old prayer/family features; APK run #102 |
+| BOTAI hardening cycle | `08afcbc` | Reminder reschedule, notification behavior, lazy VM, FileProvider, tests |
+
+Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
+Latest verified run for `08afcbc` is recorded in `TEST_REPORT.md` once CI completes.

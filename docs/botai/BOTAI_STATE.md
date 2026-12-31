@@ -1,0 +1,27 @@
+# BOTAI State — Lịch Vạn Niên & Gia Phả Việt
+
+- Repository: `BotCoffeeTea/LichVanNien-GiaPha`, branch `design/heritage-modern`
+- Last verified code commit: `08afcbc` (CI green: run 53018810336, tests + debug APK)
+- Execution mode: role-based single agent (see `AGENT_REGISTRY.json`); no parallel agents claimed.
+
+## Current capability map
+- Calendar/lunar core, events & exact reminders, wallpaper (4 templates + custom photo editor), settings,
+  Vietnamese Heritage Modern theme and navigation shell.
+- Văn Khấn suite (sớ khấn & A4 print, 88 cổ văn, phong tục/cách thờ/thọ mai/mẹo vặt) and Gia Tiên suite
+  (sổ giỗ & lễ chạp, gia phả & vai vế, tranh phả đồ, hồ sơ thành viên) imported from Lịch Việt Offline
+  (`com.lichviet.offline`), hosted lazily inside the Gia phả and Văn khấn tabs.
+
+## Quality gates (this cycle)
+- G1 Architecture — PASS with known hybrid styling (TD-1).
+- G2 Functional correctness — PASS by build + unit tests only; on-device flows untested (T-07).
+- G3 Security — PASS, FileProvider narrowed; residual notes in `SECURITY_REPORT.md`.
+- G4 Performance — PASS by design change (lazy VM); no device measurements (`PERFORMANCE_REPORT.md`).
+- G5 Reliability — gi reminder reschedule + file-store read fixed; alarms still inexact by upstream design.
+- G6 Regression — existing unit suites plus new gi/lunar tests pass in CI.
+- G7 CI/CD — build + unit tests + APK upload succeeded on run 53018810336.
+- G8 Independent audit — limited: single-agent self-audit; no second agent exists in this environment.
+
+## Next actions
+1. Install APK from run 53018810336 on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list.
+2. Decide whether imported suites keep their gold/red look or are restyled to VHM.
+3. Optionally add Android lint/detekt and emulator-based UI smoke tests to CI.
