@@ -202,13 +202,13 @@ fun WallpaperScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = if (personal) "Khi đổi ngày, ảnh nền và vị trí các khối lịch vẫn giữ nguyên." else "Vùng an toàn cho đồng hồ khóa được giữ trống ở phía trên.",
+                        text = if (personal) "Khi đổi ngày, ảnh nền, màu và vị trí từng dòng vẫn giữ nguyên." else "Vùng an toàn cho đồng hồ khóa được giữ trống ở phía trên.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                     OutlinedButton(onClick = { editing = true }, enabled = !state.isLoading) {
-                        Text(if (personal) "Chỉnh ảnh và bố cục" else "Thiết kế với ảnh của tôi")
+                        Text(if (personal) "Chỉnh ảnh và từng dòng" else "Thiết kế với ảnh của tôi")
                     }
                     TextButton(onClick = onOpenTemplates, enabled = !state.isLoading) { Text("Đổi mẫu ảnh →") }
                 }

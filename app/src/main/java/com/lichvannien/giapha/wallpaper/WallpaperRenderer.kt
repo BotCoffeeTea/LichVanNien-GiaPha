@@ -170,10 +170,7 @@ object WallpaperRenderer {
             val saved = PhotoStore.load(context)
             if (saved != null) {
                 canvas.drawBitmap(saved.photo, null, RectF(0f, 0f, 1080f, 2400f), paint)
-                blocks(dayInfo, upcomingEvents).forEach { (block, image) ->
-                    val p = saved.positions.getValue(block)
-                    canvas.drawBitmap(image, null, android.graphics.Rect(p.x, p.y, p.x + block.w, p.y + block.h), paint)
-                }
+                drawLines(canvas, paint, lines(dayInfo, upcomingEvents), saved.styles, placeholders = false)
                 return bitmap
             }
         }
@@ -310,54 +307,90 @@ object WallpaperRenderer {
         return tetLabel
     }
 
-    fun blocks(day: DayInfo, events: List<WallpaperEvent>) = CalendarBlock.entries.associateWith { block ->
-        val image = Bitmap.createBitmap(block.w, block.h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(image)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val colors = palette(WallpaperTemplate.CUSTOM)
-        val banner = block == CalendarBlock.TET || block == CalendarBlock.WEEKDAY
-        p.color = if (banner) colors.red else colors.cream
-        c.drawRoundRect(0f, 0f, block.w.toFloat(), block.h.toFloat(), 30f, 30f, p)
-        fun line(value: String, y: Int, size: Int, color: Int = colors.ink) {
-            textCentered(c, value, block.w / 2f, y.toFloat(), size.toFloat(), color, true, p, maxWidth = block.w - 40f)
-        }
-        when (block) {
-            CalendarBlock.WEEKDAY -> line(day.weekday, 67, 50, colors.cream)
-            CalendarBlock.TET -> line(tetText(day), 69, 39, colors.cream)
-            CalendarBlock.SOLAR, CalendarBlock.LUNAR -> {
-                val lunar = block == CalendarBlock.LUNAR
-                line(if (lunar) "Âm lịch" else "Dương lịch", 59, 42)
-                line((if (lunar) day.lunar.day else day.date.dayOfMonth).toString(), 245, 205, if (lunar) colors.red else colors.ink)
-                val leap = if (day.lunar.isLeapMonth) " nhuận" else ""
-                line(if (lunar) "Tháng ${day.lunar.month}$leap · ${day.lunar.year}" else "Tháng ${day.date.monthValue} · ${day.date.year}", 307, 36, colors.muted)
-            }
-            CalendarBlock.HOURS -> day.auspiciousHours.take(6).chunked(3).forEachIndexed { i, row ->
-                line(row.joinToString(" · ") { "${it.branch} (${it.startHour}-${it.endHour}h)" }, 60 + i * 58, 36)
-            }
-            CalendarBlock.EVENTS -> {
-                line("Sự kiện sắp tới", 54, 39, colors.red)
-                if (events.isEmpty()) line("Chưa có sự kiện", 157, 34)
-                events.take(3).forEachIndexed { i, event ->
-                    val days = ChronoUnit.DAYS.between(day.date, event.date)
-                    val y = 113f + i * 59f
-                    val count = "$days ngày"
-                    configure(p, 28f, colors.ink, false, false)
-                    val available = 406f - p.measureText(count)
-                    fitText(c, event.title.take(64), 20f, y, available, 33f, colors.ink, true, p)
-                    textRight(c, count, 440f, y, 28f, colors.ink, false, p, serif = false)
-                }
-            }
-            CalendarBlock.STEMS -> {
-                line("Ngày ${day.dayCanChi}", 54, 39, colors.red)
-                line("Tháng ${day.monthCanChi}", 113, 35)
-                line("Năm ${day.yearCanChi}", 172, 35)
-                line("Tiết ${day.solarTerm}", 231, 35, colors.red)
-            }
-        }
-        image
+    /** Text of every custom line for one day. Null means the line has no content that day. */
+    fun lines(day: DayInfo, events: List<WallpaperEvent>): Map<WallpaperLine, String?> {
+        val hours = day.auspiciousHours.take(6).map { "${it.branch} (${it.startHour}-${it.endHour}h)" }
+        val leap = if (day.lunar.isLeapMonth) " nhuận" else ""
+        return mapOf(
+            WallpaperLine.WEEKDAY to day.weekday,
+            WallpaperLine.SOLAR_LABEL to "Dương lịch",
+            WallpaperLine.SOLAR_DAY to day.date.dayOfMonth.toString(),
+            WallpaperLine.SOLAR_MONTH to "Tháng ${day.date.monthValue} · ${day.date.year}",
+            WallpaperLine.LUNAR_LABEL to "Âm lịch",
+            WallpaperLine.LUNAR_DAY to day.lunar.day.toString(),
+            WallpaperLine.LUNAR_MONTH to "Tháng ${day.lunar.month}$leap · ${day.lunar.year}",
+            WallpaperLine.HOURS_1 to hours.take(3).joinToString(" · ").takeIf { it.isNotEmpty() },
+            WallpaperLine.HOURS_2 to hours.drop(3).joinToString(" · ").takeIf { it.isNotEmpty() },
+            WallpaperLine.EVENTS_TITLE to "Sự kiện sắp tới",
+            WallpaperLine.EVENT_1 to (eventLine(day, events.getOrNull(0)) ?: "Chưa có sự kiện"),
+            WallpaperLine.EVENT_2 to eventLine(day, events.getOrNull(1)),
+            WallpaperLine.EVENT_3 to eventLine(day, events.getOrNull(2)),
+            WallpaperLine.STEMS_DAY to "Ngày ${day.dayCanChi}",
+            WallpaperLine.STEMS_MONTH to "Tháng ${day.monthCanChi}",
+            WallpaperLine.STEMS_YEAR to "Năm ${day.yearCanChi}",
+            WallpaperLine.STEMS_TERM to "Tiết ${day.solarTerm}",
+            WallpaperLine.TET to tetText(day),
+        )
     }
 
-    private fun drawArtwork(context: Context, canvas: Canvas, paint: Paint, template: WallpaperTemplate) {
+    private fun eventLine(day: DayInfo, event: WallpaperEvent?): String? {
+        if (event == null) return null
+        val days = ChronoUnit.DAYS.between(day.date, event.date).coerceAtLeast(0)
+        return "${event.title.take(48)} · $days ngày"
+    }
+
+    private data class LineBox(val left: Float, val baseline: Float, val width: Float)
+
+    private fun measureLine(paint: Paint, text: String, line: WallpaperLine, style: LineStyle): LineBox {
+        paint.color = style.color
+        paint.typeface = Typeface.create("serif", Typeface.BOLD)
+        paint.textSize = line.defaultSize * style.scale
+        val measured = paint.measureText(text)
+        if (measured > MAX_LINE_WIDTH) {
+            paint.textSize = paint.textSize * MAX_LINE_WIDTH / measured
+        }
+        val width = paint.measureText(text)
+        val metrics = paint.fontMetrics
+        val left = (style.x - width / 2f).coerceIn(10f, 1070f - width)
+        val baseline = (style.y - (metrics.ascent + metrics.descent) / 2f)
+            .coerceIn(6f - metrics.ascent, 2394f - metrics.descent)
+        return LineBox(left, baseline, width)
+    }
+
+    /** Bounds of a line in 1080 x 2400 coordinates, used for selecting and highlighting it. */
+    fun lineBounds(paint: Paint, text: String, line: WallpaperLine, style: LineStyle): RectF {
+        val box = measureLine(paint, text, line, style)
+        val metrics = paint.fontMetrics
+        return RectF(box.left, box.baseline + metrics.ascent, box.left + box.width, box.baseline + metrics.descent)
+    }
+
+    /**
+     * Draws every enabled line of the custom layout. When [placeholders] is true lines without
+     * data that day are drawn faintly with their label so the editor can still place them.
+     */
+    fun drawLines(
+        canvas: Canvas,
+        paint: Paint,
+        texts: Map<WallpaperLine, String?>,
+        styles: Map<WallpaperLine, LineStyle>,
+        placeholders: Boolean,
+    ) {
+        WallpaperLine.entries.forEach { line ->
+            val style = (styles[line] ?: line.defaultStyle).clamped()
+            if (!style.enabled) return@forEach
+            val text = texts[line] ?: if (placeholders) "(${line.label})" else return@forEach
+            val box = measureLine(paint, text, line, style)
+            paint.alpha = if (texts[line] == null) 110 else 255
+            paint.setShadowLayer(8f, 0f, 3f, 0x99000000.toInt())
+            canvas.drawText(text, box.left, box.baseline, paint)
+            paint.clearShadowLayer()
+        }
+        paint.alpha = 255
+    }
+
+    private const val MAX_LINE_WIDTH = 1010f
+
+        private fun drawArtwork(context: Context, canvas: Canvas, paint: Paint, template: WallpaperTemplate) {
         if (template == WallpaperTemplate.GIAY_DO) {
             val encoded = context.assets.open(assetFor(template)).bufferedReader().use { it.readText() }
             val bytes = Base64.decode(encoded, Base64.DEFAULT)

@@ -7,21 +7,45 @@ import android.os.Build
 import android.util.AtomicFile
 import java.io.*
 
-data class PhotoLayout(val photo: Bitmap, val positions: Map<CalendarBlock, BlockPosition>)
+data class PhotoLayout(val photo: Bitmap, val styles: Map<WallpaperLine, LineStyle>)
 
+/**
+ * Saves the user's own photo together with the position, visibility, colour and size of every
+ * calendar line. Kept in no-backup storage, never in the repo or the media library.
+ */
 object PhotoStore {
-    private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "calendar-photo-v1"))
+    private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "calendar-photo-v2"))
+    private fun legacyFile(context: Context) = AtomicFile(File(context.noBackupFilesDir, "calendar-photo-v1"))
 
-    @Synchronized fun load(context: Context): PhotoLayout? = try {
+    @Synchronized fun load(context: Context): PhotoLayout? = loadCurrent(context) ?: loadLegacy(context)
+
+    private fun loadCurrent(context: Context): PhotoLayout? = try {
         DataInputStream(file(context).openRead().buffered()).use { input ->
-            val positions = initialPositions().toMutableMap()
+            val styles = defaultLineStyles().toMutableMap()
             repeat(input.readInt()) {
                 val key = input.readUTF()
                 val x = input.readInt()
                 val y = input.readInt()
-                CalendarBlock.entries.find { it.name == key }?.let { positions[it] = it.position(x, y) }
+                val enabled = input.readBoolean()
+                val color = input.readInt()
+                val scale = input.readFloat()
+                WallpaperLine.entries.find { it.name == key }?.let { line ->
+                    styles[line] = LineStyle(x, y, enabled, color, scale).clamped()
+                }
             }
-            PhotoLayout(requireNotNull(BitmapFactory.decodeStream(input)), positions)
+            PhotoLayout(requireNotNull(BitmapFactory.decodeStream(input)), styles)
+        }
+    } catch (_: Exception) { null }
+
+    /** Earlier builds stored seven grouped blocks; keep their photo and start from line defaults. */
+    private fun loadLegacy(context: Context): PhotoLayout? = try {
+        DataInputStream(legacyFile(context).openRead().buffered()).use { input ->
+            repeat(input.readInt()) {
+                input.readUTF()
+                input.readInt()
+                input.readInt()
+            }
+            PhotoLayout(requireNotNull(BitmapFactory.decodeStream(input)), defaultLineStyles())
         }
     } catch (_: Exception) { null }
 
@@ -30,11 +54,16 @@ object PhotoStore {
         val stream = target.startWrite()
         try {
             val data = DataOutputStream(stream.buffered())
-            data.writeInt(layout.positions.size)
-            layout.positions.forEach { (block, p) ->
-                data.writeUTF(block.name)
-                data.writeInt(p.x)
-                data.writeInt(p.y)
+            val styles = defaultLineStyles() + layout.styles
+            data.writeInt(WallpaperLine.entries.size)
+            WallpaperLine.entries.forEach { line ->
+                val style = styles.getValue(line).clamped()
+                data.writeUTF(line.name)
+                data.writeInt(style.x)
+                data.writeInt(style.y)
+                data.writeBoolean(style.enabled)
+                data.writeInt(style.color)
+                data.writeFloat(style.scale)
             }
             check(layout.photo.compress(Bitmap.CompressFormat.PNG, 100, data))
             data.flush()

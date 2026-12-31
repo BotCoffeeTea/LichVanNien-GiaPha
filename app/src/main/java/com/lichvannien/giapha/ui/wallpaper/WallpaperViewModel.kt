@@ -41,7 +41,7 @@ class WallpaperViewModel(
         settingsRepository.refreshWallpaperStatus()
     }
 
-    fun editorBlocks() = wallpaperService.blocks()
+    fun editorTexts() = wallpaperService.lines()
 
     fun usePhoto() {
         selectTemplate(WallpaperTemplate.CUSTOM)

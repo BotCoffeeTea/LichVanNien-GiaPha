@@ -35,7 +35,7 @@ class WallpaperService(
     fun renderFor(date: LocalDate = LocalDate.now()): Bitmap =
         renderForTemplate(date, settingsRepository.settings.value.wallpaperTemplate)
 
-    fun blocks(date: LocalDate = LocalDate.now()) = WallpaperRenderer.blocks(dayInfoProvider.dayInfo(date), upcoming(date))
+    fun lines(date: LocalDate = LocalDate.now()) = WallpaperRenderer.lines(dayInfoProvider.dayInfo(date), upcoming(date))
 
     private fun upcoming(today: LocalDate): List<WallpaperEvent> = eventRepository.events.value.mapNotNull { event ->
         EventSchedule.nextOccurrence(event, today)?.let { WallpaperEvent(event.title, it, event.kind) }
