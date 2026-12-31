@@ -51,7 +51,7 @@ object WallpaperRenderer {
             ink = 0xFFF8F0DC.toInt(),
             red = 0xFFE9C98E.toInt(),
             muted = 0xFFF0DDB8.toInt(),
-            cream = 0xFF801D1C.toInt(),
+            cream = 0xFFF8F0DC.toInt(),
             cardInk = 0xFF102239.toInt(),
         )
         WallpaperTemplate.TOI_GIAN -> Palette(
