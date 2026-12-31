@@ -76,7 +76,6 @@ object WallpaperRenderer {
     private data class Layout(
         val brandBaseline: Float,
         val ornamentY: Float?,
-        val weekdayTopBaseline: Float,
         val monthLineBaseline: Float,
         val plaque: Boolean,
         val plaqueCenterY: Float,
@@ -105,14 +104,13 @@ object WallpaperRenderer {
     private val rasterLayout = Layout(
         brandBaseline = 168f,
         ornamentY = 212f,
-        weekdayTopBaseline = 300f,
         monthLineBaseline = 652f,
         plaque = true,
         plaqueCenterY = 756f,
-        headingsBaseline = 850f,
-        numbersBaseline = 1050f,
+        headingsBaseline = 880f,
+        numbersBaseline = 1080f,
         numbersSize = 225f,
-        monthsBaseline = 1118f,
+        monthsBaseline = 1148f,
         hoursBaseline1 = 1238f,
         hoursBaseline2 = 1288f,
         navyCenterY = 1416f,
@@ -133,14 +131,13 @@ object WallpaperRenderer {
     private val vectorLayout = Layout(
         brandBaseline = 232f,
         ornamentY = null,
-        weekdayTopBaseline = 318f,
         monthLineBaseline = 705f,
         plaque = false,
         plaqueCenterY = 0f,
-        headingsBaseline = 880f,
-        numbersBaseline = 1075f,
+        headingsBaseline = 900f,
+        numbersBaseline = 1095f,
         numbersSize = 210f,
-        monthsBaseline = 1140f,
+        monthsBaseline = 1160f,
         hoursBaseline1 = 1248f,
         hoursBaseline2 = 1298f,
         navyCenterY = 1451f,
@@ -175,14 +172,13 @@ object WallpaperRenderer {
 
         drawArtwork(context, canvas, paint, template)
 
-        // Top block: brand, weekday and solar month. The band between the weekday and the month
-        // line stays clear for the lock-screen clock the system draws above the wallpaper.
+        // Top block: brand and solar month. The band between the brand rule and the month line
+        // stays clear for the lock-screen clock and date the system draws above the wallpaper.
         textCentered(
             canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 540f, layout.brandBaseline, 34f,
             colors.red, true, paint, maxWidth = 820f,
         )
         layout.ornamentY?.let { drawLotusRule(canvas, paint, colors.red, it) }
-        textLeft(canvas, dayInfo.weekday.uppercase(), 88f, layout.weekdayTopBaseline, 42f, colors.ink, true, paint)
         drawMonthLine(
             canvas, paint, colors.muted, layout.monthLineBaseline,
             "Tháng ${dayInfo.date.monthValue}  ·  ${dayInfo.date.year}",
@@ -396,14 +392,6 @@ object WallpaperRenderer {
                 paint.style = Paint.Style.FILL
             }
         }
-    }
-
-    private fun textLeft(
-        canvas: Canvas, value: String, x: Float, baseline: Float, size: Float, color: Int,
-        bold: Boolean, paint: Paint, serif: Boolean = true,
-    ) {
-        configure(paint, size, color, bold, serif)
-        canvas.drawText(value, x, baseline, paint)
     }
 
     private fun textCentered(

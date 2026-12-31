@@ -1,0 +1,42 @@
+name: Wallpaper sharpen
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/upscale_wallpaper_template.py"
+      - "tools/render_wallpaper_preview.py"
+      - ".github/workflows/wallpaper-sharpen.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  sharpen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy
+      - name: Install Noto fonts and SVG renderer
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-core librsvg2-bin
+      - run: python tools/upscale_wallpaper_template.py
+      - run: python tools/render_wallpaper_preview.py
+      - name: Commit sharpened template and previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/wallpapers/giay-do-template.webp.b64 \
+            design/previews/wallpaper-*-layout-preview.jpg \
+            design/previews/giay-do-template-hd.jpg \
+            design/previews/giay-do-template-hd-crop.jpg
+          if git diff --cached --quiet; then
+            echo "Generated assets are up to date."
+          else
+            git commit -m "chore(wallpaper): sharpen Giấy dó template and refresh previews"
+            git push
+          fi
