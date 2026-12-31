@@ -89,7 +89,7 @@ object WallpaperRenderer {
             .renderToCanvas(canvas, RectF(0f, 0f, 1080f, 2400f))
 
         // Brand header. Android itself supplies the status icons and the live lock-screen clock.
-        text(canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 88f, 150f, 31f, colors.red, true, paint, serif = true)
+        textCentered(canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 540f, 150f, 31f, colors.red, true, paint, serif = true)
 
         // The system clock occupies the broad clear area above this line.
         textCentered(canvas, dayInfo.weekday.uppercase(), 540f, 700f, 43f, colors.ink, true, paint, serif = true)
