@@ -1,0 +1,39 @@
+package com.lichviet.offline.ui.giatien
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.lichviet.offline.AppViewModel
+import com.lichviet.offline.ui.SubTabs
+
+@Composable
+fun GiaTienScreen(
+    vm: AppViewModel,
+    subTab: Int,
+    onSubTabChange: (Int) -> Unit,
+    onOpenModernPrayer: (String, String) -> Unit,
+    onOpenMemberDetail: (String) -> Unit,
+    onOpenMemberForm: (String?, String?, String?, Boolean) -> Unit,
+    onOpenTranh: () -> Unit,
+    onOpenProfile: () -> Unit,
+    onRequestNotificationPermission: () -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        SubTabs(
+            labels = listOf("📔 Sổ Giỗ & Lễ Chạp", "🌳 Cây Gia Phả & Vai Vế"),
+            activeIndex = subTab,
+            onSelect = onSubTabChange,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (subTab == 0) {
+                SoGioTab(vm, onOpenModernPrayer, onOpenProfile, onRequestNotificationPermission)
+            } else {
+                GiaPhaTab(vm, onOpenModernPrayer, onOpenMemberDetail, onOpenMemberForm, onOpenTranh)
+            }
+        }
+    }
+}

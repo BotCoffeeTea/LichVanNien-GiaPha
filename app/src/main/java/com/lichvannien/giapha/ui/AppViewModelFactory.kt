@@ -6,8 +6,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.lichvannien.giapha.AppContainer
 import com.lichvannien.giapha.ui.calendar.CalendarViewModel
 import com.lichvannien.giapha.ui.events.EventsViewModel
-import com.lichvannien.giapha.ui.family.FamilyViewModel
-import com.lichvannien.giapha.ui.prayers.PrayerViewModel
 import com.lichvannien.giapha.ui.settings.SettingsViewModel
 import com.lichvannien.giapha.ui.wallpaper.WallpaperViewModel
 
@@ -22,12 +20,6 @@ class AppViewModelFactory(
 
         modelClass.isAssignableFrom(EventsViewModel::class.java) ->
             EventsViewModel(container.eventRepository, container.reminderScheduler) as T
-
-        modelClass.isAssignableFrom(FamilyViewModel::class.java) ->
-            FamilyViewModel(container.familyRepository, container.eventRepository) as T
-
-        modelClass.isAssignableFrom(PrayerViewModel::class.java) ->
-            PrayerViewModel(container.prayerRepository) as T
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(container.settingsRepository, context) as T

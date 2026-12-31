@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,13 +59,6 @@ import com.lichvannien.giapha.ui.events.EventDetailScreen
 import com.lichvannien.giapha.ui.events.EventEditorScreen
 import com.lichvannien.giapha.ui.events.EventsScreen
 import com.lichvannien.giapha.ui.events.EventsViewModel
-import com.lichvannien.giapha.ui.family.FamilyTreeScreen
-import com.lichvannien.giapha.ui.family.FamilyViewModel
-import com.lichvannien.giapha.ui.family.MemberDetailScreen
-import com.lichvannien.giapha.ui.family.MemberEditorScreen
-import com.lichvannien.giapha.ui.prayers.PrayerDetailScreen
-import com.lichvannien.giapha.ui.prayers.PrayerListScreen
-import com.lichvannien.giapha.ui.prayers.PrayerViewModel
 import com.lichvannien.giapha.ui.settings.AppearanceScreen
 import com.lichvannien.giapha.ui.settings.AutoWallpaperScreen
 import com.lichvannien.giapha.ui.settings.PermissionsScreen
@@ -73,9 +67,22 @@ import com.lichvannien.giapha.ui.settings.SettingsViewModel
 import com.lichvannien.giapha.ui.theme.DarkSecondaryText
 import com.lichvannien.giapha.ui.theme.LocalDarkTheme
 import com.lichvannien.giapha.ui.theme.NavyBlue
+import com.lichvannien.giapha.ui.upstream.UpstreamDetailScreen
+import com.lichvannien.giapha.ui.upstream.UpstreamGiaTienTab
+import com.lichvannien.giapha.ui.upstream.UpstreamMissing
+import com.lichvannien.giapha.ui.upstream.UpstreamVanKhanTab
 import com.lichvannien.giapha.ui.wallpaper.WallpaperScreen
 import com.lichvannien.giapha.ui.wallpaper.WallpaperTemplatesScreen
 import com.lichvannien.giapha.ui.wallpaper.WallpaperViewModel
+import com.lichviet.offline.AppViewModel
+import com.lichviet.offline.data.ContentRepository
+import com.lichviet.offline.ui.ProfileScreen
+import com.lichviet.offline.ui.giatien.MemberDetailScreen
+import com.lichviet.offline.ui.giatien.MemberFormScreen
+import com.lichviet.offline.ui.giatien.TranhPhaDoScreen
+import com.lichviet.offline.ui.vankhan.ClassicalDetailScreen
+import com.lichviet.offline.ui.vankhan.GuideDetailScreen
+import com.lichviet.offline.ui.vankhan.ModernPrayerScreen
 import java.time.LocalDate
 
 private data class BottomDestination(
@@ -104,10 +111,12 @@ fun AppNavHost(
     val factory = remember(container) {
         AppViewModelFactory(container, context.applicationContext)
     }
+    val legacyVm: AppViewModel = viewModel()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val darkTheme = LocalDarkTheme.current
-    var familyTreeRequest by remember { mutableStateOf(0) }
+    var vanKhanSubTab by rememberSaveable { mutableStateOf(0) }
+    var giaTienSubTab by rememberSaveable { mutableStateOf(0) }
 
     LaunchedEffect(deepLinkRoute) {
         val route = deepLinkRoute ?: return@LaunchedEffect
@@ -177,52 +186,177 @@ fun AppNavHost(
                         onBack = { navController.popBackStack() },
                         onAddEvent = { selected -> navController.navigate(Routes.eventEdit(presetDate = selected)) },
                         onEditEvent = { id -> navController.navigate(Routes.eventEdit(id = id)) },
-                        onOpenPrayer = { id -> navController.navigate(Routes.prayer(id)) },
-                    )
-                }
-
-                composable(Routes.Family) { entry ->
-                    val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                    FamilyTreeScreen(
-                        viewModel = vm,
-                        onOpenMember = { id -> navController.navigate(Routes.member(id)) },
-                        onAdd = { navController.navigate(Routes.memberEdit()) },
-                        onOpenEvents = { navigateTab(Routes.Events) },
-                        onOpenEvent = { id -> navController.navigate(Routes.event(id)) },
-                        openTreeRequest = familyTreeRequest,
-                    )
-                }
-
-                composable(
-                    route = Routes.Member,
-                    arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
-                ) { entry ->
-                    val id = entry.arguments?.getString("memberId").orEmpty()
-                    val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                    MemberDetailScreen(
-                        memberId = id,
-                        viewModel = vm,
-                        onBack = { navController.popBackStack() },
-                        onEdit = { navController.navigate(Routes.memberEdit(id)) },
-                        onOpenMember = { otherId -> navController.navigate(Routes.member(otherId)) },
-                        onViewInTree = {
-                            familyTreeRequest += 1
-                            navController.popBackStack()
+                        onOpenPrayer = { suggestionId ->
+                            navController.navigate(
+                                Routes.giaTienPrayer(modernPrayerForSuggestion(suggestionId)),
+                            )
                         },
                     )
                 }
 
+                composable(Routes.Family) {
+                    UpstreamGiaTienTab(
+                        vm = legacyVm,
+                        subTab = giaTienSubTab,
+                        onSubTabChange = { giaTienSubTab = it },
+                        onOpenModernPrayer = { prayerId, ancestor ->
+                            vanKhanSubTab = 0
+                            navController.navigate(Routes.giaTienPrayer(prayerId, ancestor))
+                        },
+                        onOpenMemberDetail = { id -> navController.navigate(Routes.giaTienMember(id)) },
+                        onOpenMemberForm = { memberId, parentId, spouseOfId, addAncestor ->
+                            navController.navigate(
+                                Routes.giaTienMemberForm(memberId, parentId, spouseOfId, addAncestor),
+                            )
+                        },
+                        onOpenTranh = { navController.navigate(Routes.GiaTienTranh) },
+                        onOpenProfile = { navController.navigate(Routes.GiaTienProfile) },
+                    )
+                }
+
                 composable(
-                    route = Routes.MemberEdit,
+                    route = Routes.GiaTienMember,
                     arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
                 ) { entry ->
-                    val id = entry.arguments?.getString("memberId")?.takeUnless { it == "new" }
-                    val vm: FamilyViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                    MemberEditorScreen(
-                        memberId = id,
-                        viewModel = vm,
-                        onBack = { navController.popBackStack() },
-                    )
+                    val memberId = entry.arguments?.getString("memberId").orEmpty()
+                    UpstreamDetailScreen {
+                        MemberDetailScreen(
+                            vm = legacyVm,
+                            memberId = memberId,
+                            onBack = { navController.popBackStack() },
+                            onOpenPrayer = { prayerId, ancestor ->
+                                vanKhanSubTab = 0
+                                navController.navigate(Routes.giaTienPrayer(prayerId, ancestor))
+                            },
+                            onEdit = { id -> navController.navigate(Routes.giaTienMemberForm(memberId = id)) },
+                            onAddMember = { parentId, spouseOfId ->
+                                navController.navigate(
+                                    Routes.giaTienMemberForm(parentId = parentId, spouseOfId = spouseOfId),
+                                )
+                            },
+                            onOpenTranh = { navController.navigate(Routes.GiaTienTranh) },
+                        )
+                    }
+                }
+
+                composable(
+                    route = Routes.GiaTienMemberForm,
+                    arguments = listOf(
+                        navArgument("memberId") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("parentId") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("spouseOfId") { type = NavType.StringType; defaultValue = "" },
+                        navArgument("addAncestor") { type = NavType.StringType; defaultValue = "false" },
+                    ),
+                ) { entry ->
+                    val memberId = entry.arguments?.getString("memberId")?.takeIf { it.isNotBlank() }
+                    val parentId = entry.arguments?.getString("parentId")?.takeIf { it.isNotBlank() }
+                    val spouseOfId = entry.arguments?.getString("spouseOfId")?.takeIf { it.isNotBlank() }
+                    val addAncestor = entry.arguments?.getString("addAncestor") == "true"
+                    UpstreamDetailScreen {
+                        MemberFormScreen(
+                            vm = legacyVm,
+                            memberId = memberId,
+                            parentId = parentId,
+                            spouseOfId = spouseOfId,
+                            addAncestor = addAncestor,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
+
+                composable(Routes.GiaTienTranh) {
+                    UpstreamDetailScreen {
+                        TranhPhaDoScreen(vm = legacyVm, onBack = { navController.popBackStack() })
+                    }
+                }
+
+                composable(Routes.GiaTienProfile) {
+                    UpstreamDetailScreen {
+                        ProfileScreen(vm = legacyVm, onBack = { navController.popBackStack() })
+                    }
+                }
+
+                composable(
+                    route = Routes.GiaTienPrayer,
+                    arguments = listOf(
+                        navArgument("prayerId") { type = NavType.StringType },
+                        navArgument("ancestor") { type = NavType.StringType; defaultValue = "" },
+                    ),
+                ) { entry ->
+                    val prayerId = entry.arguments?.getString("prayerId").orEmpty()
+                    val ancestor = entry.arguments?.getString("ancestor").orEmpty()
+                    val prayer = remember(prayerId) {
+                        ContentRepository.modernPrayers.firstOrNull { it.id == prayerId }
+                    }
+                    UpstreamDetailScreen {
+                        if (prayer != null) {
+                            ModernPrayerScreen(
+                                vm = legacyVm,
+                                prayer = prayer,
+                                ancestor = ancestor,
+                                onBack = { navController.popBackStack() },
+                            )
+                        } else {
+                            UpstreamMissing(
+                                title = "Sớ Khấn",
+                                message = "Không tìm thấy bài văn khấn này.",
+                            ) { navController.popBackStack() }
+                        }
+                    }
+                }
+
+                composable(
+                    route = Routes.GiaTienClassical,
+                    arguments = listOf(navArgument("prayerId") { type = NavType.IntType }),
+                ) { entry ->
+                    val id = entry.arguments?.getInt("prayerId") ?: 0
+                    val prayer = remember(id) {
+                        ContentRepository.classicalPrayers.firstOrNull { it.id == id }
+                    }
+                    UpstreamDetailScreen {
+                        if (prayer != null) {
+                            ClassicalDetailScreen(
+                                vm = legacyVm,
+                                prayer = prayer,
+                                onBack = { navController.popBackStack() },
+                            )
+                        } else {
+                            UpstreamMissing(
+                                title = "Văn khấn cổ",
+                                message = "Không tìm thấy bài văn khấn này.",
+                            ) { navController.popBackStack() }
+                        }
+                    }
+                }
+
+                composable(
+                    route = Routes.GiaTienGuide,
+                    arguments = listOf(
+                        navArgument("groupId") { type = NavType.StringType },
+                        navArgument("index") { type = NavType.IntType },
+                    ),
+                ) { entry ->
+                    val groupId = entry.arguments?.getString("groupId").orEmpty()
+                    val index = entry.arguments?.getInt("index") ?: 0
+                    val group = remember(groupId) {
+                        ContentRepository.guideGroups.firstOrNull { it.id == groupId }
+                    }
+                    val article = group?.articles?.getOrNull(index)
+                    UpstreamDetailScreen {
+                        if (group != null && article != null) {
+                            GuideDetailScreen(
+                                vm = legacyVm,
+                                group = group,
+                                article = article,
+                                onBack = { navController.popBackStack() },
+                            )
+                        } else {
+                            UpstreamMissing(
+                                title = "Phong tục",
+                                message = "Không tìm thấy bài hướng dẫn này.",
+                            ) { navController.popBackStack() }
+                        }
+                    }
                 }
 
                 composable(Routes.Events) { entry ->
@@ -268,24 +402,21 @@ fun AppNavHost(
                     )
                 }
 
-                composable(Routes.Prayers) { entry ->
-                    val vm: PrayerViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                    PrayerListScreen(
-                        viewModel = vm,
-                        onOpenPrayer = { id -> navController.navigate(Routes.prayer(id)) },
-                    )
-                }
-
-                composable(
-                    route = Routes.PrayerDetail,
-                    arguments = listOf(navArgument("prayerId") { type = NavType.StringType }),
-                ) { entry ->
-                    val id = entry.arguments?.getString("prayerId").orEmpty()
-                    val vm: PrayerViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
-                    PrayerDetailScreen(
-                        prayerId = id,
-                        viewModel = vm,
-                        onBack = { navController.popBackStack() },
+                composable(Routes.Prayers) {
+                    UpstreamVanKhanTab(
+                        vm = legacyVm,
+                        subTab = vanKhanSubTab,
+                        onSubTabChange = { vanKhanSubTab = it },
+                        onOpenModernPrayer = { prayerId, ancestor ->
+                            navController.navigate(Routes.giaTienPrayer(prayerId, ancestor))
+                        },
+                        onOpenClassical = { id ->
+                            navController.navigate(Routes.giaTienClassical(id))
+                        },
+                        onOpenGuide = { groupId, index ->
+                            navController.navigate(Routes.giaTienGuide(groupId, index))
+                        },
+                        onOpenProfile = { navController.navigate(Routes.GiaTienProfile) },
                     )
                 }
 
@@ -351,6 +482,14 @@ fun AppNavHost(
             }
         }
     }
+}
+
+/** Maps the calendar's daily prayer suggestion to a modern prayer of the imported library. */
+private fun modernPrayerForSuggestion(suggestionId: String): String = when (suggestionId) {
+    "tet-nguyen-dan", "ong-cong-ong-tao" -> "khan-giao-thua-tet"
+    "mung-mot", "ram-thang-gieng", "ram" -> "khan-ram-mung-1"
+    "vu-lan" -> "khan-le-tiet-trong-nam"
+    else -> "khan-cung-gio"
 }
 
 @Composable
