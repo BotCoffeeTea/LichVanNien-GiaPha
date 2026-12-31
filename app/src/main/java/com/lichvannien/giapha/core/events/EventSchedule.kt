@@ -38,7 +38,8 @@ object EventSchedule {
                 val base = event.lunarDate ?: return false
                 val lunar = LunarCalendar.solarToLunar(date)
                 if (event.repeatRule == RepeatRule.ANNUAL) {
-                    base.month == lunar.month && base.day == lunar.day
+                    // Annual lunar events are observed in the regular month, matching nextOccurrence.
+                    !lunar.isLeapMonth && base.month == lunar.month && base.day == lunar.day
                 } else {
                     base == lunar
                 }

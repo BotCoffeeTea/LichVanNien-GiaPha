@@ -1,5 +1,6 @@
 package com.lichvannien.giapha.core.events
 
+import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.calendar.LunarDate
 import com.lichvannien.giapha.data.model.CalendarType
 import com.lichvannien.giapha.data.model.Event
@@ -114,5 +115,37 @@ class EventScheduleTest {
         val now = Instant.parse("2026-03-10T03:00:00Z") // 10:00 in Vietnam
         val next = EventSchedule.nextReminderInstant(event, now, zone)
         assertEquals(Instant.parse("2027-03-10T01:00:00Z"), next)
+    }
+
+    @Test
+    fun annualLunarEvent_happensOnceInLeapYearInTheRegularMonth() {
+        val event = Event(
+            id = "gio",
+            title = "Giỗ",
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2020, 2, 11, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val regular = LunarCalendar.lunarToSolar(LunarDate(2023, 2, 11, false))
+        val leapDate = LocalDate.of(2023, 4, 1) // lunar 2023 month 2 (leap) day 11
+        assertTrue(LunarCalendar.solarToLunar(leapDate).isLeapMonth)
+        assertTrue(EventSchedule.occursOn(event, regular))
+        assertTrue(!EventSchedule.occursOn(event, leapDate))
+        assertEquals(regular, EventSchedule.nextOccurrence(event, LocalDate.of(2023, 1, 1), zone))
+    }
+
+    @Test
+    fun oneTimeLunarEventInLeapMonth_onlyMatchesThatLeapMonth() {
+        val event = Event(
+            id = "le",
+            title = "Lễ nhuận",
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2023, 2, 11, true),
+            repeatRule = RepeatRule.NONE,
+        )
+        val leapDate = LocalDate.of(2023, 4, 1)
+        val regular = LunarCalendar.lunarToSolar(LunarDate(2023, 2, 11, false))
+        assertTrue(EventSchedule.occursOn(event, leapDate))
+        assertTrue(!EventSchedule.occursOn(event, regular))
     }
 }
