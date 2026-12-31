@@ -134,10 +134,10 @@ object WallpaperRenderer {
         monthLineBaseline = 705f,
         plaque = false,
         plaqueCenterY = 0f,
-        headingsBaseline = 900f,
-        numbersBaseline = 1095f,
+        headingsBaseline = 880f,
+        numbersBaseline = 1075f,
         numbersSize = 210f,
-        monthsBaseline = 1160f,
+        monthsBaseline = 1140f,
         hoursBaseline1 = 1248f,
         hoursBaseline2 = 1298f,
         navyCenterY = 1451f,
@@ -167,7 +167,7 @@ object WallpaperRenderer {
         val canvas = Canvas(bitmap)
         canvas.scale(width / 1080f, height / 2400f)
         val colors = palette(template)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.FILTER_BITMAP_FLAG)
         val layout = if (template == WallpaperTemplate.GIAY_DO) rasterLayout else vectorLayout
 
         drawArtwork(context, canvas, paint, template)

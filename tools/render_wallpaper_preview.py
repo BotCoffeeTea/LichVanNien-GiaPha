@@ -66,7 +66,7 @@ SVG_LAYOUT = dict(
     brand=True, ornament=False, brand_baseline=232, ornament_y=174,
     month_line=705,
     plaque=False, plaque_center=0,
-    headings=900, numbers=1095, numbers_size=210, months=1160,
+    headings=880, numbers=1075, numbers_size=210, months=1140,
     hours1=1248, hours2=1298,
     navy_center=1451, left_panel_center=283, right_panel_center=797,
     left_col=298, right_col=788,
