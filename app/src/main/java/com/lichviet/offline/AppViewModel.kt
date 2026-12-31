@@ -127,6 +127,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             .putString("lv_notify_days_pref", JSONArray(days).toString())
             .putString("lv_notify_days_pref_hour", hour)
             .apply()
+        ReminderScheduler.schedule(getApplication(), hour)
     }
 
     /* ------------------------------ Sổ Giỗ ------------------------------ */

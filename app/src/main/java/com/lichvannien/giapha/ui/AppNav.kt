@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -67,6 +68,7 @@ import com.lichvannien.giapha.ui.settings.SettingsViewModel
 import com.lichvannien.giapha.ui.theme.DarkSecondaryText
 import com.lichvannien.giapha.ui.theme.LocalDarkTheme
 import com.lichvannien.giapha.ui.theme.NavyBlue
+import com.lichvannien.giapha.ui.theme.findActivity
 import com.lichvannien.giapha.ui.upstream.UpstreamDetailScreen
 import com.lichvannien.giapha.ui.upstream.UpstreamGiaTienTab
 import com.lichvannien.giapha.ui.upstream.UpstreamMissing
@@ -111,7 +113,6 @@ fun AppNavHost(
     val factory = remember(container) {
         AppViewModelFactory(container, context.applicationContext)
     }
-    val legacyVm: AppViewModel = viewModel()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val darkTheme = LocalDarkTheme.current
@@ -195,6 +196,7 @@ fun AppNavHost(
                 }
 
                 composable(Routes.Family) {
+                    val legacyVm = rememberLegacyViewModel()
                     UpstreamGiaTienTab(
                         vm = legacyVm,
                         subTab = giaTienSubTab,
@@ -219,6 +221,7 @@ fun AppNavHost(
                     arguments = listOf(navArgument("memberId") { type = NavType.StringType }),
                 ) { entry ->
                     val memberId = entry.arguments?.getString("memberId").orEmpty()
+                    val legacyVm = rememberLegacyViewModel()
                     UpstreamDetailScreen {
                         MemberDetailScreen(
                             vm = legacyVm,
@@ -252,6 +255,7 @@ fun AppNavHost(
                     val parentId = entry.arguments?.getString("parentId")?.takeIf { it.isNotBlank() }
                     val spouseOfId = entry.arguments?.getString("spouseOfId")?.takeIf { it.isNotBlank() }
                     val addAncestor = entry.arguments?.getString("addAncestor") == "true"
+                    val legacyVm = rememberLegacyViewModel()
                     UpstreamDetailScreen {
                         MemberFormScreen(
                             vm = legacyVm,
@@ -265,12 +269,14 @@ fun AppNavHost(
                 }
 
                 composable(Routes.GiaTienTranh) {
+                    val legacyVm = rememberLegacyViewModel()
                     UpstreamDetailScreen {
                         TranhPhaDoScreen(vm = legacyVm, onBack = { navController.popBackStack() })
                     }
                 }
 
                 composable(Routes.GiaTienProfile) {
+                    val legacyVm = rememberLegacyViewModel()
                     UpstreamDetailScreen {
                         ProfileScreen(vm = legacyVm, onBack = { navController.popBackStack() })
                     }
@@ -285,6 +291,7 @@ fun AppNavHost(
                 ) { entry ->
                     val prayerId = entry.arguments?.getString("prayerId").orEmpty()
                     val ancestor = entry.arguments?.getString("ancestor").orEmpty()
+                    val legacyVm = rememberLegacyViewModel()
                     val prayer = remember(prayerId) {
                         ContentRepository.modernPrayers.firstOrNull { it.id == prayerId }
                     }
@@ -310,6 +317,7 @@ fun AppNavHost(
                     arguments = listOf(navArgument("prayerId") { type = NavType.IntType }),
                 ) { entry ->
                     val id = entry.arguments?.getInt("prayerId") ?: 0
+                    val legacyVm = rememberLegacyViewModel()
                     val prayer = remember(id) {
                         ContentRepository.classicalPrayers.firstOrNull { it.id == id }
                     }
@@ -338,6 +346,7 @@ fun AppNavHost(
                 ) { entry ->
                     val groupId = entry.arguments?.getString("groupId").orEmpty()
                     val index = entry.arguments?.getInt("index") ?: 0
+                    val legacyVm = rememberLegacyViewModel()
                     val group = remember(groupId) {
                         ContentRepository.guideGroups.firstOrNull { it.id == groupId }
                     }
@@ -403,6 +412,7 @@ fun AppNavHost(
                 }
 
                 composable(Routes.Prayers) {
+                    val legacyVm = rememberLegacyViewModel()
                     UpstreamVanKhanTab(
                         vm = legacyVm,
                         subTab = vanKhanSubTab,
@@ -490,6 +500,21 @@ private fun modernPrayerForSuggestion(suggestionId: String): String = when (sugg
     "mung-mot", "ram-thang-gieng", "ram" -> "khan-ram-mung-1"
     "vu-lan" -> "khan-le-tiet-trong-nam"
     else -> "khan-cung-gio"
+}
+
+/**
+ * The imported Văn Khấn / Gia Tiên view model is created only when one of their screens opens and
+ * is shared through the activity store, so app launch does not parse their content assets.
+ */
+@Composable
+private fun rememberLegacyViewModel(): AppViewModel {
+    val context = LocalContext.current
+    val owner = remember(context) { context.findActivity() as? ViewModelStoreOwner }
+    return if (owner != null) {
+        viewModel(viewModelStoreOwner = owner)
+    } else {
+        viewModel()
+    }
 }
 
 @Composable

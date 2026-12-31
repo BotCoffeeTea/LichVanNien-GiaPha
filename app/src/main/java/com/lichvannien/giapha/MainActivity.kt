@@ -54,17 +54,20 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Notification taps carry either a wallpaper request or an event id. The extras are consumed
-     * so a configuration change does not open the same screen again.
+     * Notification taps carry a wallpaper request, an event id or a request to open the Gia Tiên
+     * tab. The extras are consumed so a configuration change does not open the same screen again.
      */
     private fun routeFromIntent(intent: Intent?): String? {
         if (intent == null) return null
         val openWallpaper = intent.getBooleanExtra(EXTRA_OPEN_WALLPAPER, false)
+        val openFamily = intent.getBooleanExtra(EXTRA_OPEN_FAMILY, false)
         val eventId = intent.getStringExtra(EXTRA_EVENT_ID)
         intent.removeExtra(EXTRA_OPEN_WALLPAPER)
+        intent.removeExtra(EXTRA_OPEN_FAMILY)
         intent.removeExtra(EXTRA_EVENT_ID)
         return when {
             openWallpaper -> Routes.Wallpaper
+            openFamily -> Routes.Family
             !eventId.isNullOrBlank() -> Routes.event(eventId)
             else -> null
         }
@@ -90,6 +93,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN_WALLPAPER = "openWallpaper"
+        const val EXTRA_OPEN_FAMILY = "openFamily"
         const val EXTRA_EVENT_ID = "eventId"
     }
 }

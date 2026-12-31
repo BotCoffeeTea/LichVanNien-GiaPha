@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.lichvannien.giapha.MainActivity
+import com.lichvannien.giapha.R
 import com.lichviet.offline.data.AnniversaryItem
 import com.lichviet.offline.data.GiaPhaHelpers
 import com.lichviet.offline.data.JsonFileStore
@@ -113,13 +114,16 @@ class GiReminderReceiver : BroadcastReceiver() {
             ).apply { description = "Nhắc trước ngày giỗ Gia Tiên" }
             manager.createNotificationChannel(channel)
         }
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(MainActivity.EXTRA_OPEN_FAMILY, true)
+        }
         val pending = PendingIntent.getActivity(
             context, id, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
