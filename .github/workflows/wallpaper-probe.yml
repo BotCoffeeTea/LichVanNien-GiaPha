@@ -22,15 +22,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow numpy
-      - name: Install Noto fonts
-        run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
+      - name: Install Noto fonts and SVG renderer
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-core librsvg2-bin
       - run: python tools/probe_wallpaper.py > design/previews/wallpaper-geometry.txt && cat design/previews/wallpaper-geometry.txt
       - run: python tools/render_wallpaper_preview.py
       - name: Commit previews
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add design/previews/wallpaper-giay-do-layout-preview.jpg \
+          git add design/previews/wallpaper-*-layout-preview.jpg \
             design/previews/giay-do-template-decoded.jpg \
             design/previews/wallpaper-geometry.txt
           if git diff --cached --quiet; then
