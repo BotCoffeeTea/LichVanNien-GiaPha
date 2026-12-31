@@ -103,30 +103,30 @@ object WallpaperRenderer {
         textCentered(canvas, dayInfo.weekday, 540f, 765f, 48f, colors.cream, true, paint, serif = true)
 
         // Solar and lunar date panel.
-        textCentered(canvas, "DƯƠNG LỊCH", 292f, 1050f, 34f, colors.ink, true, paint, serif = true)
-        textCentered(canvas, "ÂM LỊCH", 788f, 1050f, 34f, colors.ink, true, paint, serif = true)
-        textCentered(canvas, dayInfo.date.dayOfMonth.toString(), 292f, 1125f, 150f, colors.red, true, paint, serif = true)
-        textCentered(canvas, dayInfo.lunar.day.toString(), 788f, 1125f, 150f, colors.ink, true, paint, serif = true)
+        textCentered(canvas, "DƯƠNG LỊCH", 292f, 1010f, 32f, colors.ink, true, paint, serif = true)
+        textCentered(canvas, "ÂM LỊCH", 788f, 1010f, 32f, colors.ink, true, paint, serif = true)
+        textCentered(canvas, dayInfo.date.dayOfMonth.toString(), 292f, 1140f, 125f, colors.red, true, paint, serif = true)
+        textCentered(canvas, dayInfo.lunar.day.toString(), 788f, 1140f, 125f, colors.ink, true, paint, serif = true)
         textCentered(
             canvas,
             "Tháng ${dayInfo.date.monthValue} - ${dayInfo.date.year}",
             292f,
-            1180f,
-            31f,
+            1200f,
+            29f,
             colors.muted,
             true,
             paint,
             serif = true,
         )
         val lunarMonth = "Tháng ${dayInfo.lunar.month}${if (dayInfo.lunar.isLeapMonth) " nhuận" else ""} - ${dayInfo.lunar.year}"
-        textCentered(canvas, lunarMonth, 788f, 1180f, 30f, colors.muted, true, paint, serif = true)
+        textCentered(canvas, lunarMonth, 788f, 1200f, 28f, colors.muted, true, paint, serif = true)
 
         val hours = dayInfo.auspiciousHours.take(6).map { hour ->
             val end = if (hour.endHour == 0) "00" else "%02d".format(hour.endHour)
             "${hour.branch} (${hour.startHour.toString().padStart(2, '0')}-${end}h)"
         }
-        textCentered(canvas, hours.take(3).joinToString("   "), 540f, 1250f, 27f, colors.ink, false, paint)
-        textCentered(canvas, hours.drop(3).joinToString("   "), 540f, 1310f, 27f, colors.ink, false, paint)
+        textCentered(canvas, hours.take(3).joinToString("   "), 540f, 1260f, 25f, colors.ink, false, paint)
+        textCentered(canvas, hours.drop(3).joinToString("   "), 540f, 1310f, 25f, colors.ink, false, paint)
 
         // Upcoming family events: three rows, populated from EventRepository.
         textCentered(canvas, "Sự Kiện Sắp Tới", 283f, 1435f, 32f, colors.cream, true, paint, serif = true)
