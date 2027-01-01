@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53108374055, commit `84e578a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 19s job).
+- Run 53107849677, commit `ee2987e` — PASS (4m 44s job); day-rollover UI refresh and weekday formatting test.
 - Run 53102563320, commit `470800b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 48s job).
 - Run 53102014781, commit `8fb6362` — PASS (4m 19s job).
 - Run 53098422288, commit `4fc10fb` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 22s job); lock-screen bar refresh on giỗ edits.
@@ -19,7 +21,8 @@
 - Previous verified code commit: 39435d6 (run 53017152706) — PASS after the Văn Khấn/Gia Tiên import.
 
 ## JVM unit tests currently in `app/src/test`
-- `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest`, `PrayerSuggestionTest`.
+- `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
+  title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest`.
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
   events in leap years matching only the regular month, one-time leap-month events matching that month).
 - `core/family`: removed with the old Gia Phả feature.
@@ -51,4 +54,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53102563320 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53108374055 on a real Android 13 device and follow `docs/BACKLOG.md`.

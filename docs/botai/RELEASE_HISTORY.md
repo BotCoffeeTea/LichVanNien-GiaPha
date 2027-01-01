@@ -17,6 +17,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Daily lock-screen refresh fix | `223dac7` | Midnight AlarmManager alarm with direct render, shared daily updater, resume/boot catch-up, refresh rules tests |
 | Lock-screen calendar bar (from Lich Việt Offline) | `d24cdbc`, `4fc10fb` | Ongoing silent public notification with lunar/solar bar and countdown; shared midnight alarm; refresh on boot/unlock/edits |
 | Lock-screen hardening | `8fb6362`, `470800b` | Unlock receiver lives for the activity lifetime; permission-grant refresh; Mùng 1/Rằm countdown fallback |
+| Day-rollover UI fixes | `ee2987e`, `84e578a` | `rememberToday` refresh on calendar/events, wallpaper preview by date, Chủ Nhật capitalization |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53102563320 for `470800b` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53108374055 for `84e578a` (recorded in `TEST_REPORT.md`).

@@ -36,3 +36,4 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Văn khấn gợi ý từ Lịch**: trong Chi tiết ngày bấm thẻ văn khấn gợi ý, xác nhận mở đúng bài sớ khấn tương ứng.
 - [ ] **Giao diện**: đổi Sáng/Tối/Theo hệ thống, khởi động lại app vẫn giữ lựa chọn; nền giấy chỉ ở chế độ Sáng.
 - [ ] **Dữ liệu**: thêm/sửa/xóa thành viên, sự kiện và khởi động lại app vẫn còn nguyên; không có dữ liệu tự bịa thêm.
+- [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.
