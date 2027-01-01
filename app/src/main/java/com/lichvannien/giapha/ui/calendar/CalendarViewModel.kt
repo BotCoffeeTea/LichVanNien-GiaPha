@@ -2,11 +2,16 @@ package com.lichvannien.giapha.ui.calendar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lichvannien.giapha.core.calendar.AnniversaryEntry
 import com.lichvannien.giapha.core.calendar.DayInfo
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.calendar.Holiday
+import com.lichvannien.giapha.core.calendar.MonthObservances
+import com.lichvannien.giapha.core.calendar.MonthObservancesBuilder
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.GioBookData
+import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.model.Event
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -18,8 +23,14 @@ data class UpcomingEvent(val event: Event, val date: LocalDate)
 class CalendarViewModel(
     private val dayInfoProvider: DayInfoProvider,
     private val eventRepository: EventRepository,
+    private val gioBookRepository: GioBookRepository,
 ) : ViewModel() {
     val events: StateFlow<List<Event>> = eventRepository.events
+    val gioBook: StateFlow<GioBookData> = gioBookRepository.data
+
+    init {
+        viewModelScope.launch { gioBookRepository.refresh() }
+    }
 
     fun dayInfo(date: LocalDate): DayInfo = dayInfoProvider.dayInfo(date)
 
@@ -48,7 +59,23 @@ class CalendarViewModel(
         }
     }
 
+    fun observancesForMonth(month: YearMonth): MonthObservances {
+        val gio = gioBookRepository.data.value
+        return MonthObservancesBuilder.build(
+            month = month,
+            holidays = dayInfoProvider.holidaysInMonth(month.year, month.monthValue),
+            events = eventRepository.events.value,
+            anniversaries = gio.items.map {
+                AnniversaryEntry(it.title, it.lunarDay, it.lunarMonth)
+            },
+            giReminderHour = gio.reminderHour,
+        )
+    }
+
     fun refresh() {
-        viewModelScope.launch { eventRepository.refresh() }
+        viewModelScope.launch {
+            eventRepository.refresh()
+            gioBookRepository.refresh()
+        }
     }
 }

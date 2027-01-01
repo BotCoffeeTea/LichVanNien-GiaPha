@@ -16,7 +16,11 @@ class AppViewModelFactory(
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when {
         modelClass.isAssignableFrom(CalendarViewModel::class.java) ->
-            CalendarViewModel(container.dayInfoProvider, container.eventRepository) as T
+            CalendarViewModel(
+                container.dayInfoProvider,
+                container.eventRepository,
+                container.gioBookRepository,
+            ) as T
 
         modelClass.isAssignableFrom(EventsViewModel::class.java) ->
             EventsViewModel(container.eventRepository, container.reminderScheduler, app) as T

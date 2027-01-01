@@ -1,0 +1,144 @@
+package com.lichvannien.giapha.core.calendar
+
+import com.lichvannien.giapha.core.events.EventSchedule
+import com.lichvannien.giapha.data.model.Event
+import java.time.LocalDate
+import java.time.YearMonth
+
+enum class ObservanceKind(val label: String) {
+    HOLIDAY("Ngày lễ"),
+    EVENT("Sự kiện"),
+    GI("Ngày giỗ"),
+}
+
+data class ObservanceItem(
+    val title: String,
+    val kind: ObservanceKind,
+    val reminder: String? = null,
+)
+
+data class ObservanceDay(
+    val date: LocalDate,
+    val weekday: String,
+    val lunarDay: Int,
+    val lunarMonth: Int,
+    val lunarLeap: Boolean,
+    val dayCanChi: String,
+    val items: List<ObservanceItem>,
+)
+
+data class MonthObservances(
+    val month: YearMonth,
+    val days: List<ObservanceDay>,
+    val holidayCount: Int,
+    val eventCount: Int,
+    val giCount: Int,
+) {
+    val isEmpty: Boolean get() = days.isEmpty()
+}
+
+/** A lunar anniversary from Sổ Giỗ observed once a year on its lunar day and month. */
+data class AnniversaryEntry(
+    val title: String,
+    val lunarDay: Int,
+    val lunarMonth: Int,
+)
+
+/** Builds the grouped monthly list of holidays, app events and Sổ Giỗ anniversaries. */
+object MonthObservancesBuilder {
+    fun build(
+        month: YearMonth,
+        holidays: Map<LocalDate, List<Holiday>>,
+        events: List<Event>,
+        anniversaries: List<AnniversaryEntry> = emptyList(),
+        giReminderHour: String? = null,
+    ): MonthObservances {
+        val itemsByDate = sortedMapOf<LocalDate, MutableList<ObservanceItem>>()
+
+        holidays.forEach { (date, list) ->
+            if (YearMonth.from(date) != month) return@forEach
+            list.forEach { holiday ->
+                itemsByDate.getOrPut(date) { mutableListOf() }
+                    .add(ObservanceItem(holiday.name, ObservanceKind.HOLIDAY))
+            }
+        }
+
+        val enabledEvents = events.filter { it.enabled }
+        if (enabledEvents.isNotEmpty()) {
+            (1..month.lengthOfMonth()).forEach { day ->
+                val date = LocalDate.of(month.year, month.monthValue, day)
+                enabledEvents.forEach { event ->
+                    if (EventSchedule.occursOn(event, date)) {
+                        itemsByDate.getOrPut(date) { mutableListOf() }
+                            .add(ObservanceItem(event.title, ObservanceKind.EVENT, event.reminderLabel))
+                    }
+                }
+            }
+        }
+
+        val reminder = giReminderHour?.trim()?.takeIf { it.isNotBlank() }?.let { "Nhắc lúc $it" }
+        anniversariesByDate(month, anniversaries).forEach { (date, list) ->
+            list.forEach { entry ->
+                itemsByDate.getOrPut(date) { mutableListOf() }
+                    .add(
+                        ObservanceItem(
+                            title = entry.title.trim().ifBlank { "Ngày giỗ" },
+                            kind = ObservanceKind.GI,
+                            reminder = reminder,
+                        ),
+                    )
+            }
+        }
+
+        val days = itemsByDate.map { (date, items) ->
+            val lunar = LunarCalendar.solarToLunar(date)
+            ObservanceDay(
+                date = date,
+                weekday = CalendarFormat.weekday(date),
+                lunarDay = lunar.day,
+                lunarMonth = lunar.month,
+                lunarLeap = lunar.isLeapMonth,
+                dayCanChi = LunarCalendar.dayCanChi(date),
+                items = items.sortedWith(compareBy({ it.kind.ordinal }, { it.title })),
+            )
+        }
+        return MonthObservances(
+            month = month,
+            days = days,
+            holidayCount = days.sumOf { day -> day.items.count { it.kind == ObservanceKind.HOLIDAY } },
+            eventCount = days.sumOf { day -> day.items.count { it.kind == ObservanceKind.EVENT } },
+            giCount = days.sumOf { day -> day.items.count { it.kind == ObservanceKind.GI } },
+        )
+    }
+
+    private fun anniversariesByDate(
+        month: YearMonth,
+        entries: List<AnniversaryEntry>,
+    ): Map<LocalDate, List<AnniversaryEntry>> {
+        if (entries.isEmpty()) return emptyMap()
+        val firstLunarYear = LunarCalendar.solarToLunar(month.atDay(1)).year
+        val lastLunarYear = LunarCalendar.solarToLunar(month.atEndOfMonth()).year
+        val years = (minOf(firstLunarYear, lastLunarYear) - 1)..(maxOf(firstLunarYear, lastLunarYear) + 1)
+        val result = linkedMapOf<LocalDate, MutableList<AnniversaryEntry>>()
+        entries.forEach { entry ->
+            if (entry.lunarDay !in 1..30 || entry.lunarMonth !in 1..12) return@forEach
+            val date = years.firstNotNullOfOrNull { year ->
+                resolveAnnual(entry.lunarDay, entry.lunarMonth, year)
+                    ?.takeIf { YearMonth.from(it) == month }
+            } ?: return@forEach
+            result.getOrPut(date) { mutableListOf() }.add(entry)
+        }
+        return result
+    }
+
+    private fun resolveAnnual(lunarDay: Int, lunarMonth: Int, lunarYear: Int): LocalDate? {
+        val direct = runCatching {
+            LunarCalendar.lunarToSolar(LunarDate(lunarYear, lunarMonth, lunarDay, false))
+        }.getOrNull()
+        if (direct != null) return direct
+        if (lunarDay != 30) return null
+        return runCatching {
+            LunarCalendar.lunarToSolar(LunarDate(lunarYear, lunarMonth, 29, false))
+        }.getOrNull()
+    }
+}

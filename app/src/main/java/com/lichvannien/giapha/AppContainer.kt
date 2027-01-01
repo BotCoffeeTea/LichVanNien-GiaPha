@@ -3,6 +3,7 @@ package com.lichvannien.giapha
 import android.content.Context
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.SettingsRepository
 import com.lichvannien.giapha.notification.ReminderScheduler
 import com.lichvannien.giapha.wallpaper.WallpaperService
@@ -15,6 +16,7 @@ class AppContainer(context: Context) {
     val scope = CoroutineScope(SupervisorJob())
     val dayInfoProvider = DayInfoProvider()
     val eventRepository = EventRepository(appContext, scope)
+    val gioBookRepository = GioBookRepository(appContext)
     val settingsRepository = SettingsRepository(appContext)
     val reminderScheduler = ReminderScheduler(appContext, eventRepository)
     val wallpaperService = WallpaperService(appContext, eventRepository, settingsRepository)

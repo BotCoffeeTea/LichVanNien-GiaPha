@@ -57,6 +57,7 @@ import com.lichvannien.giapha.R
 import com.lichvannien.giapha.ui.calendar.CalendarHomeScreen
 import com.lichvannien.giapha.ui.calendar.CalendarViewModel
 import com.lichvannien.giapha.ui.calendar.DayDetailScreen
+import com.lichvannien.giapha.ui.calendar.MonthObservancesScreen
 import com.lichvannien.giapha.ui.events.EventDetailScreen
 import com.lichvannien.giapha.ui.events.EventEditorScreen
 import com.lichvannien.giapha.ui.events.EventsScreen
@@ -87,6 +88,7 @@ import com.lichviet.offline.ui.vankhan.ClassicalDetailScreen
 import com.lichviet.offline.ui.vankhan.GuideDetailScreen
 import com.lichviet.offline.ui.vankhan.ModernPrayerScreen
 import java.time.LocalDate
+import java.time.YearMonth
 
 private data class BottomDestination(
     val route: String,
@@ -169,10 +171,32 @@ fun AppNavHost(
                     CalendarHomeScreen(
                         viewModel = vm,
                         onOpenDay = { date -> navController.navigate(Routes.day(date)) },
+                        onOpenMonthObservances = { month ->
+                            navController.navigate(Routes.monthObservances(month))
+                        },
                         onOpenWallpaper = { navController.navigate(Routes.Wallpaper) },
                         onOpenPrayers = { navigateTab(Routes.Prayers) },
                         onAddEvent = { date -> navController.navigate(Routes.eventEdit(presetDate = date)) },
                         onOpenEvents = { navigateTab(Routes.Events) },
+                    )
+                }
+
+                composable(
+                    route = Routes.MonthObservances,
+                    arguments = listOf(
+                        navArgument("year") { type = NavType.IntType },
+                        navArgument("month") { type = NavType.IntType },
+                    ),
+                ) { entry ->
+                    val year = entry.arguments?.getInt("year") ?: YearMonth.now().year
+                    val month = entry.arguments?.getInt("month") ?: YearMonth.now().monthValue
+                    val initialMonth = runCatching { YearMonth.of(year, month) }.getOrElse { YearMonth.now() }
+                    val vm: CalendarViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
+                    MonthObservancesScreen(
+                        initialMonth = initialMonth,
+                        viewModel = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenDay = { date -> navController.navigate(Routes.day(date)) },
                     )
                 }
 

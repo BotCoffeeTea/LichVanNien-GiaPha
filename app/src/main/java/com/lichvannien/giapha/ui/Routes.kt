@@ -2,10 +2,12 @@ package com.lichvannien.giapha.ui
 
 import android.net.Uri
 import java.time.LocalDate
+import java.time.YearMonth
 
 object Routes {
     const val Calendar = "calendar"
     const val Day = "day/{date}"
+    const val MonthObservances = "calendar/observances/{year}/{month}"
     const val Family = "family"
     const val Events = "events"
     const val EventDetail = "event/{eventId}"
@@ -31,6 +33,9 @@ object Routes {
     val mainRoutes = setOf(Calendar, Family, Events, Prayers, Settings)
 
     fun day(date: LocalDate): String = "day/$date"
+
+    fun monthObservances(month: YearMonth): String =
+        "calendar/observances/${month.year}/${month.monthValue}"
 
     fun event(id: String): String = "event/${Uri.encode(id)}"
 

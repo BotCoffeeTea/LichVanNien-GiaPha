@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -65,6 +66,7 @@ private val latestMonth = YearMonth.of(CALENDAR_MAX_YEAR, 12)
 fun CalendarHomeScreen(
     viewModel: CalendarViewModel,
     onOpenDay: (LocalDate) -> Unit,
+    onOpenMonthObservances: (YearMonth) -> Unit,
     onOpenWallpaper: () -> Unit,
     onOpenPrayers: () -> Unit,
     onAddEvent: (LocalDate) -> Unit,
@@ -179,6 +181,43 @@ fun CalendarHomeScreen(
                             )
                         }
                         Spacer(Modifier.width(4.dp))
+                    }
+                }
+            }
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpenMonthObservances(selectedMonth) },
+                    shape = RoundedCornerShape(13.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Outlined.Event,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = "Lễ & Giỗ trong tháng ${selectedMonth.monthValue}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Xem ngày lễ, sự kiện và ngày giỗ trong tháng",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            Icons.Outlined.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
