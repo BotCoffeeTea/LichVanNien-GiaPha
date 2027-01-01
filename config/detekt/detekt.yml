@@ -1,0 +1,59 @@
+# Detekt configuration for Lịch Vạn Niên & Gia Phả Việt.
+#
+# This is a deliberately small, blocking starting set for the existing codebase: it replaces the
+# default config (buildUponDefaultConfig is off), so only the rules listed here run. Thresholds
+# match the current code size and should be tightened as the codebase is cleaned up; new rules are
+# added here with a reason in the change that introduces them.
+
+build:
+  maxIssues: 0
+
+complexity:
+  Active: true
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 40
+  ComplexCondition:
+    active: true
+    threshold: 6
+  LargeClass:
+    active: true
+    threshold: 800
+  LongMethod:
+    active: true
+    threshold: 450
+  LongParameterList:
+    active: true
+    functionThreshold: 12
+    constructorThreshold: 12
+  NestedBlockDepth:
+    active: true
+    threshold: 6
+  ReturnCount:
+    active: true
+    max: 12
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 30
+    thresholdInClasses: 30
+    thresholdInInterfaces: 15
+    thresholdInObjects: 30
+    thresholdInEnums: 15
+
+potential-bugs:
+  Active: true
+  DuplicateCaseInWhenExpression:
+    active: true
+  EqualsWithHashCodeExist:
+    active: true
+  InvalidRange:
+    active: true
+  RedundantElseInWhen:
+    active: true
+  UnreachableCode:
+    active: true
+
+style:
+  Active: true
+  WildcardImport:
+    active: true

@@ -34,6 +34,49 @@ jobs:
           fi
           exit $status
 
+      - name: Code coverage (JaCoCo)
+        run: |
+          ./gradlew :app:jacocoTestReport --stacktrace
+          python3 - <<'PY'
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          report = pathlib.Path("app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml")
+          if not report.exists():
+              print("coverage: report missing")
+              raise SystemExit(0)
+          root = ET.parse(report).getroot()
+          for counter in root.findall("counter"):
+              kind = counter.get("type")
+              missed = int(counter.get("missed"))
+              covered = int(counter.get("covered"))
+              total = missed + covered
+              percent = (100.0 * covered / total) if total else 0.0
+              print(f"coverage {kind}: {percent:.1f}% ({covered}/{total})")
+          PY
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-coverage-report
+          path: app/build/reports/jacoco/jacocoTestReport
+          if-no-files-found: ignore
+
+      - name: Static analysis (detekt)
+        run: |
+          set +e
+          ./gradlew :app:detekt --stacktrace 2>&1 | tee detekt.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Detekt findings"
+            if [ -f app/build/reports/detekt/detekt.txt ]; then
+              head -n 160 app/build/reports/detekt/detekt.txt
+            fi
+            echo "::endgroup::"
+          fi
+          exit $status
+
       - name: Android lint
         run: |
           set +e
