@@ -54,7 +54,7 @@ fun MemberDetailScreen(
     onEdit: (String) -> Unit,
     onAddMember: (String?, String?) -> Unit,
     onOpenTranh: () -> Unit,
-    onCreateGiReminder: (String, String, Int, Int, (String) -> Unit) -> Unit,
+    onCreateGiReminder: (String, String, Int, Int, Int, (String) -> Unit) -> Unit,
     onCreateBirthdayReminder: (String, String, Int, Int, Int?, (String) -> Unit) -> Unit
 ) {
     val context = LocalContext.current
@@ -76,6 +76,8 @@ fun MemberDetailScreen(
     var showCountdown by remember { mutableStateOf<String?>(null) }
     var giReminderMessage by remember { mutableStateOf<String?>(null) }
     var giReminderSaving by remember { mutableStateOf(false) }
+    var showGiLeadDialog by remember { mutableStateOf(false) }
+    var giLeadDays by remember { mutableStateOf(0) }
     var birthdayReminderMessage by remember { mutableStateOf<String?>(null) }
     var birthdayReminderSaving by remember { mutableStateOf(false) }
 
@@ -200,11 +202,8 @@ fun MemberDetailScreen(
                     val day = member.lunarDeathDay
                     val month = member.lunarDeathMonth
                     if (day != null && month != null && !giReminderSaving) {
-                        giReminderSaving = true
-                        onCreateGiReminder(member.id, member.fullName, day, month) { message ->
-                            giReminderSaving = false
-                            giReminderMessage = message
-                        }
+                        giLeadDays = 0
+                        showGiLeadDialog = true
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -280,6 +279,53 @@ fun MemberDetailScreen(
             title = { Text("Đếm Ngược Giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
             text = { Text(msg) },
             confirmButton = { TextButton(onClick = { showCountdown = null }) { Text("Đóng") } }
+        )
+    }
+
+    if (showGiLeadDialog) {
+        val day = member.lunarDeathDay
+        val month = member.lunarDeathMonth
+        AlertDialog(
+            onDismissRequest = { showGiLeadDialog = false },
+            title = { Text("Tạo nhắc giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text(
+                        "Chọn thời điểm nhắc cho ngày giỗ ${day ?: 0}/${month ?: 0} Âm lịch:",
+                        fontSize = 12.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    listOf(
+                        0 to "Đúng ngày",
+                        1 to "Trước 1 ngày",
+                        3 to "Trước 3 ngày",
+                        7 to "Trước 7 ngày"
+                    ).forEach { (days, label) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable { giLeadDays = days }.padding(vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(if (giLeadDays == days) "◉" else "○", color = if (giLeadDays == days) LvColors.red else LvColors.textSoft)
+                            Spacer(Modifier.width(6.dp))
+                            Text(label, fontSize = 12.sp, fontWeight = if (giLeadDays == days) FontWeight.Bold else FontWeight.Normal)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (day != null && month != null && !giReminderSaving) {
+                        val lead = giLeadDays
+                        showGiLeadDialog = false
+                        giReminderSaving = true
+                        onCreateGiReminder(member.id, member.fullName, day, month, lead) { message ->
+                            giReminderSaving = false
+                            giReminderMessage = message
+                        }
+                    }
+                }) { Text("Tạo nhắc", color = LvColors.red, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { showGiLeadDialog = false }) { Text("Hủy") } }
         )
     }
 

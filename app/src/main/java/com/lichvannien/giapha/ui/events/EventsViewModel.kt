@@ -80,6 +80,7 @@ class EventsViewModel(
         memberName: String,
         lunarDay: Int,
         lunarMonth: Int,
+        leadDays: Int,
         onResult: (String) -> Unit,
     ) {
         viewModelScope.launch {
@@ -93,6 +94,7 @@ class EventsViewModel(
                 reminderHour = gioBookRepository.data.value.reminderHour,
                 existingEvents = eventRepository.events.value,
                 preferredLunarYear = LunarCalendar.solarToLunar(LocalDate.now()).year,
+                leadDays = leadDays,
             )
             if (result == null) {
                 onResult("Không tạo được nhắc giỗ: thiếu tên thành viên hoặc ngày/tháng giỗ không hợp lệ.")

@@ -65,6 +65,7 @@ class GiReminderEventBuilderTest {
             reminderHour = "06:00",
             existingEvents = listOf(existing),
             preferredLunarYear = 2026,
+            leadDays = 3,
         )!!
         assertTrue(result.existed)
         val event = result.event
@@ -75,7 +76,7 @@ class GiReminderEventBuilderTest {
         assertEquals(CalendarType.LUNAR, event.calendarType)
         assertNull(event.solarDate)
         assertEquals(RepeatRule.ANNUAL, event.repeatRule)
-        assertEquals(2, event.leadDays)
+        assertEquals(3, event.leadDays)
         assertEquals(15, event.lunarDate?.day)
         assertEquals(3, event.lunarDate?.month)
         assertEquals(6, event.reminderHour)
@@ -181,6 +182,44 @@ class GiReminderEventBuilderTest {
     }
 
     @Test
+    fun build_appliesChosenLeadDaysAndUpdatesExistingEvent() {
+        val created = GiReminderEventBuilder.build(
+            memberId = "sp-1", memberName = "Nguyễn Văn Tổ", lunarDay = 12, lunarMonth = 8,
+            reminderHour = "06:30", existingEvents = emptyList(), preferredLunarYear = 2026,
+            leadDays = 0,
+        )!!
+        assertEquals(0, created.event.leadDays)
+
+        listOf(1, 3, 7).forEach { lead ->
+            val updated = GiReminderEventBuilder.build(
+                memberId = "sp-1", memberName = "Nguyễn Văn Tổ", lunarDay = 12, lunarMonth = 8,
+                reminderHour = "06:30", existingEvents = listOf(created.event), preferredLunarYear = 2026,
+                leadDays = lead,
+            )!!
+            assertTrue(updated.existed)
+            assertEquals("gi-reminder-sp-1", updated.event.id)
+            assertEquals(lead, updated.event.leadDays)
+        }
+
+        assertEquals(
+            0,
+            GiReminderEventBuilder.build(
+                memberId = "sp-1", memberName = "Nguyễn Văn Tổ", lunarDay = 12, lunarMonth = 8,
+                reminderHour = "06:30", existingEvents = emptyList(), preferredLunarYear = 2026,
+                leadDays = -4,
+            )!!.event.leadDays,
+        )
+        assertEquals(
+            365,
+            GiReminderEventBuilder.build(
+                memberId = "sp-1", memberName = "Nguyễn Văn Tổ", lunarDay = 12, lunarMonth = 8,
+                reminderHour = "06:30", existingEvents = emptyList(), preferredLunarYear = 2026,
+                leadDays = 999,
+            )!!.event.leadDays,
+        )
+    }
+
+    @Test
     fun parseReminderTime_handlesValidAndInvalidValues() {
         assertEquals(6 to 30, GiReminderEventBuilder.parseReminderTime("06:30"))
         assertEquals(23 to 59, GiReminderEventBuilder.parseReminderTime("23:59"))
@@ -197,14 +236,17 @@ class GiReminderEventBuilderTest {
         val createdMessage = GiReminderEventBuilder.message(created)
         assertTrue(createdMessage.contains("Đã tạo nhắc giỗ"))
         assertTrue(createdMessage.contains("Giỗ Nguyễn Văn Tổ"))
+        assertTrue(createdMessage.contains("nhắc đúng ngày lúc 06:30"))
 
         val updated = GiReminderEventBuilder.build(
             memberId = "sp-1", memberName = "Nguyễn Văn Tổ", lunarDay = 12, lunarMonth = 8,
             reminderHour = "06:30", existingEvents = listOf(created.event), preferredLunarYear = 2026,
+            leadDays = 7,
         )!!
         assertTrue(updated.existed)
         val updatedMessage = GiReminderEventBuilder.message(updated)
         assertTrue(updatedMessage.contains("đã tồn tại"))
         assertTrue(updatedMessage.contains("không tạo trùng"))
+        assertTrue(updatedMessage.contains("nhắc trước 7 ngày lúc 06:30"))
     }
 }

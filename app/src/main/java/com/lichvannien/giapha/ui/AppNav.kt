@@ -264,12 +264,13 @@ fun AppNavHost(
                                 )
                             },
                             onOpenTranh = { navController.navigate(Routes.GiaTienTranh) },
-                            onCreateGiReminder = { id, name, lunarDay, lunarMonth, onResult ->
+                            onCreateGiReminder = { id, name, lunarDay, lunarMonth, leadDays, onResult ->
                                 eventsVm.saveGiReminder(
                                     memberId = id,
                                     memberName = name,
                                     lunarDay = lunarDay,
                                     lunarMonth = lunarMonth,
+                                    leadDays = leadDays,
                                     onResult = onResult,
                                 )
                             },

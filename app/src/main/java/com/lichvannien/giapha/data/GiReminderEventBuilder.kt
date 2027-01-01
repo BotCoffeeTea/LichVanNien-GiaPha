@@ -17,6 +17,7 @@ object GiReminderEventBuilder {
     private const val ID_PREFIX = "gi-reminder-"
     private const val FALLBACK_HOUR = 8
     private const val FALLBACK_MINUTE = 0
+    private const val MAX_LEAD_DAYS = 365
 
     fun build(
         memberId: String,
@@ -26,6 +27,7 @@ object GiReminderEventBuilder {
         reminderHour: String,
         existingEvents: List<Event>,
         preferredLunarYear: Int,
+        leadDays: Int = 0,
     ): GiReminderBuildResult? {
         val name = memberName.trim().replace(Regex("\\s+"), " ")
         if (name.isEmpty()) return null
@@ -51,7 +53,7 @@ object GiReminderEventBuilder {
             solarDate = null,
             lunarDate = LunarDate(lunarYear, lunarMonth, lunarDay, false),
             repeatRule = RepeatRule.ANNUAL,
-            leadDays = existing?.leadDays ?: 0,
+            leadDays = leadDays.coerceIn(0, MAX_LEAD_DAYS),
             reminderHour = hour,
             reminderMinute = minute,
             enabled = true,
@@ -72,10 +74,11 @@ object GiReminderEventBuilder {
         val day = event.lunarDate?.day ?: 0
         val month = event.lunarDate?.month ?: 0
         val time = "%02d:%02d".format(event.reminderHour, event.reminderMinute)
+        val whenText = if (event.leadDays > 0) "nhắc trước ${event.leadDays} ngày lúc $time" else "nhắc đúng ngày lúc $time"
         return if (result.existed) {
-            "Nhắc giỗ \"${event.title}\" đã tồn tại trong tab Sự kiện; đã cập nhật ngày $day/$month Âm lịch và giờ nhắc $time, không tạo trùng."
+            "Nhắc giỗ \"${event.title}\" đã tồn tại trong tab Sự kiện; đã cập nhật ngày $day/$month Âm lịch, $whenText, không tạo trùng."
         } else {
-            "Đã tạo nhắc giỗ \"${event.title}\" ($day/$month Âm lịch, nhắc lúc $time) trong tab Sự kiện."
+            "Đã tạo nhắc giỗ \"${event.title}\" ($day/$month Âm lịch, $whenText) trong tab Sự kiện."
         }
     }
 
