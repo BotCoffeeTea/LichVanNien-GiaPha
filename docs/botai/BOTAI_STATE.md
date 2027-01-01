@@ -1,7 +1,7 @@
 # BOTAI State — Lịch Vạn Niên & Gia Phả Việt
 
 - Repository: `BotCoffeeTea/LichVanNien-GiaPha`, branch `design/heritage-modern`
-- Last verified code commit: `84e578a` (CI green: run 53108374055, unit tests + debug APK + Android lint). Earlier verified: `ee2987e` (run 53107849677), `470800b` (run 53102563320), `8fb6362` (run 53102014781).
+- Last verified code commit: `28c0721` (CI green: run 53110829387, unit tests + debug APK + Android lint). Earlier verified: `da80897` (run 53110225609), `84e578a` (run 53108374055), `ee2987e` (run 53107849677).
 - Execution mode: role-based single agent (see `AGENT_REGISTRY.json`); no parallel agents claimed.
 
 ## Current capability map
@@ -17,15 +17,15 @@
 
 ## Quality gates (this cycle)
 - G1 Architecture — PASS with known hybrid styling (TD-1).
-- G2 Functional correctness — PASS by build + unit tests only; annual lunar events match the regular month in leap years; date-dependent screens (Lịch, Sự kiện, chi tiết sự kiện, Ảnh lịch) refresh their "today" when the app resumes on a new day; on-device flows untested (T-07).
+- G2 Functional correctness — PASS by build + unit tests only; annual lunar events match the regular month in leap years; annual 29/2 and lunar day-30 events are marked in the calendar on the same clamped/fallback date used by scheduling and reminders; date-dependent screens refresh their "today" on resume; on-device flows untested (T-07).
 - G3 Security — PASS, FileProvider narrowed, print title escaped, notification permission checked at each notify call; residual notes in `SECURITY_REPORT.md`.
 - G4 Performance — PASS by design change (lazy VM; export bitmaps capped to 12 MP / 12k side); no device measurements (`PERFORMANCE_REPORT.md`).
 - G5 Reliability — daily lock-screen refresh uses a midnight AlarmManager alarm that renders the new wallpaper directly (goAsync) and updates the lock-screen calendar notification, with WorkManager as backup and catch-up on app start/resume, boot, time changes and unlock (receiver registered for the activity lifetime, like upstream); the bar counts down to the nearest event/giỗ/holiday or Mùng 1/Rằm; gi reminder reschedule + file-store read fixed; alarms inexact when exact-alarm permission is denied.
 - G6 Regression — existing unit suites plus new gi/lunar/CSV/bitmap-budget/print/wallpaper-lines/leap-event/daily-refresh-rules/lockscreen-text tests pass in CI.
-- G7 CI/CD — unit tests, debug APK and Android lint (`:app:lintDebug`, text summary in log, report uploaded) succeeded on run 53108374055; lint remains at version-notice warnings only (TD-10).
+- G7 CI/CD — unit tests, debug APK and Android lint (`:app:lintDebug`, text summary in log, report uploaded) succeeded on run 53110829387; lint remains at version-notice warnings only (TD-10).
 - G8 Independent audit — limited: single-agent self-audit; no second agent exists in this environment.
 
 ## Next actions
-1. Install APK from run 53108374055 on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list, including the lock-screen calendar bar and the midnight refresh across two days.
+1. Install APK from run 53110829387 on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list, including the lock-screen calendar bar and the midnight refresh across two days.
 2. Decide whether imported suites keep their gold/red look or are restyled to VHM.
 3. Plan a dedicated dependency/compileSdk upgrade cycle (AGP, Kotlin, Compose BOM, targetSdk 36; TD-10) and add emulator-based UI smoke tests to CI.

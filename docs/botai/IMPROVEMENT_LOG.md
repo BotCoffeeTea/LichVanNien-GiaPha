@@ -21,6 +21,8 @@
 | 17 | 2026-12-31 | Lock-screen countdown now falls back to the next Mùng 1 or Rằm (within ~15 days) when no giỗ, event or public holiday is nearer, matching the upstream countdown | CI green run 53102563320 (`470800b`) |
 | 18 | 2026-12-31 | Day-rollover UI fix: screens remembered their start date, so after midnight in a backgrounded app the calendar still highlighted yesterday and events kept stale next occurrences. Added `rememberToday()` (refreshed on `ON_RESUME`), used it in EventsScreen/EventDetailScreen, refreshed CalendarHomeScreen today and month on resume, capitalised "Chủ Nhật" consistently and covered weekday/solarLong in tests | CI green run 53107849677 (`ee2987e`) |
 | 19 | 2026-12-31 | Wallpaper preview now tracks the rendered date and re-renders when the day changes (`rememberToday` + `renderedDate` check) | CI green run 53108374055 (`84e578a`) |
+| 20 | 2026-12-31 | Event matching consistency fix: `occursOn` now uses the same clamped 29/2 date and lunar day-30→29 fallback as `nextOccurrence`, so annual events are marked in the calendar on the day their reminders fire; new tests for both edge cases | CI green run 53110225609 (`da80897`) |
+| 21 | 2026-12-31 | Corrected the Settings data card: Sổ Giỗ/Gia phả export via JSON/CSV in the Gia phả tab, while host events remain local-only (removed the stale "no backup in current source" wording) | CI green run 53110829387 (`28c0721`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.

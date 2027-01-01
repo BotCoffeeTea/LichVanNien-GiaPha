@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53110829387, commit `28c0721` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 10s job).
+- Run 53110225609, commit `da80897` — PASS (4m 30s job); occursOn edge-case fixes and tests.
 - Run 53108374055, commit `84e578a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 19s job).
 - Run 53107849677, commit `ee2987e` — PASS (4m 44s job); day-rollover UI refresh and weekday formatting test.
 - Run 53102563320, commit `470800b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 48s job).
@@ -24,7 +26,8 @@
 - `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
   title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest`.
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
-  events in leap years matching only the regular month, one-time leap-month events matching that month).
+  events in leap years matching only the regular month, one-time leap-month events matching that month,
+  annual 29/2 events matching 28/2 in other years, annual lunar day-30 events matching the day-29 fallback).
 - `core/family`: removed with the old Gia Phả feature.
 - Imported suites: `com.lichviet.offline.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
   honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, CSV round
@@ -54,4 +57,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53108374055 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53110829387 on a real Android 13 device and follow `docs/BACKLOG.md`.
