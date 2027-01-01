@@ -73,6 +73,7 @@ object MonthObservancesBuilder {
 
         val enabledEvents = events.filter { it.enabled }
         val memorialKeysByDate = mutableMapOf<LocalDate, MutableSet<String>>()
+        val reminderIdsByDate = mutableMapOf<LocalDate, MutableSet<String>>()
         if (enabledEvents.isNotEmpty()) {
             (1..month.lengthOfMonth()).forEach { day ->
                 val date = LocalDate.of(month.year, month.monthValue, day)
@@ -81,6 +82,7 @@ object MonthObservancesBuilder {
                         val kind = if (event.kind == EventKind.MEMORIAL) ObservanceKind.GI else ObservanceKind.EVENT
                         itemsByDate.getOrPut(date) { mutableListOf() }
                             .add(ObservanceItem(event.title, kind, event.reminderLabel))
+                        reminderIdsByDate.getOrPut(date) { mutableSetOf() }.add(event.id)
                         if (event.kind == EventKind.MEMORIAL) {
                             memorialKeysByDate.getOrPut(date) { mutableSetOf() }.add(GiTitle.key(event.title))
                         }
@@ -89,14 +91,14 @@ object MonthObservancesBuilder {
             }
         }
 
-        val reminderEventIds = enabledEvents.mapTo(mutableSetOf()) { it.id }
-        val visibleAnniversaries = anniversaries.filterNot { entry ->
-            entry.reminderEventId?.let { it in reminderEventIds } == true
-        }
         val reminder = giReminderHour?.trim()?.takeIf { it.isNotBlank() }?.let { "Nhắc lúc $it" }
-        anniversariesByDate(month, visibleAnniversaries).forEach { (date, list) ->
+        anniversariesByDate(month, anniversaries).forEach { (date, list) ->
             val eventKeys = memorialKeysByDate[date].orEmpty()
-            val entries = list.filterNot { GiTitle.key(it.title) in eventKeys }
+            val eventIds = reminderIdsByDate[date].orEmpty()
+            val entries = list.filterNot { entry ->
+                GiTitle.key(entry.title) in eventKeys ||
+                    entry.reminderEventId?.let { it in eventIds } == true
+            }
             entries.forEach { entry ->
                 itemsByDate.getOrPut(date) { mutableListOf() }
                     .add(
@@ -136,25 +138,26 @@ object MonthObservancesBuilder {
         from: LocalDate,
         events: List<Event> = emptyList(),
     ): List<UpcomingAnniversary> {
-        val reminderEventIds = events.filter { it.enabled }.mapTo(mutableSetOf()) { it.id }
+        val reminderDatesById = events
+            .filter { it.enabled }
+            .mapNotNull { event -> EventSchedule.nextOccurrence(event, from)?.let { date -> event.id to date } }
+            .toMap()
         val memorialOccurrences = events
             .filter { it.enabled && it.kind == EventKind.MEMORIAL }
             .mapNotNull { event ->
                 EventSchedule.nextOccurrence(event, from)?.let { date -> date to GiTitle.key(event.title) }
             }
             .toSet()
-        val visible = entries.filterNot { entry ->
-            entry.reminderEventId?.let { it in reminderEventIds } == true
-        }
-        if (visible.isEmpty()) return emptyList()
+        if (entries.isEmpty()) return emptyList()
         val firstLunarYear = LunarCalendar.solarToLunar(from).year
         val years = firstLunarYear..(firstLunarYear + 2)
-        return visible.mapNotNull { entry ->
+        return entries.mapNotNull { entry ->
             if (entry.lunarDay !in 1..30 || entry.lunarMonth !in 1..12) return@mapNotNull null
             val date = years.firstNotNullOfOrNull { year ->
                 resolveAnnual(entry.lunarDay, entry.lunarMonth, year)?.takeIf { !it.isBefore(from) }
             } ?: return@mapNotNull null
             if ((date to GiTitle.key(entry.title)) in memorialOccurrences) return@mapNotNull null
+            if (entry.reminderEventId?.let { reminderDatesById[it] == date } == true) return@mapNotNull null
             UpcomingAnniversary(entry.title.trim().ifBlank { "Ngày giỗ" }, date)
         }.sortedWith(compareBy({ it.date }, { it.title }))
     }

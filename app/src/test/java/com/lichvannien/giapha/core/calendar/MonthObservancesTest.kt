@@ -280,6 +280,55 @@ class MonthObservancesTest {
     }
 
     @Test
+    fun build_keepsBookGiỗWhenItsReminderFellOnAnotherDate() {
+        val reminderId = "gi-reminder-so-gio-gt-55"
+        val event = Event(
+            id = reminderId,
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 2, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val result = MonthObservancesBuilder.build(
+            month = YearMonth.of(2026, 2),
+            holidays = emptyMap(),
+            events = listOf(event),
+            anniversaries = listOf(
+                AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1, reminderEventId = reminderId),
+            ),
+            giReminderHour = "06:00",
+        )
+        assertEquals(2, result.giCount)
+        assertEquals(
+            listOf(LocalDate.of(2026, 2, 17), LocalDate.of(2026, 2, 18)),
+            result.days.map { it.date },
+        )
+    }
+
+    @Test
+    fun upcomingAnniversaries_keepsEntryWhenItsReminderFallsOnAnotherDate() {
+        val reminderId = "gi-reminder-so-gio-gt-55"
+        val event = Event(
+            id = reminderId,
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 2, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val result = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = listOf(
+                AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1, reminderEventId = reminderId),
+            ),
+            from = LocalDate.of(2026, 2, 10),
+            events = listOf(event),
+        )
+        assertEquals(listOf("Giỗ Ông Nội"), result.map { it.title })
+        assertEquals(LocalDate.of(2026, 2, 17), result.single().date)
+    }
+
+    @Test
     fun build_emptyMonthHasZeroCountsAndNoDays() {
         val result = MonthObservancesBuilder.build(
             month = YearMonth.of(2026, 2),
