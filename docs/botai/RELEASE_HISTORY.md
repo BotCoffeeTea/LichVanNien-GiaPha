@@ -27,6 +27,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Monthly holidays, events and giỗ list | `41892a7` | Month screen from the calendar with grouped day cards, lunar/Can Chi lines, type labels and reminder times, summary counts, month navigation, temple empty state and day-detail tap |
 | Gia phả member filters | `4c8b0d4` | Multi-generation I–XII chips, birth-year range, combined search/kind/branch filters, matched count and clear-all |
 | Sổ Giỗ anniversaries in calendar Sắp tới | `f1068c1` | Upcoming lunar anniversaries merged with events and holidays, sorted by date with Ngày giỗ label and day-detail tap |
+| Giỗ reminder from member profile | `7066ba1` | Creates or updates annual lunar Sự kiện from a deceased member's lunar giỗ with real reminder scheduling and existing-event report |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53131890407 for `f1068c1` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53136046486 for `7066ba1` (recorded in `TEST_REPORT.md`).

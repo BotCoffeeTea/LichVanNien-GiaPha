@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53136046486, commit `7066ba1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 09s job); giỗ reminder creation from member profile.
 - Run 53131890407, commit `f1068c1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 39s job); Sổ Giỗ anniversaries in calendar Sắp tới.
 - Run 53129884351, commit `4c8b0d4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 12s job); Gia phả generation and birth-year filters.
 - Run 53128026244, commit `41892a7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 34s job); monthly holidays, events and giỗ list.
@@ -59,7 +60,11 @@
   `wallpaper.WallpaperRefreshRulesTest` (next midnight refresh instant around 00:00–00:01 and due check),
   `core.calendar.LockscreenTextTest` (solar/lunar/Can Chi lines, leap month, countdown formats, nearest
   upcoming picker), and `com.lichvannien.giapha.data.EventBackupTest` (id merge adds, updates, skips
-  duplicate ids, keeps disabled events and fields untouched when nothing is imported).
+  duplicate ids, keeps disabled events and fields untouched when nothing is imported) and
+  `com.lichvannien.giapha.data.GiReminderEventBuilderTest` (annual lunar memorial event with requested
+  time/title/lunar date, existing event update without duplicate preserving note/lead days, stable-id
+  match after rename, valid anchor year for lunar day 30 in a short month, invalid input rejection,
+  reminder time parsing and created/existing messages).
 
 ## Static analysis
 - GitHub Actions runs `:app:lintDebug`; errors fail the build, a compact summary (error/warning counts and
@@ -88,6 +93,9 @@
 - The calendar "Sắp tới" merge of Sổ Giỗ anniversaries (layout, row tap to day detail and refresh after
   editing Sổ Giỗ) is compile- and unit-checked only; it must be verified on a real device with imported
   Sổ Giỗ data.
+- The member-profile "Tạo nhắc giỗ" action (button flow, result dialog showing created vs already
+  existing, actual AlarmManager reminder firing and the created event appearing in the Sự kiện tab) is
+  compile- and builder-unit-checked only; it must be verified on a real device (T-07).
 
 ## Next verification step
-Install the APK from run 53131890407 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53136046486 on a real Android 13 device and follow `docs/BACKLOG.md`.
