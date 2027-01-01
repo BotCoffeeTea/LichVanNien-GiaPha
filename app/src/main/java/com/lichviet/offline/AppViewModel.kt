@@ -16,6 +16,7 @@ import com.lichviet.offline.data.GiaPhaStore
 import com.lichviet.offline.data.Member
 import com.lichviet.offline.data.Profile
 import com.lichviet.offline.reminder.ReminderScheduler
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -87,6 +88,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val json = arr.toString()
         if (!fileStore.write(itemsFile, json)) {
             prefs.edit().putString("lv_anniversary_book_v1", json).apply()
+        }
+        val app = getApplication<Application>()
+        if (app is com.lichvannien.giapha.LichGiaApp) {
+            app.container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                com.lichvannien.giapha.notification.LockscreenCalendar.refreshIfEnabled(app)
+            }
         }
     }
 
