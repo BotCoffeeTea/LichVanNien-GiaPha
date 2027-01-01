@@ -24,6 +24,8 @@
   Màn Ảnh lịch có nút "Chia sẻ ảnh" ghi ảnh lịch đang xem (đúng mẫu và tỷ lệ đang chọn) thành PNG trong bộ nhớ đệm ứng dụng rồi mở bảng chia sẻ Android qua FileProvider, không cần mạng; nếu không có ứng dụng nhận ảnh thì báo rõ và giữ nguyên ảnh hiện tại.
 - [x] **Tìm kiếm không dấu trong Gia phả và Văn khấn** (R6, R7)
   Ô tìm kiếm thành viên Gia phả và hai ô tìm kiếm Văn khấn (sớ khấn hiện đại và 88 bài cổ văn) dùng chuẩn hóa bỏ dấu tiếng Việt, đổi đ/Đ thành d và bỏ qua hoa/thường; gõ không dấu vẫn tìm ra tên/bài có dấu, kết quả lọc, số đếm và dữ liệu gốc giữ nguyên.
+- [x] **Ngày giỗ Sổ Giỗ trên widget 4×2** (R1, R2, R5)
+  Widget lịch âm 4×2 đọc thêm Sổ Giỗ cục bộ và tính ngày giỗ gần nhất cùng sự kiện và ngày lễ hiện có, hiển thị tên ngày giỗ kèm số ngày còn lại khi gần hơn; tự cập nhật khi Sổ Giỗ thay đổi, qua ngày mới, đổi giờ/múi giờ hoặc khởi động lại máy; không sửa Sổ Giỗ, không cần mạng.
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
@@ -57,5 +59,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Tạo nhắc giỗ từ hồ sơ thành viên**: mở hồ sơ một thành viên đã mất có ngày giỗ âm lịch, bấm "Tạo nhắc giỗ"; hộp kết quả báo đã tạo sự kiện "Giỗ <tên>" trong tab Sự kiện kèm ngày/tháng Âm lịch và giờ nhắc; mở tab Sự kiện thấy sự kiện lặp hằng năm âm lịch đúng ngày/tháng; bấm "Tạo nhắc giỗ" lần nữa thì báo sự kiện đã tồn tại, cập nhật không tạo trùng; sửa tên thành viên rồi bấm lại vẫn cập nhật đúng sự kiện cũ; kiểm tra lịch nhắc thật trên thiết bị.
 - [ ] **Chia sẻ ảnh lịch**: ở màn Ảnh lịch, chọn lần lượt các mẫu và tỷ lệ rồi bấm "Chia sẻ ảnh"; bảng chia sẻ Android mở ra với tệp PNG đúng ảnh đang xem và đúng kích thước tỷ lệ đã chọn; thử chia sẻ sang ứng dụng nhận ảnh và kiểm tra tệp nhận được; trên thiết bị không có ứng dụng nhận ảnh phải báo rõ và ảnh xem trước vẫn giữ nguyên.
 - [ ] **Tìm kiếm không dấu trong Gia phả và Văn khấn**: ở tab Gia phả gõ "nguyen van binh" vẫn ra "Nguyễn Văn Bình" và dòng đếm khớp đúng; ở Văn khấn gõ không dấu vào ô tìm bài sớ khấn hiện đại và ô tìm trong 88 bài văn khấn cổ đều ra bài có dấu tương ứng, số đếm khớp, không làm đổi dữ liệu gốc; thử cả chữ hoa và đ/Đ.
+- [ ] **Widget 4×2 với Sổ Giỗ**: thêm widget 4×2, nhập một ngày giỗ trong Sổ Giỗ gần hơn ngày lễ/sự kiện sắp tới thì widget hiện tên ngày giỗ kèm số ngày còn lại; sửa/xóa ngày giỗ đó thì widget cập nhật ngay; qua ngày mới, đổi giờ/múi giờ hoặc khởi động lại máy widget vẫn đúng; Sổ Giỗ gốc không bị thay đổi.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.

@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53142679447, commit `9075993` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 50s job); Sổ Giỗ anniversaries in 4×2 widget.
 - Run 53140836304, commit `52eed5d` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 32s job); diacritic-insensitive search in Gia phả and Văn khấn (fixes two failed test assertions from run 53140015574 for `cd2a792`).
 - Run 53138196772, commit `8272c1b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 25s job); wallpaper PNG sharing.
 - Run 53136046486, commit `7066ba1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 09s job); giỗ reminder creation from member profile.
@@ -38,7 +39,8 @@
 - `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
   title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest` (solar/lunar/Can Chi lines,
   leap marker, countdown formats, nearest picker, visibility options), `CalendarWidgetTextTest`
-  (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker),
+  (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker,
+  Sổ Giỗ anniversary candidates and nearest giỗ selection),
   `MonthObservancesTest` (grouping by date and ascending order, holiday/event/giỗ counts and labels,
   event reminder text, disabled events skipped, annual lunar event matching, empty month counts and
   giỗ day-30 fallback to day 29 in a short lunar month, upcoming Sổ Giỗ occurrences sorted with invalid
@@ -108,6 +110,9 @@
   be verified on a real device (T-07).
 - The diacritic-insensitive search fields in Gia phả and both Văn khấn lists are compile- and
   helper-unit-checked only; visual input and result lists must be verified on a real device (T-07).
+- The widget 4×2 reading Sổ Giỗ and refreshing on Sổ Giỗ edits is compile- and helper-unit-checked
+  only; RemoteViews rendering, local Sổ Giỗ file reading and launcher updates must be verified on a
+  real device (T-07).
 
 ## Next verification step
-Install the APK from run 53140836304 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53142679447 on a real Android 13 device and follow `docs/BACKLOG.md`.
