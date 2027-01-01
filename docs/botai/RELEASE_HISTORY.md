@@ -29,6 +29,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Sổ Giỗ anniversaries in calendar Sắp tới | `f1068c1` | Upcoming lunar anniversaries merged with events and holidays, sorted by date with Ngày giỗ label and day-detail tap |
 | Giỗ reminder from member profile | `7066ba1` | Creates or updates annual lunar Sự kiện from a deceased member's lunar giỗ with real reminder scheduling and existing-event report |
 | Wallpaper PNG sharing | `8272c1b` | Shares the current preview image through the Android share sheet with FileProvider and clear no-receiver message |
+| Diacritic-insensitive Vietnamese search | `cd2a792`, `52eed5d` | Gia phả member search and Văn khấn searches ignore accents, đ/Đ and case while preserving data and counts |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53138196772 for `8272c1b` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53140836304 for `52eed5d` (recorded in `TEST_REPORT.md`).

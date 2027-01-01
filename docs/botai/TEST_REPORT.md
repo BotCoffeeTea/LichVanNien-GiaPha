@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53140836304, commit `52eed5d` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 32s job); diacritic-insensitive search in Gia phả and Văn khấn (fixes two failed test assertions from run 53140015574 for `cd2a792`).
 - Run 53138196772, commit `8272c1b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 25s job); wallpaper PNG sharing.
 - Run 53136046486, commit `7066ba1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 09s job); giỗ reminder creation from member profile.
 - Run 53136692012, docs commit `0f89e58` — failed before compiling at `:app:checkDebugAarMetadata` because Maven Central returned HTTP 429 Too Many Requests for `androidsvg-aar-1.4.pom` (transient infrastructure); code is identical to verified `7066ba1`.
@@ -52,8 +53,10 @@
 - Imported suites: `com.lichviet.offline.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
   honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, generation
   Roman labels I–XII, member filtering by generation and birth-year range combined with query,
-  living/deceased, branch and null birth-year cases, CSV round trip with quotes/newlines/separators/BOM)
-  and `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round trip,
+  living/deceased, branch and null birth-year cases, diacritic-insensitive member query, CSV round trip
+  with quotes/newlines/separators/BOM), `com.lichviet.offline.data.VietnameseSearchTest` (diacritic and
+  đ/Đ removal, case folding, trim, decomposed input, matching and real mismatches) and
+  `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round trip,
   invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
@@ -103,6 +106,8 @@
 - The wallpaper "Chia sẻ ảnh" flow (FileProvider URI grant, Android chooser opening, receiving app
   handling the PNG and the no-receiver message) is compile- and pure-helper-unit-checked only; it must
   be verified on a real device (T-07).
+- The diacritic-insensitive search fields in Gia phả and both Văn khấn lists are compile- and
+  helper-unit-checked only; visual input and result lists must be verified on a real device (T-07).
 
 ## Next verification step
-Install the APK from run 53138196772 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53140836304 on a real Android 13 device and follow `docs/BACKLOG.md`.
