@@ -37,6 +37,8 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Reminder lead choice for giỗ reminders | `2be0d96` | "Tạo nhắc giỗ" dialog offers đúng ngày / trước 1 / 3 / 7 ngày; chosen lead saved on created or updated event and used for the real reminder |
 | Prayer favorites | `8d51956` | Star toggle per prayer in both Văn khấn lists, persisted locally, with a "Yêu thích" filter chip combined with search and category filters |
 | Giỗ reminder from a Sổ Giỗ entry | `7bcabf5` | "Tạo nhắc" on each giỗ card creates or updates the annual lunar "Giỗ <tên>" Sự kiện from the entry's day/month and Sổ Giỗ reminder hour (đúng ngày), schedules the real reminder, refreshes lock-screen bar and widget, reports created vs existing without duplicates, Sổ Giỗ untouched |
+| Calendar giỗ labels and de-duplication | `6c63450` | Memorial events listed as "Ngày giỗ" and counted as giỗ; a Sổ Giỗ giỗ is hidden from "Lễ & Giỗ trong tháng" and "Sắp tới" once its reminder event exists (by stable id) and returns when disabled |
+| Giỗ name matching and reminder lead | `25a6f99` | Shared `GiTitle` key hides a book giỗ also covered by a same-name memorial reminder on that date; re-creating a Sổ Giỗ reminder keeps its existing lead days |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53158826807 for `7bcabf5` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53163079227 for `25a6f99` (recorded in `TEST_REPORT.md`).

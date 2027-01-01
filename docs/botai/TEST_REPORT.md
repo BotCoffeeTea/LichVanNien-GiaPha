@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53163079227, commit `25a6f99` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 26s job); giỗ name matching in the calendar, shared `GiTitle` helper and preserved reminder lead days.
+- Run 53162555942, commit `6c63450` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 33s job); memorial events labelled "Ngày giỗ" and a Sổ Giỗ giỗ hidden once its reminder exists.
 - Run 53158826807, commit `7bcabf5` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 37s job); "Tạo nhắc" on a Sổ Giỗ entry creates or updates the annual lunar giỗ reminder.
 - Run 53159423814, docs commit `c2ef1bc` — PASS (3m 11s job); docs for the Sổ Giỗ giỗ reminder.
 - Run 53153413843, commit `8d51956` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 00s job); prayer favorites with local persistence and filter chip.
@@ -54,7 +56,12 @@
   `MonthObservancesTest` (grouping by date and ascending order, holiday/event/giỗ counts and labels,
   event reminder text, disabled events skipped, annual lunar event matching, empty month counts and
   giỗ day-30 fallback to day 29 in a short lunar month, upcoming Sổ Giỗ occurrences sorted with invalid
-  entries skipped, today included, past occurrence rolling to next year and day-30 fallback).
+  entries skipped, today included, past occurrence rolling to next year and day-30 fallback; memorial
+  events labelled and counted as giỗ, a book giỗ hidden when its reminder id exists, a second giỗ of the
+  same lunar day kept, the book giỗ returning when its reminder is disabled, same-name memorial dedupe in
+  the month list and Sắp tới while a differently named giỗ stays).
+- `core/calendar`: `GiTitleTest` (comparison key ignoring the "Giỗ / Ngày giỗ / Lễ giỗ" prefix, spacing
+  and case, honour name preference, and different names kept apart).
 - `core/calendar`: `MonthObservancesTextTest` (shared text includes header, month title, summary
   counts, ascending day lines with solar date/weekday/lunar date/Can Chi, item titles with type labels
   and reminder times; empty month prints zero counts and its message with no bullet lines; leap lunar
@@ -157,6 +164,10 @@
   Sự kiện tab, the actual AlarmManager reminder firing with the Sổ Giỗ hour at đúng ngày and the
   lock-screen bar/widget refresh) is compile- and builder-unit-checked only; it must be verified on a
   real device (T-07).
+- The calendar giỗ labelling and de-duplication ("Ngày giỗ" rows for memorial events, the Sổ Giỗ row
+  hidden once its reminder exists and returning when disabled, a preserved reminder lead after
+  re-creating) is compile- and pure-builder-unit-checked only; the monthly list and "Sắp tới" must be
+  verified on a real device with real Sổ Giỗ and event data (T-07).
 
 ## Next verification step
-Install the APK from run 53158826807 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53163079227 on a real Android 13 device and follow `docs/BACKLOG.md`.
