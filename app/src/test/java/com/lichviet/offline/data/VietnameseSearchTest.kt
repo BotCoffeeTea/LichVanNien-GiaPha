@@ -30,4 +30,12 @@ class VietnameseSearchTest {
         assertFalse(VietnameseSearch.matches("nguyen van binh", "Nguyễn Văn An"))
         assertFalse(VietnameseSearch.matches("le thi", "Nguyễn Văn An"))
     }
+
+    @Test
+    fun matchesAny_searchesTitleAndNoteWithoutDiacritics() {
+        assertTrue(VietnameseSearch.matchesAny("gio ong", "Giỗ Ông", "Ghi chú"))
+        assertTrue(VietnameseSearch.matchesAny("ghi chu gia dinh", "Giỗ Ông", "Ghi chú gia đình"))
+        assertFalse(VietnameseSearch.matchesAny("sinh nhat", "Giỗ Ông", "Ghi chú"))
+        assertTrue(VietnameseSearch.matchesAny("   ", "Giỗ Ông", "Ghi chú"))
+    }
 }

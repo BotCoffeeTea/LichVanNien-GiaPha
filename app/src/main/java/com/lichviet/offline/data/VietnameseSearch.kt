@@ -17,4 +17,10 @@ object VietnameseSearch {
         val normalizedQuery = normalize(query).trim()
         return normalizedQuery.isEmpty() || normalize(text).contains(normalizedQuery)
     }
+
+    fun matchesAny(query: String, vararg texts: String): Boolean {
+        val normalizedQuery = normalize(query).trim()
+        if (normalizedQuery.isEmpty()) return true
+        return texts.any { normalize(it).contains(normalizedQuery) }
+    }
 }

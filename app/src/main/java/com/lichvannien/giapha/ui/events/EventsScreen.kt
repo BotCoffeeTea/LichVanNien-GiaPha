@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -56,12 +57,14 @@ import com.lichvannien.giapha.data.model.RepeatRule
 import com.lichvannien.giapha.ui.calendar.MonthYearPickerDialog
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.EmptyState
+import com.lichvannien.giapha.ui.components.HeritageTextField
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.rememberToday
 import com.lichvannien.giapha.ui.theme.Success
 import com.lichvannien.giapha.ui.theme.Warning
+import com.lichviet.offline.data.VietnameseSearch
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
@@ -87,13 +90,14 @@ fun EventsScreen(
     var filter by remember { mutableStateOf(EventFilter.UPCOMING) }
     var monthFilter by remember { mutableStateOf<YearMonth?>(null) }
     var showMonthPicker by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     val pairs = remember(events, today) {
         events.map { it to viewModel.nextOccurrence(it, today) }
     }
-    val filtered = remember(pairs, filter, monthFilter) {
+    val filtered = remember(pairs, filter, monthFilter, query) {
         pairs.filter { (event, occurrence) ->
             val matchesType = when (filter) {
                 EventFilter.ALL -> true
@@ -102,7 +106,9 @@ fun EventsScreen(
                 EventFilter.LUNAR -> event.calendarType == CalendarType.LUNAR
                 EventFilter.SOLAR -> event.calendarType == CalendarType.SOLAR
             }
-            matchesType && EventMonthFilter.matches(occurrence, monthFilter)
+            matchesType &&
+                EventMonthFilter.matches(occurrence, monthFilter) &&
+                VietnameseSearch.matchesAny(query, event.title, event.note)
         }.sortedWith(compareBy({ it.second == null }, { it.second }))
     }
 
@@ -132,6 +138,29 @@ fun EventsScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
+            HeritageTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = "Tìm sự kiện theo tên hoặc ghi chú…",
+                leadingIcon = {
+                    Icon(Icons.Outlined.Search, contentDescription = null)
+                },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Khớp ${filtered.size}/${events.size} sự kiện",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (query.isNotBlank()) {
+                    TextButton(onClick = { query = "" }) { Text("Xóa từ khóa") }
+                }
+            }
             ChoiceChipRow(
                 options = EventFilter.entries.toList(),
                 selected = filter,

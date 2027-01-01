@@ -44,6 +44,7 @@ import com.lichviet.offline.AppViewModel
 import com.lichviet.offline.data.AnniversaryItem
 import com.lichviet.offline.data.GiaPhaHelpers
 import com.lichviet.offline.data.LunarCalendar
+import com.lichviet.offline.data.VietnameseSearch
 import com.lichviet.offline.reminder.ReminderScheduler
 import com.lichviet.offline.ui.Badge
 import com.lichviet.offline.ui.EmptyState
@@ -74,6 +75,7 @@ fun SoGioTab(
 ) {
     val context = LocalContext.current
     var activeLabel by remember { mutableStateOf("all") }
+    var query by remember { mutableStateOf("") }
     var showForm by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<AnniversaryItem?>(null) }
     var deleteTarget by remember { mutableStateOf<AnniversaryItem?>(null) }
@@ -116,7 +118,10 @@ fun SoGioTab(
     val today = Calendar.getInstance()
     val occurrences = vm.items.associateWith { GiaPhaHelpers.resolveOccurrence(it, today) }
     val nearest = occurrences.entries.filter { it.value != null }.minByOrNull { it.value!!.daysRemaining }
-    val filteredItems = if (activeLabel == "all") vm.items.toList() else vm.items.filter { it.resolveBookLabel().equals(activeLabel, true) }
+    val filteredItems = vm.items.filter { item ->
+        (activeLabel == "all" || item.resolveBookLabel().equals(activeLabel, true)) &&
+            VietnameseSearch.matchesAny(query, item.title, item.note)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -205,6 +210,32 @@ fun SoGioTab(
         }
 
         item {
+            Column(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text("Tìm theo tên hoặc ghi chú...") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Khớp ${filteredItems.size}/${vm.items.size} ngày giỗ",
+                        fontSize = 11.sp,
+                        color = LvColors.textSoft,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (query.isNotBlank()) {
+                        OutlineButton("Xóa từ khóa") { query = "" }
+                    }
+                }
+            }
+        }
+
+        item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Kiểu xem: ${if (vm.anniversaryViewMode == "full") "Đầy đủ" else "Thu gọn"}",
@@ -218,13 +249,26 @@ fun SoGioTab(
 
         if (filteredItems.isEmpty()) {
             item {
+                val searching = query.isNotBlank()
                 EmptyState(
-                    title = if (vm.items.isEmpty()) "Sổ Giỗ Gia Tiên của gia đình đang trống" else "Chưa có ngày giỗ nào thuộc nhóm «$activeLabel»",
-                    description = "Ghi lại ngày giỗ Âm lịch, năm mất và danh hiệu Hương linh để ứng dụng tự tính ngày Dương lịch, nhắc trước 7/3/1 ngày và soạn sẵn văn khấn.",
-                    buttonText = "＋ Ghi Ngày Giỗ Đầu Tiên",
-                    onButton = {
-                        editingItem = null
-                        showForm = true
+                    title = when {
+                        vm.items.isEmpty() -> "Sổ Giỗ Gia Tiên của gia đình đang trống"
+                        searching -> "Không tìm thấy ngày giỗ khớp \"$query\""
+                        else -> "Chưa có ngày giỗ nào thuộc nhóm «$activeLabel»"
+                    },
+                    description = if (searching && vm.items.isNotEmpty()) {
+                        "Thử từ khóa khác hoặc xóa từ khóa để xem toàn bộ Sổ Giỗ."
+                    } else {
+                        "Ghi lại ngày giỗ Âm lịch, năm mất và danh hiệu Hương linh để ứng dụng tự tính ngày Dương lịch, nhắc trước 7/3/1 ngày và soạn sẵn văn khấn."
+                    },
+                    buttonText = if (searching && vm.items.isNotEmpty()) "Xóa từ khóa" else "＋ Ghi Ngày Giỗ Đầu Tiên",
+                    onButton = if (searching && vm.items.isNotEmpty()) {
+                        { query = "" }
+                    } else {
+                        {
+                            editingItem = null
+                            showForm = true
+                        }
                     }
                 )
             }
