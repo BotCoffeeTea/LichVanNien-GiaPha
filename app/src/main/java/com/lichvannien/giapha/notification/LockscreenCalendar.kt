@@ -24,13 +24,11 @@ import com.lichvannien.giapha.core.calendar.LockscreenTexts
 import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.calendar.UpcomingCandidate
 import com.lichvannien.giapha.core.events.EventSchedule
+import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.SettingsRepository
-import com.lichviet.offline.data.AnniversaryItem
 import com.lichviet.offline.data.GiaPhaHelpers
-import com.lichviet.offline.data.JsonFileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Calendar
@@ -45,8 +43,6 @@ object LockscreenCalendar {
     const val KEY_ENABLED = SettingsRepository.KEY_LOCKSCREEN_CALENDAR
     const val CHANNEL_ID = "lockscreen_calendar"
     const val NOTIFICATION_ID = 9002
-    private const val ITEMS_FILE = "lv_anniversary_book_v1.json"
-    private const val UPSTREAM_PREFS = "lichviet_offline_prefs"
     private val EXCLUDED_IDS = setOf("gio-gia-tien-mau", "gio-to-hung-vuong", "le-vu-lan-bao-hieu")
 
     fun isEnabled(context: Context): Boolean =
@@ -199,8 +195,8 @@ object LockscreenCalendar {
             }
         }
 
-        // Family anniversaries stored by the imported Gia Tiên book.
-        for (item in loadAnniversaries(context)) {
+        // Family anniversaries stored by the imported Gia Tiên book, through the shared reader.
+        for (item in GioBookRepository.read(context).items) {
             if (item.id in EXCLUDED_IDS || item.lunarDay < 1 || item.lunarMonth < 1) continue
             val occurrence = runCatching { GiaPhaHelpers.resolveOccurrence(item, Calendar.getInstance()) }
                 .getOrNull() ?: continue
@@ -234,21 +230,5 @@ object LockscreenCalendar {
         ram?.let(candidates::add)
         mungMot?.let(candidates::add)
         return candidates
-    }
-
-    private fun loadAnniversaries(context: Context): List<AnniversaryItem> {
-        val raw = runCatching {
-            JsonFileStore(context.filesDir).read(ITEMS_FILE)
-                ?: context.getSharedPreferences(UPSTREAM_PREFS, Context.MODE_PRIVATE)
-                    .getString(ITEMS_FILE, null)
-        }.getOrNull() ?: return emptyList()
-        return runCatching {
-            val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { index ->
-                runCatching {
-                    array.optJSONObject(index)?.let { AnniversaryItem.fromJson(it) }
-                }.getOrNull()
-            }
-        }.getOrDefault(emptyList())
     }
 }
