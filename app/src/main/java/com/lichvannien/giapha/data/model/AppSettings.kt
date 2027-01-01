@@ -21,6 +21,7 @@ data class AppSettings(
     val autoWallpaper: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val wallpaperTemplate: WallpaperTemplate = WallpaperTemplate.GIAY_DO,
+    val lockscreenCalendar: Boolean = false,
 )
 
 data class WallpaperStatus(

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.SettingsRepository
 import com.lichvannien.giapha.data.model.WallpaperTemplate
+import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.wallpaper.WallpaperService
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 import kotlinx.coroutines.Dispatchers
@@ -118,6 +119,20 @@ class WallpaperViewModel(
         _state.value = _state.value.copy(
             message = if (enabled) "Ảnh lịch sẽ tự cập nhật mỗi ngày." else "Đã tắt tự cập nhật ảnh lịch.",
         )
+    }
+
+    fun setLockscreenCalendar(enabled: Boolean) {
+        settingsRepository.setLockscreenCalendar(enabled)
+        viewModelScope.launch {
+            LockscreenCalendar.setEnabled(app, enabled)
+            WallpaperWorkScheduler.syncDayAlarm(app)
+            val message = when {
+                !enabled -> "Đã tắt lịch trên màn hình khóa."
+                LockscreenCalendar.canPost(app) -> "Đã bật lịch trên màn hình khóa."
+                else -> "Đã bật, nhưng cần quyền thông báo để thanh lịch hiển thị."
+            }
+            _state.value = _state.value.copy(message = message)
+        }
     }
 
     fun selectTemplate(template: WallpaperTemplate) {

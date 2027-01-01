@@ -19,7 +19,7 @@ class AppViewModelFactory(
             CalendarViewModel(container.dayInfoProvider, container.eventRepository) as T
 
         modelClass.isAssignableFrom(EventsViewModel::class.java) ->
-            EventsViewModel(container.eventRepository, container.reminderScheduler) as T
+            EventsViewModel(container.eventRepository, container.reminderScheduler, app) as T
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(container.settingsRepository, app) as T

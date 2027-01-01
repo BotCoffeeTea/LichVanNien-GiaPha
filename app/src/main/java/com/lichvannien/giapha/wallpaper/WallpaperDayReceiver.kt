@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.lichvannien.giapha.LichGiaApp
+import com.lichvannien.giapha.notification.LockscreenCalendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,21 +17,28 @@ import java.time.ZoneId
 /**
  * Fires at [WallpaperRefreshRules.REFRESH_TIME] every day. Rendering runs directly in this
  * receiver (with goAsync) instead of waiting for a deferred WorkManager job, so the lock screen
- * shows the new date before the user wakes up. WorkManager stays as a backup path.
+ * shows the new date before the user wakes up. WorkManager stays as a backup path. The same
+ * alarm also refreshes the lock-screen calendar notification when it is enabled.
  */
 class WallpaperDayReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION_DAY_REFRESH) return
         val app = context.applicationContext as? LichGiaApp ?: return
-        if (!app.container.settingsRepository.settings.value.autoWallpaper) return
-        WallpaperWorkScheduler.scheduleNext(app)
+        WallpaperWorkScheduler.syncDayAlarm(app)
+        val settings = app.container.settingsRepository.settings.value
+        val autoWallpaper = settings.autoWallpaper
+        val lockscreenCalendar = settings.lockscreenCalendar
+        if (!autoWallpaper && !lockscreenCalendar) return
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val outcome = DailyWallpaperUpdater.run(app, force = false)
-                if (outcome == DailyWallpaperOutcome.RETRY) {
-                    WallpaperWorkScheduler.enqueueNow(app)
+                if (autoWallpaper) {
+                    val outcome = DailyWallpaperUpdater.run(app, force = false)
+                    if (outcome == DailyWallpaperOutcome.RETRY) {
+                        WallpaperWorkScheduler.enqueueNow(app)
+                    }
                 }
+                if (lockscreenCalendar) LockscreenCalendar.update(app)
             } finally {
                 pendingResult.finish()
             }

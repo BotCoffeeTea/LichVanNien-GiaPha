@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.lichvannien.giapha.LichGiaApp
+import com.lichvannien.giapha.data.SettingsRepository
 import com.lichvannien.giapha.notification.NotificationChannels
 import kotlinx.coroutines.CancellationException
 import java.time.Duration
@@ -106,11 +107,22 @@ object WallpaperWorkScheduler {
                 ExistingPeriodicWorkPolicy.UPDATE,
                 request,
             )
-            scheduleNext(context)
         } else {
             manager.cancelUniqueWork(UNIQUE_DAILY)
-            cancelNext(context)
         }
+        syncDayAlarm(context)
+    }
+
+    /**
+     * Schedules or cancels the midnight alarm based on both switches: automatic wallpaper and the
+     * lock-screen calendar notification share the same daily wake-up.
+     */
+    fun syncDayAlarm(context: Context) {
+        val prefs = context.applicationContext
+            .getSharedPreferences(SettingsRepository.PREFS_NAME, Context.MODE_PRIVATE)
+        val autoWallpaper = prefs.getBoolean(SettingsRepository.KEY_AUTO_WALLPAPER, false)
+        val lockscreenCalendar = prefs.getBoolean(SettingsRepository.KEY_LOCKSCREEN_CALENDAR, false)
+        if (autoWallpaper || lockscreenCalendar) scheduleNext(context) else cancelNext(context)
     }
 
     /** Schedules the reliable midnight alarm that refreshes the lock screen for the new day. */

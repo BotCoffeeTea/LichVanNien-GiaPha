@@ -40,6 +40,7 @@ object NotificationChannels {
             description = context.getString(R.string.channel_wallpaper_description)
         }
         manager.createNotificationChannels(listOf(events, wallpaper))
+        LockscreenCalendar.ensureChannel(context)
     }
 
     fun notifyEvent(

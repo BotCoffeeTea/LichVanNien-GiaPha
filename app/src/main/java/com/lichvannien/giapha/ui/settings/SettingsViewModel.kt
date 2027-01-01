@@ -8,6 +8,7 @@ import com.lichvannien.giapha.data.model.AppSettings
 import com.lichvannien.giapha.data.model.ThemeMode
 import com.lichvannien.giapha.data.model.WallpaperStatus
 import com.lichvannien.giapha.data.model.WallpaperTemplate
+import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,5 +61,20 @@ class SettingsViewModel(
             onResult("Đã tắt tự đổi ảnh lịch.")
         }
         refreshWallpaperStatus()
+    }
+
+    fun setLockscreenCalendar(enabled: Boolean, onResult: (String) -> Unit) {
+        repository.setLockscreenCalendar(enabled)
+        viewModelScope.launch {
+            LockscreenCalendar.setEnabled(app, enabled)
+            WallpaperWorkScheduler.syncDayAlarm(app)
+            onResult(
+                when {
+                    !enabled -> "Đã tắt lịch trên màn hình khóa."
+                    LockscreenCalendar.canPost(app) -> "Đã bật lịch trên màn hình khóa."
+                    else -> "Đã bật, nhưng cần quyền thông báo để thanh lịch hiển thị."
+                },
+            )
+        }
     }
 }

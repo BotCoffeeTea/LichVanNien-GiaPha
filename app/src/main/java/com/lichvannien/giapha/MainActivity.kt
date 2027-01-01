@@ -1,7 +1,10 @@
 package com.lichvannien.giapha
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -13,10 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.ui.AppNavHost
 import com.lichvannien.giapha.ui.Routes
 import com.lichvannien.giapha.ui.theme.LichGiaTheme
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -26,6 +32,15 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestPermission(),
     ) { }
     private val pendingRoute = mutableStateOf<String?>(null)
+    private val userPresentReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_USER_PRESENT) return
+            val app = this@MainActivity.application as LichGiaApp
+            WallpaperWorkScheduler.catchUpIfDue(app)
+            WallpaperWorkScheduler.syncDayAlarm(app)
+            this@MainActivity.refreshLockscreenCalendar(app)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,10 +69,31 @@ class MainActivity : ComponentActivity() {
         routeFromIntent(intent)?.let { pendingRoute.value = it }
     }
 
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(
+            this,
+            userPresentReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override fun onStop() {
+        super.onStop()
+        runCatching { unregisterReceiver(userPresentReceiver) }
+    }
+
     override fun onResume() {
         super.onResume()
         // Catches a missed midnight refresh when the app comes back to the foreground later that day.
         WallpaperWorkScheduler.catchUpIfDue(this)
+        WallpaperWorkScheduler.syncDayAlarm(this)
+        refreshLockscreenCalendar(application as LichGiaApp)
+    }
+
+    private fun refreshLockscreenCalendar(app: LichGiaApp) {
+        app.container.scope.launch(Dispatchers.IO) { LockscreenCalendar.refreshIfEnabled(app) }
     }
 
     /**

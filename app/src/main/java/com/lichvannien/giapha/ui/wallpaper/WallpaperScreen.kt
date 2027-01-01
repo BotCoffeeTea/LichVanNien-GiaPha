@@ -315,6 +315,40 @@ fun WallpaperScreen(
             }
             item {
                 SectionCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            viewModel.setLockscreenCalendar(!settings.lockscreenCalendar)
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Lịch trên màn hình khóa", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Thanh lịch Âm Dương, Can Chi và đếm ngược lễ/giỗ hiển thị công khai trên màn hình khóa, không cần đổi ảnh nền.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.lockscreenCalendar,
+                            onCheckedChange = viewModel::setLockscreenCalendar,
+                        )
+                    }
+                    Text(
+                        text = if (settings.lockscreenCalendar) {
+                            "Đang bật · tự cập nhật khi sang ngày mới, không tốn pin."
+                        } else {
+                            "Bật để hiển thị lịch ngay trên màn hình khóa mà không đổi ảnh nền."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+            item {
+                SectionCard {
                     Text("Trạng thái thao tác", style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(8.dp))
                     OperationLegend(

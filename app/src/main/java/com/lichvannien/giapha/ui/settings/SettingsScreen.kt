@@ -162,6 +162,34 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant,
                         modifier = Modifier.padding(vertical = 10.dp),
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            viewModel.setLockscreenCalendar(!settings.lockscreenCalendar) { message ->
+                                snackMessage = message
+                            }
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Lịch trên màn hình khóa", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Thanh lịch Âm Dương, Can Chi và đếm ngược lễ/giỗ, không cần đổi ảnh nền",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.lockscreenCalendar,
+                            onCheckedChange = { enabled ->
+                                viewModel.setLockscreenCalendar(enabled) { message -> snackMessage = message }
+                            },
+                        )
+                    }
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(vertical = 10.dp),
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Mẫu ảnh", style = MaterialTheme.typography.titleMedium)
@@ -205,7 +233,7 @@ fun SettingsScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Quyền thông báo", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Nhắc sự kiện, ngày giỗ và cập nhật ảnh lịch",
+                                "Nhắc sự kiện, ngày giỗ, ảnh lịch và lịch màn hình khóa",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

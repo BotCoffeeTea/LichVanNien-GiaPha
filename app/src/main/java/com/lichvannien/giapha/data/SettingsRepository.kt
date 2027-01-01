@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class SettingsRepository(context: Context) {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences("lich_gia_settings", Context.MODE_PRIVATE)
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val wallpaperPrefs = appContext.getSharedPreferences(DailyWallpaperWorker.PREFS, Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(readSettings())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
@@ -34,6 +34,11 @@ class SettingsRepository(context: Context) {
         _settings.value = _settings.value.copy(wallpaperTemplate = template)
     }
 
+    fun setLockscreenCalendar(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_LOCKSCREEN_CALENDAR, enabled).apply()
+        _settings.value = _settings.value.copy(lockscreenCalendar = enabled)
+    }
+
     /** Re-reads the daily wallpaper prefs written by DailyWallpaperWorker. */
     fun refreshWallpaperStatus() {
         _wallpaperStatus.value = readWallpaperStatus()
@@ -46,6 +51,7 @@ class SettingsRepository(context: Context) {
         wallpaperTemplate = runCatching {
             WallpaperTemplate.valueOf(prefs.getString(KEY_TEMPLATE, null).orEmpty())
         }.getOrDefault(WallpaperTemplate.GIAY_DO),
+        lockscreenCalendar = prefs.getBoolean(KEY_LOCKSCREEN_CALENDAR, false),
     )
 
     private fun readWallpaperStatus(): WallpaperStatus = WallpaperStatus(
@@ -53,9 +59,11 @@ class SettingsRepository(context: Context) {
         lastResult = wallpaperPrefs.getString(DailyWallpaperWorker.KEY_LAST_RESULT, null),
     )
 
-    private companion object {
+    companion object {
+        const val PREFS_NAME = "lich_gia_settings"
         const val KEY_AUTO_WALLPAPER = "auto_wallpaper"
         const val KEY_THEME = "theme_mode"
         const val KEY_TEMPLATE = "wallpaper_template"
+        const val KEY_LOCKSCREEN_CALENDAR = "lockscreen_calendar"
     }
 }
