@@ -2,6 +2,7 @@
 
 ## Verified in CI
 - Run 53136046486, commit `7066ba1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 09s job); giỗ reminder creation from member profile.
+- Run 53136692012, docs commit `0f89e58` — failed before compiling at `:app:checkDebugAarMetadata` because Maven Central returned HTTP 429 Too Many Requests for `androidsvg-aar-1.4.pom` (transient infrastructure); code is identical to verified `7066ba1`.
 - Run 53131890407, commit `f1068c1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 39s job); Sổ Giỗ anniversaries in calendar Sắp tới.
 - Run 53129884351, commit `4c8b0d4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 12s job); Gia phả generation and birth-year filters.
 - Run 53128026244, commit `41892a7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 34s job); monthly holidays, events and giỗ list.

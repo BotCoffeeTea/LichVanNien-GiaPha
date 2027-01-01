@@ -1,7 +1,7 @@
 # BOTAI State — Lịch Vạn Niên & Gia Phả Việt
 
 - Repository: `BotCoffeeTea/LichVanNien-GiaPha`, branch `design/heritage-modern`
-- Last verified code commit: `7066ba1` (CI green: run 53136046486, unit tests + debug APK + Android lint). Earlier verified: `f1068c1` (run 53131890407), `4c8b0d4` (run 53129884351), `41892a7` (run 53128026244).
+- Last verified code commit: `7066ba1` (CI green: run 53136046486, unit tests + debug APK + Android lint). Earlier verified: `f1068c1` (run 53131890407), `4c8b0d4` (run 53129884351), `41892a7` (run 53128026244). Docs commit `0f89e58` hit a transient Maven Central HTTP 429 before compiling (run 53136692012); code unchanged from `7066ba1`.
 - Execution mode: role-based single agent (see `AGENT_REGISTRY.json`); no parallel agents claimed.
 
 ## Current capability map
