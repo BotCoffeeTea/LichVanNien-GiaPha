@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "8d51956",
+  "updated_from_commit": "7bcabf5",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -45,6 +45,7 @@
     {"id": "T-39", "objective": "Add diacritic-insensitive name/note search to Events and Sổ Giỗ with matched counts and clear-keyword actions", "agent": "11 UI/UX Designer", "status": "done", "evidence": "bdbd93b; VietnameseSearchTest matchesAny; CI run 53148854863"},
     {"id": "T-40", "objective": "Share the currently viewed monthly Lễ & Giỗ list as plain text through the Android share sheet with clear no-receiver feedback", "agent": "11 UI/UX Designer", "status": "done", "evidence": "68887bc; MonthObservancesTextTest; MonthObservancesShare pre-checks SEND text/plain receivers; CI run 53151088626"},
     {"id": "T-41", "objective": "Choose the reminder lead days (0, 1, 3 or 7) when creating or updating a giỗ reminder from a deceased member profile", "agent": "11 UI/UX Designer", "status": "done", "evidence": "2be0d96; GiReminderEventBuilderTest lead cases; confirmation dialog applies chosen lead to created/updated event; CI run 53152343568"},
-    {"id": "T-42", "objective": "Favorite prayers in both Văn khấn lists with local persistence and a Yêu thích filter chip combined with search and category filters", "agent": "11 UI/UX Designer", "status": "done", "evidence": "8d51956; PrayerFavoritesTest; AppViewModel persists favorites in SharedPreferences; CI run 53153413843"}
+    {"id": "T-42", "objective": "Favorite prayers in both Văn khấn lists with local persistence and a Yêu thích filter chip combined with search and category filters", "agent": "11 UI/UX Designer", "status": "done", "evidence": "8d51956; PrayerFavoritesTest; AppViewModel persists favorites in SharedPreferences; CI run 53153413843"},
+    {"id": "T-43", "objective": "Create or update an annual lunar giỗ reminder from a Sổ Giỗ entry with the book's reminder hour, real scheduling and duplicate reporting", "agent": "09 Integration Engineer", "status": "done", "evidence": "7bcabf5; GiReminderEventBuilder.buildForBook/bookDisplayName tests; SoGioTab Tạo nhắc button + result dialog; CI run 53158826807"}
   ]
 }

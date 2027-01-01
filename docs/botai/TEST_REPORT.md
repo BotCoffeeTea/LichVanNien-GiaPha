@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53158826807, commit `7bcabf5` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 37s job); "Tạo nhắc" on a Sổ Giỗ entry creates or updates the annual lunar giỗ reminder.
 - Run 53153413843, commit `8d51956` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 00s job); prayer favorites with local persistence and filter chip.
 - Run 53152986052, docs commit `b676034` — PASS (4m 45s job); docs for giỗ reminder lead choice.
 - Run 53152343568, commit `2be0d96` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 07s job); reminder lead choice when creating a giỗ reminder.
@@ -89,7 +90,11 @@
   time/title/lunar date, existing event update without duplicate preserving note but taking the newly
   chosen lead days, lead choices 0/1/3/7 applied with clamping for negative and >365 values, stable-id
   match after rename, valid anchor year for lunar day 30 in a short month, invalid input rejection,
-  reminder time parsing and created/existing messages including the lead phrase) and
+  reminder time parsing and created/existing messages including the lead phrase, plus the Sổ Giỗ
+  variant: `buildForBook` creating an annual lunar reminder on the entry's day/month with lead 0,
+  honour-name title used once and the same event updated on a second press, rejection of a blank entry
+  id or invalid lunar day, and `bookDisplayName` prefix stripping for "Giỗ", "Ngày Giỗ" and "Lễ giỗ"
+  titles with whitespace collapsing) and
   `com.lichvannien.giapha.data.BirthdayReminderEventBuilderTest` (annual solar personal event with
   default 08:00, existing update preserving note/lead days, stable-id match after rename, leap-day
   anchor year, invalid birth date rejection and created/existing messages).
@@ -147,6 +152,10 @@
 - The prayer favorite star buttons, persisted favorites after app restart and the "Yêu thích" chip on
   both Văn khấn lists are compile- and helper-unit-checked only; visuals, tap targets and combined
   filtering must be verified on a real device (T-07).
+- The Sổ Giỗ "Tạo nhắc" button (result dialog created vs already existing, the event appearing in the
+  Sự kiện tab, the actual AlarmManager reminder firing with the Sổ Giỗ hour at đúng ngày and the
+  lock-screen bar/widget refresh) is compile- and builder-unit-checked only; it must be verified on a
+  real device (T-07).
 
 ## Next verification step
-Install the APK from run 53153413843 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53158826807 on a real Android 13 device and follow `docs/BACKLOG.md`.

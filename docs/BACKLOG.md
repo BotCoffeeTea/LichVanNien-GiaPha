@@ -34,6 +34,8 @@
   Màn "Lễ & Giỗ trong tháng" có nút "Chia sẻ danh sách" tạo văn bản của đúng tháng đang xem (dòng tóm tắt số ngày lễ/sự kiện/ngày giỗ, từng ngày kèm ngày Dương, thứ, ngày Âm có chữ nhuận và Can Chi, tên mục kèm nhãn loại và giờ nhắc) rồi mở bảng chia sẻ văn bản của Android, không cần mạng; nếu không có ứng dụng nhận thì báo rõ bằng thanh thông báo và giữ nguyên tháng đang xem cùng dữ liệu.
 - [x] **Đánh dấu bài văn khấn yêu thích** (R6)
   Hai danh sách Văn khấn (sớ khấn hiện đại và 88 bài cổ văn) có nút sao trên từng bài; bài đã đánh dấu lưu cục bộ và giữ nguyên sau khi khởi động lại app, hiện trong chip lọc "Yêu thích" kết hợp với ô tìm kiếm không dấu và bộ lọc dịp hiện có; bỏ đánh dấu thì bài biến mất khỏi chip Yêu thích, nội dung bài không đổi.
+- [x] **Tạo nhắc giỗ từ ngày giỗ trong Sổ Giỗ** (R5, R7)
+  Mỗi ngày giỗ ở tab Sổ Giỗ có nút "Tạo nhắc": tạo hoặc cập nhật sự kiện lặp hằng năm âm lịch "Giỗ <tên>" trong tab Sự kiện đúng ngày/tháng giỗ và giờ nhắc Sổ Giỗ (mặc định nhắc đúng ngày), lưu cục bộ, đặt lịch nhắc thật và làm mới thanh màn hình khóa cùng widget; bấm lại cho cùng ngày giỗ thì hộp thoại báo sự kiện đã tồn tại và cập nhật sự kiện cũ thay vì tạo trùng, dữ liệu Sổ Giỗ không bị sửa.
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
@@ -52,6 +54,7 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Quyền**: cấp/từ chối quyền thông báo Android 13, cấp "Báo thức chính xác", trạng thái đổi đúng sau khi quay lại app.
 - [ ] **Văn khấn**: mở tab Văn khấn, xem 19 bài sớ khấn hiện đại, mở một bài, điền hồ sơ, soạn/in A4; xem 88 bài văn khấn cổ, tìm kiếm/lọc; mở các tab Phong Tục, Cách Thờ, Thọ Mai Lễ, Mẹo Vặt và đọc chi tiết.
 - [ ] **Gia Tiên – Sổ Giỗ**: thêm/sửa/xóa ngày giỗ, chọn nhãn sổ, xuất/nhập sao lưu JSON, đặt giờ nhắc và kiểm tra thông báo giỗ.
+- [ ] **Tạo nhắc từ Sổ Giỗ**: ở tab Sổ Giỗ bấm "Tạo nhắc" trên một ngày giỗ, hộp thoại báo đã tạo với tên "Giỗ <tên>", ngày/tháng âm lịch và giờ nhắc; mở tab Sự kiện thấy sự kiện lặp hằng năm âm lịch, bật nhắc và chờ thông báo thật; bấm "Tạo nhắc" lần nữa cho cùng ngày giỗ thì hộp báo đã tồn tại và sự kiện cũ được cập nhật, không có bản trùng; xóa ngày giỗ trong Sổ Giỗ không làm mất hay đổi sự kiện đã tạo.
 - [ ] **Gia Tiên – Gia Phả**: tạo cây mẫu/đặt lại cây, thêm/sửa/xóa thành viên, xem hồ sơ và vai vế, xuất/nhập JSON/CSV, xem Tranh Phả Đồ, đổi họ nội/ngoại và miền.
 - [ ] **Văn khấn gợi ý từ Lịch**: trong Chi tiết ngày bấm thẻ văn khấn gợi ý, xác nhận mở đúng bài sớ khấn tương ứng.
 - [ ] **Giao diện**: đổi Sáng/Tối/Theo hệ thống, khởi động lại app vẫn giữ lựa chọn; nền giấy chỉ ở chế độ Sáng.

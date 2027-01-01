@@ -36,6 +36,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Share monthly Lễ & Giỗ list as text | `68887bc` | "Chia sẻ danh sách" builds plain text for the viewed month (summary, days, items, reminders) and opens Android text share sheet offline with clear no-receiver message |
 | Reminder lead choice for giỗ reminders | `2be0d96` | "Tạo nhắc giỗ" dialog offers đúng ngày / trước 1 / 3 / 7 ngày; chosen lead saved on created or updated event and used for the real reminder |
 | Prayer favorites | `8d51956` | Star toggle per prayer in both Văn khấn lists, persisted locally, with a "Yêu thích" filter chip combined with search and category filters |
+| Giỗ reminder from a Sổ Giỗ entry | `7bcabf5` | "Tạo nhắc" on each giỗ card creates or updates the annual lunar "Giỗ <tên>" Sự kiện from the entry's day/month and Sổ Giỗ reminder hour (đúng ngày), schedules the real reminder, refreshes lock-screen bar and widget, reports created vs existing without duplicates, Sổ Giỗ untouched |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53153413843 for `8d51956` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53158826807 for `7bcabf5` (recorded in `TEST_REPORT.md`).
