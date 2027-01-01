@@ -214,6 +214,72 @@ class MonthObservancesTest {
     }
 
     @Test
+    fun build_doesNotRepeatABookGiỗWhenAReminderWithTheSameNameFallsOnThatDate() {
+        val event = Event(
+            id = "gi-reminder-sp-1",
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val result = MonthObservancesBuilder.build(
+            month = YearMonth.of(2026, 2),
+            holidays = emptyMap(),
+            events = listOf(event),
+            anniversaries = listOf(AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1)),
+            giReminderHour = "06:00",
+        )
+        val item = result.days.single().items.single()
+        assertEquals(ObservanceKind.GI, item.kind)
+        assertEquals("Giỗ Ông Nội", item.title)
+        assertEquals(1, result.giCount)
+        assertEquals(0, result.eventCount)
+    }
+
+    @Test
+    fun build_keepsABookGiỗWhoseNameDiffersFromTheReminderOnThatDate() {
+        val event = Event(
+            id = "gi-reminder-sp-1",
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val result = MonthObservancesBuilder.build(
+            month = YearMonth.of(2026, 2),
+            holidays = emptyMap(),
+            events = listOf(event),
+            anniversaries = listOf(AnniversaryEntry("Giỗ Bà Cụ", lunarDay = 1, lunarMonth = 1)),
+            giReminderHour = "06:00",
+        )
+        assertEquals(2, result.giCount)
+        assertEquals(listOf("Giỗ Bà Cụ", "Giỗ Ông Nội"), result.days.single().items.map { it.title }.sorted())
+    }
+
+    @Test
+    fun upcomingAnniversaries_skipsEntryMatchingAMemorialEventName() {
+        val event = Event(
+            id = "gi-reminder-sp-1",
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val result = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = listOf(
+                AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1),
+                AnniversaryEntry("Giỗ Bà Cụ", lunarDay = 2, lunarMonth = 1),
+            ),
+            from = LocalDate.of(2026, 2, 10),
+            events = listOf(event),
+        )
+        assertEquals(listOf("Giỗ Bà Cụ"), result.map { it.title })
+    }
+
+    @Test
     fun build_emptyMonthHasZeroCountsAndNoDays() {
         val result = MonthObservancesBuilder.build(
             month = YearMonth.of(2026, 2),

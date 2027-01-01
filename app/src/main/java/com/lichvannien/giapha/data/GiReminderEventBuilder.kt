@@ -1,5 +1,6 @@
 package com.lichvannien.giapha.data
 
+import com.lichvannien.giapha.core.calendar.GiTitle
 import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.calendar.LunarDate
 import com.lichvannien.giapha.data.model.CalendarType
@@ -71,11 +72,8 @@ object GiReminderEventBuilder {
     fun bookReminderEventId(entryId: String): String = "$ID_PREFIX$BOOK_ID_PREFIX${entryId.trim()}"
 
     /** The Sổ Giỗ name after "Giỗ": the honour name when recorded, else the book title without its own giỗ words. */
-    fun bookDisplayName(entryTitle: String, ancestorName: String?): String {
-        val source = ancestorName?.trim()?.takeIf { it.isNotEmpty() } ?: entryTitle
-        val flattened = source.trim().replace(Regex("\\s+"), " ")
-        return stripMemorialPrefix(flattened).ifEmpty { flattened }
-    }
+    fun bookDisplayName(entryTitle: String, ancestorName: String?): String =
+        GiTitle.displayName(entryTitle, ancestorName)
 
     private fun buildReminder(
         stableId: String,
@@ -138,25 +136,6 @@ object GiReminderEventBuilder {
         } else {
             "Đã tạo nhắc giỗ \"${event.title}\" ($day/$month Âm lịch, $whenText) trong tab Sự kiện."
         }
-    }
-
-    /** Drops leading "Lễ giỗ", "Ngày giỗ", "Giỗ", "Lễ" or "Ngày" words so a book title is not prefixed twice. */
-    private fun stripMemorialPrefix(value: String): String {
-        var name = value.trim()
-        val prefixes = listOf("lễ giỗ", "ngày giỗ", "giỗ", "lễ", "ngày")
-        var stripped = true
-        while (stripped && name.isNotEmpty()) {
-            stripped = false
-            for (prefix in prefixes) {
-                if (!name.regionMatches(0, prefix, 0, prefix.length, ignoreCase = true)) continue
-                val rest = name.substring(prefix.length)
-                if (rest.isNotEmpty() && !rest.first().isWhitespace()) continue
-                name = rest.trim()
-                stripped = true
-                break
-            }
-        }
-        return name
     }
 
     private fun validLunarYear(lunarDay: Int, lunarMonth: Int, preferredYear: Int): Int {
