@@ -37,6 +37,7 @@ class WallpaperViewModel(
     val settings = settingsRepository.settings
     val wallpaperStatus = settingsRepository.wallpaperStatus
     private var renderedTemplate: WallpaperTemplate? = null
+    private var renderedDate: LocalDate? = null
 
     fun refreshStatus() {
         settingsRepository.refreshWallpaperStatus()
@@ -47,17 +48,19 @@ class WallpaperViewModel(
     fun usePhoto() {
         selectTemplate(WallpaperTemplate.CUSTOM)
         renderedTemplate = null
+        renderedDate = null
         _state.value = WallpaperUiState()
     }
 
     fun refreshPreview() {
         val template = settingsRepository.settings.value.wallpaperTemplate
+        val date = LocalDate.now()
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             val bitmap = try {
                 withContext(Dispatchers.IO) {
                     eventRepository.refresh()
-                    wallpaperService.renderForTemplate(LocalDate.now(), template)
+                    wallpaperService.renderForTemplate(date, template)
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -65,13 +68,15 @@ class WallpaperViewModel(
                 return@launch
             }
             renderedTemplate = template
+            renderedDate = date
             _state.value = WallpaperUiState(bitmap = bitmap, isLoading = false)
         }
     }
 
-    /** Renders the preview only when missing or when the chosen template changed. */
+    /** Renders the preview only when missing, when the template changed or when the day changed. */
     fun ensurePreview(template: WallpaperTemplate) {
-        if (_state.value.bitmap == null || renderedTemplate != template) refreshPreview()
+        val today = LocalDate.now()
+        if (_state.value.bitmap == null || renderedTemplate != template || renderedDate != today) refreshPreview()
     }
 
     fun applyNow() {
@@ -85,6 +90,7 @@ class WallpaperViewModel(
                 return@launch
             }
             renderedTemplate = settingsRepository.settings.value.wallpaperTemplate
+            renderedDate = LocalDate.now()
             settingsRepository.refreshWallpaperStatus()
             _state.value = WallpaperUiState(
                 bitmap = result.bitmap,

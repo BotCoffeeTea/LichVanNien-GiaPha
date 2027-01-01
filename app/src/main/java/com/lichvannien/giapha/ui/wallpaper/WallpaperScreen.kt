@@ -53,6 +53,7 @@ import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.components.rememberToday
 import com.lichvannien.giapha.ui.theme.DarkBackground
 import com.lichvannien.giapha.ui.theme.DarkError
 import com.lichvannien.giapha.ui.theme.DarkSuccess
@@ -73,6 +74,7 @@ fun WallpaperScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val wallpaperStatus by viewModel.wallpaperStatus.collectAsStateWithLifecycle()
+    val today = rememberToday()
     val snackbarHostState = remember { SnackbarHostState() }
     val dark = LocalDarkTheme.current
     val okColor = if (dark) DarkSuccess else Success
@@ -87,7 +89,7 @@ fun WallpaperScreen(
         PhotoEditor(viewModel) { editing = false }
         return
     }
-    LaunchedEffect(settings.wallpaperTemplate) {
+    LaunchedEffect(settings.wallpaperTemplate, today) {
         viewModel.ensurePreview(settings.wallpaperTemplate)
     }
     LaunchedEffect(Unit) {
