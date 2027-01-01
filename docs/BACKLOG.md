@@ -14,6 +14,8 @@
   Đã có widget màn hình chính 4×2 (RemoteViews): ngày Dương lớn, thứ, ngày Âm, Can Chi ngày/tháng, lễ/sự kiện gần nhất; chạm mở app; tự cập nhật khi sang ngày mới, đổi giờ/múi giờ, khởi động lại máy, đổi dữ liệu sự kiện.
 - [ ] **Xuất cây gia phả thành ảnh/PDF** (R6)
   Chia sẻ cây nhiều thế hệ với tiêu đề dòng họ và ngày lập.
+- [x] **Danh sách lễ, sự kiện và ngày giỗ trong tháng** (R1, R2, R5)
+  Từ màn Lịch mở danh sách theo tháng đang xem: gom theo ngày, hiện ngày Dương, thứ, ngày Âm kèm Can Chi, từng mục có nhãn loại (Ngày lễ / Sự kiện / Ngày giỗ) và giờ nhắc; có số liệu tóm tắt, nút chuyển tháng trước/sau, nút về tháng hiện tại, trạng thái rỗng có minh họa chùa và chạm ngày mở Chi tiết ngày; dữ liệu lấy thật từ lịch, sự kiện và Sổ Giỗ, không cần mạng.
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
@@ -41,5 +43,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Tùy chọn thanh lịch màn hình khóa**: ở mục Lịch trên màn hình khóa của màn Ảnh lịch, xem trước thanh lịch hôm nay; tắt/bật dòng Âm lịch, dòng đếm ngược, dấu (nhuận) thì bản xem trước và thông báo đang hiển thị đổi ngay; ấn đỏ Thứ/ngày Dương luôn còn; tắt app mở lại và qua ngày mới vẫn giữ lựa chọn.
 - [ ] **Lọc Sự kiện theo tháng**: ở màn Sự kiện, chip "Tháng này" chọn nhanh tháng hiện tại, chip "Chọn tháng" mở hộp chọn tháng/năm (mặc định mọi tháng), có nút xóa lọc tháng; danh sách chỉ còn sự kiện có ngày diễn ra tới trong tháng đó (kể cả lặp hằng năm); không có kết quả thì báo rõ tháng đang lọc và có nút xóa lọc; rời màn rồi quay lại thì về mọi tháng, dữ liệu sự kiện không đổi.
 - [ ] **Tỷ lệ ảnh lịch**: ở màn Ảnh lịch, chọn lần lượt 9:16, 19.5:9, 20:9 và trở lại 9:20; ngay dưới bộ chọn hiện đúng "Kích thước thật" (1080 × 1920 px, 2340 × 1080 px, 2400 × 1080 px, 1080 × 2400 px); ảnh xem trước đổi đúng khung ngang/dọc, nền và chữ không bị kéo giãn (khung ngang có nền phủ và thẻ lịch căn giữa viền đỏ); "Lưu ảnh vào thư viện" và "Đặt làm màn hình khóa" xuất đúng kích thước thật đã chọn; đóng mở lại app vẫn giữ tỷ lệ đã chọn.
+- [ ] **Lễ, sự kiện và ngày giỗ trong tháng**: ở màn Lịch chọn một tháng rồi mở "Lễ & Giỗ trong tháng"; hàng tóm tắt và các thẻ ngày khớp đúng ngày lễ, sự kiện đang bật và ngày giỗ thật trong Sổ Giỗ (kể cả giỗ ngày 30 Âm lịch rơi vào ngày 29 khi tháng thiếu); mỗi thẻ có số ngày, thứ, ngày Âm kèm Can Chi, nhãn loại và giờ nhắc; mũi tên chuyển tháng trước/sau và nút "Tháng này" hoạt động; chạm thẻ mở đúng Chi tiết ngày; tháng rỗng hiện minh họa chùa, câu "Tháng này chưa có ngày lễ hay sự kiện nào." và nút "Về tháng này".
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.

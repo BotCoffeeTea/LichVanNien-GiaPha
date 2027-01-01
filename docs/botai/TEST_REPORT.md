@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53128026244, commit `41892a7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 34s job); monthly holidays, events and giỗ list.
 - Run 53124478440, commit `7f5aac0` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 23s job); wallpaper aspect ratio selector.
 - Run 53121313035, commit `b666c19` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 18s job); event month filter.
 - Run 53115818866, commit `c9d5d9a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 13s job); lock-screen bar options and preview.
@@ -31,7 +32,10 @@
 - `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
   title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest` (solar/lunar/Can Chi lines,
   leap marker, countdown formats, nearest picker, visibility options), `CalendarWidgetTextTest`
-  (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker).
+  (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker),
+  `MonthObservancesTest` (grouping by date and ascending order, holiday/event/giỗ counts and labels,
+  event reminder text, disabled events skipped, annual lunar event matching, empty month counts and
+  giỗ day-30 fallback to day 29 in a short lunar month).
 - `data/model`: `WallpaperAspectTest` (default 9:20 frame 1080 × 2400, real dimensions and orientation for
   9:16 / 19.5:9 / 20:9, size labels, fallback to the default for missing or unknown persisted values).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
@@ -70,6 +74,9 @@
 - The wallpaper aspect renderer for non-9:20 frames (9:16 bottom crop, landscape cover backdrop and
   centered bordered card, real output dimensions written to MediaStore/WallpaperManager) is compile- and
   enum/unit-checked only; it must be verified on a real device.
+- The monthly observances screen layout (month navigator, summary row, day cards, temple empty state,
+  navigation to day detail) and the local Sổ Giỗ file/prefs reader are compile- and unit-checked only;
+  screen flows and real imported Sổ Giỗ data must be verified on a real device.
 
 ## Next verification step
-Install the APK from run 53121313035 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53128026244 on a real Android 13 device and follow `docs/BACKLOG.md`.

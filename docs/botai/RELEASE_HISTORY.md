@@ -24,6 +24,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Lock-screen bar content options | `c9d5d9a` | Switches for lunar line, countdown and leap marker with in-app preview; saved and applied to notifications |
 | Events month filter | `b666c19` | Month filter row with picker and clear action, empty-state month message, pure filter helpers |
 | Wallpaper aspect ratio selector | `7f5aac0` | 9:20 default plus 9:16, 19.5:9 and 20:9 frames for preview, gallery save and lock-screen set; uniform artwork scaling, landscape backdrop with bordered card, persisted choice |
+| Monthly holidays, events and giỗ list | `41892a7` | Month screen from the calendar with grouped day cards, lunar/Can Chi lines, type labels and reminder times, summary counts, month navigation, temple empty state and day-detail tap |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53124478440 for `7f5aac0` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53128026244 for `41892a7` (recorded in `TEST_REPORT.md`).
