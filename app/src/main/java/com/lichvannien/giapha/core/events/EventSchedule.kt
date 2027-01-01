@@ -28,7 +28,8 @@ object EventSchedule {
             CalendarType.SOLAR -> {
                 val base = event.solarDate ?: return false
                 if (event.repeatRule == RepeatRule.ANNUAL) {
-                    base.monthValue == date.monthValue && base.dayOfMonth == date.dayOfMonth
+                    // Matches nextOccurrence, which clamps 29 February to 28 February in other years.
+                    safeDate(date.year, base.monthValue, base.dayOfMonth) == date
                 } else {
                     base == date
                 }
@@ -38,8 +39,10 @@ object EventSchedule {
                 val base = event.lunarDate ?: return false
                 val lunar = LunarCalendar.solarToLunar(date)
                 if (event.repeatRule == RepeatRule.ANNUAL) {
-                    // Annual lunar events are observed in the regular month, matching nextOccurrence.
-                    !lunar.isLeapMonth && base.month == lunar.month && base.day == lunar.day
+                    // Annual lunar events are observed in the regular month, matching nextOccurrence,
+                    // including the day-29 fallback when a month has no 30th day.
+                    if (lunar.isLeapMonth || lunar.month != base.month) return false
+                    lunarCandidate(lunar.year, base) == date
                 } else {
                     base == lunar
                 }

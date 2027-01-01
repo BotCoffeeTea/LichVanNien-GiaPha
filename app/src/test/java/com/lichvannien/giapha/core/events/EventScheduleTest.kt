@@ -6,6 +6,7 @@ import com.lichvannien.giapha.data.model.CalendarType
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.data.model.RepeatRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -147,5 +148,36 @@ class EventScheduleTest {
         val regular = LunarCalendar.lunarToSolar(LunarDate(2023, 2, 11, false))
         assertTrue(EventSchedule.occursOn(event, leapDate))
         assertTrue(!EventSchedule.occursOn(event, regular))
+    }
+
+    @Test
+    fun annualLeapDayEvent_matchesClampedDateInOtherYears() {
+        val event = Event(
+            id = "leap",
+            title = "Sinh nhật",
+            solarDate = LocalDate.of(2024, 2, 29),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        assertTrue(EventSchedule.occursOn(event, LocalDate.of(2024, 2, 29)))
+        assertTrue(EventSchedule.occursOn(event, LocalDate.of(2025, 2, 28)))
+        assertTrue(!EventSchedule.occursOn(event, LocalDate.of(2025, 3, 1)))
+        assertEquals(LocalDate.of(2025, 2, 28), EventSchedule.nextOccurrence(event, LocalDate.of(2025, 1, 1), zone))
+    }
+
+    @Test
+    fun annualLunarDay30Event_matchesDay29FallbackInShortMonth() {
+        assertFalse(LunarCalendar.isValidLunarDate(30, 1, 2024))
+        val event = Event(
+            id = "lunar30",
+            title = "Giỗ",
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2020, 1, 30, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val fallback = LunarCalendar.lunarToSolar(LunarDate(2024, 1, 29))
+        assertTrue(EventSchedule.occursOn(event, fallback))
+        assertTrue(!EventSchedule.occursOn(event, fallback.minusDays(1)))
+        assertTrue(!EventSchedule.occursOn(event, fallback.plusDays(1)))
+        assertEquals(fallback, EventSchedule.nextOccurrence(event, LocalDate.of(2024, 1, 1), zone))
     }
 }
