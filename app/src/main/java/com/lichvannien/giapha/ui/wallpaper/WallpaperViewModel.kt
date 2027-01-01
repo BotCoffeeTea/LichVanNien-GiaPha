@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.SettingsRepository
+import com.lichvannien.giapha.core.calendar.LockscreenOptions
+import com.lichvannien.giapha.core.calendar.LockscreenTexts
 import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.wallpaper.WallpaperService
@@ -34,6 +36,8 @@ class WallpaperViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(WallpaperUiState())
     val state: StateFlow<WallpaperUiState> = _state.asStateFlow()
+    private val _lockscreenPreview = MutableStateFlow<LockscreenTexts?>(null)
+    val lockscreenPreview: StateFlow<LockscreenTexts?> = _lockscreenPreview.asStateFlow()
     val settings = settingsRepository.settings
     val wallpaperStatus = settingsRepository.wallpaperStatus
     private var renderedTemplate: WallpaperTemplate? = null
@@ -138,6 +142,27 @@ class WallpaperViewModel(
                 else -> "Đã bật, nhưng cần quyền thông báo để thanh lịch hiển thị."
             }
             _state.value = _state.value.copy(message = message)
+        }
+    }
+
+    fun refreshLockscreenPreview() {
+        val current = settingsRepository.settings.value
+        val options = LockscreenOptions(
+            showLunar = current.lockscreenShowLunar,
+            showCountdown = current.lockscreenShowCountdown,
+            showLeap = current.lockscreenShowLeap,
+        )
+        viewModelScope.launch {
+            _lockscreenPreview.value = LockscreenCalendar.textsForToday(app, options)
+        }
+    }
+
+    fun setLockscreenOptions(showLunar: Boolean, showCountdown: Boolean, showLeap: Boolean) {
+        settingsRepository.setLockscreenOptions(showLunar, showCountdown, showLeap)
+        viewModelScope.launch {
+            val options = LockscreenOptions(showLunar, showCountdown, showLeap)
+            _lockscreenPreview.value = LockscreenCalendar.textsForToday(app, options)
+            LockscreenCalendar.refreshIfEnabled(app)
         }
     }
 

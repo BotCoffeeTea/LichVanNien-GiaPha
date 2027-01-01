@@ -74,6 +74,7 @@ fun WallpaperScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val wallpaperStatus by viewModel.wallpaperStatus.collectAsStateWithLifecycle()
+    val lockscreenPreview by viewModel.lockscreenPreview.collectAsStateWithLifecycle()
     val today = rememberToday()
     val snackbarHostState = remember { SnackbarHostState() }
     val dark = LocalDarkTheme.current
@@ -91,6 +92,14 @@ fun WallpaperScreen(
     }
     LaunchedEffect(settings.wallpaperTemplate, today) {
         viewModel.ensurePreview(settings.wallpaperTemplate)
+    }
+    LaunchedEffect(
+        settings.lockscreenShowLunar,
+        settings.lockscreenShowCountdown,
+        settings.lockscreenShowLeap,
+        today,
+    ) {
+        viewModel.refreshLockscreenPreview()
     }
     LaunchedEffect(Unit) {
         viewModel.refreshStatus()
@@ -347,6 +356,63 @@ fun WallpaperScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
                     )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Xem trước thanh lịch hôm nay",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    val preview = lockscreenPreview
+                    if (preview != null) {
+                        LockscreenBarPreview(texts = preview)
+                    } else {
+                        Text(
+                            text = "Đang chuẩn bị bản xem trước…",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LockscreenOptionRow(
+                        label = "Dòng Âm lịch",
+                        checked = settings.lockscreenShowLunar,
+                        onCheckedChange = { value ->
+                            viewModel.setLockscreenOptions(
+                                value,
+                                settings.lockscreenShowCountdown,
+                                settings.lockscreenShowLeap,
+                            )
+                        },
+                    )
+                    LockscreenOptionRow(
+                        label = "Dòng đếm ngược",
+                        checked = settings.lockscreenShowCountdown,
+                        onCheckedChange = { value ->
+                            viewModel.setLockscreenOptions(
+                                settings.lockscreenShowLunar,
+                                value,
+                                settings.lockscreenShowLeap,
+                            )
+                        },
+                    )
+                    LockscreenOptionRow(
+                        label = "Dấu (nhuận)",
+                        checked = settings.lockscreenShowLeap,
+                        onCheckedChange = { value ->
+                            viewModel.setLockscreenOptions(
+                                settings.lockscreenShowLunar,
+                                settings.lockscreenShowCountdown,
+                                value,
+                            )
+                        },
+                    )
+                    Text(
+                        text = "Ấn đỏ Thứ và ngày Dương luôn hiển thị. Lựa chọn được lưu và giữ nguyên qua các lần cập nhật ban đêm.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
             }
             item {
@@ -433,5 +499,25 @@ private fun OperationLegend(
             fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface,
         )
+    }
+}
+
+@Composable
+private fun LockscreenOptionRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

@@ -39,6 +39,19 @@ class SettingsRepository(context: Context) {
         _settings.value = _settings.value.copy(lockscreenCalendar = enabled)
     }
 
+    fun setLockscreenOptions(showLunar: Boolean, showCountdown: Boolean, showLeap: Boolean) {
+        prefs.edit()
+            .putBoolean(KEY_LOCKSCREEN_SHOW_LUNAR, showLunar)
+            .putBoolean(KEY_LOCKSCREEN_SHOW_COUNTDOWN, showCountdown)
+            .putBoolean(KEY_LOCKSCREEN_SHOW_LEAP, showLeap)
+            .apply()
+        _settings.value = _settings.value.copy(
+            lockscreenShowLunar = showLunar,
+            lockscreenShowCountdown = showCountdown,
+            lockscreenShowLeap = showLeap,
+        )
+    }
+
     /** Re-reads the daily wallpaper prefs written by DailyWallpaperWorker. */
     fun refreshWallpaperStatus() {
         _wallpaperStatus.value = readWallpaperStatus()
@@ -52,6 +65,9 @@ class SettingsRepository(context: Context) {
             WallpaperTemplate.valueOf(prefs.getString(KEY_TEMPLATE, null).orEmpty())
         }.getOrDefault(WallpaperTemplate.GIAY_DO),
         lockscreenCalendar = prefs.getBoolean(KEY_LOCKSCREEN_CALENDAR, false),
+        lockscreenShowLunar = prefs.getBoolean(KEY_LOCKSCREEN_SHOW_LUNAR, true),
+        lockscreenShowCountdown = prefs.getBoolean(KEY_LOCKSCREEN_SHOW_COUNTDOWN, true),
+        lockscreenShowLeap = prefs.getBoolean(KEY_LOCKSCREEN_SHOW_LEAP, true),
     )
 
     private fun readWallpaperStatus(): WallpaperStatus = WallpaperStatus(
@@ -65,5 +81,8 @@ class SettingsRepository(context: Context) {
         const val KEY_THEME = "theme_mode"
         const val KEY_TEMPLATE = "wallpaper_template"
         const val KEY_LOCKSCREEN_CALENDAR = "lockscreen_calendar"
+        const val KEY_LOCKSCREEN_SHOW_LUNAR = "lockscreen_show_lunar"
+        const val KEY_LOCKSCREEN_SHOW_COUNTDOWN = "lockscreen_show_countdown"
+        const val KEY_LOCKSCREEN_SHOW_LEAP = "lockscreen_show_leap"
     }
 }

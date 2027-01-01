@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -17,7 +18,9 @@ import com.lichvannien.giapha.LichGiaApp
 import com.lichvannien.giapha.MainActivity
 import com.lichvannien.giapha.R
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
+import com.lichvannien.giapha.core.calendar.LockscreenOptions
 import com.lichvannien.giapha.core.calendar.LockscreenText
+import com.lichvannien.giapha.core.calendar.LockscreenTexts
 import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.calendar.UpcomingCandidate
 import com.lichvannien.giapha.core.events.EventSchedule
@@ -50,6 +53,26 @@ object LockscreenCalendar {
         context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(KEY_ENABLED, false)
+
+    fun optionsFromPrefs(context: Context): LockscreenOptions {
+        val prefs = context.applicationContext
+            .getSharedPreferences(SettingsRepository.PREFS_NAME, Context.MODE_PRIVATE)
+        return LockscreenOptions(
+            showLunar = prefs.getBoolean(SettingsRepository.KEY_LOCKSCREEN_SHOW_LUNAR, true),
+            showCountdown = prefs.getBoolean(SettingsRepository.KEY_LOCKSCREEN_SHOW_COUNTDOWN, true),
+            showLeap = prefs.getBoolean(SettingsRepository.KEY_LOCKSCREEN_SHOW_LEAP, true),
+        )
+    }
+
+    /** Today's bar content for the in-app preview, using the chosen visibility options. */
+    suspend fun textsForToday(context: Context, options: LockscreenOptions): LockscreenTexts =
+        withContext(Dispatchers.IO) {
+            val today = LocalDate.now()
+            val provider = DayInfoProvider()
+            val dayInfo = provider.dayInfo(today)
+            val upcoming = LockscreenText.pickNearest(gatherCandidates(context, today, provider))
+            LockscreenText.build(dayInfo, upcoming, options)
+        }
 
     fun canPost(context: Context): Boolean {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
@@ -111,18 +134,23 @@ object LockscreenCalendar {
             ) != PackageManager.PERMISSION_GRANTED
         ) return@withContext
 
-        val today = LocalDate.now()
-        val provider = DayInfoProvider()
-        val dayInfo = provider.dayInfo(today)
-        val upcoming = LockscreenText.pickNearest(gatherCandidates(appContext, today, provider))
-        val texts = LockscreenText.build(dayInfo, upcoming)
+        val options = optionsFromPrefs(appContext)
+        val texts = textsForToday(appContext, options)
 
         val views = RemoteViews(appContext.packageName, R.layout.notif_lockscreen_calendar).apply {
             setTextViewText(R.id.ls_weekday, texts.weekday)
             setTextViewText(R.id.ls_solar_date, texts.solarShort)
             setTextViewText(R.id.ls_lunar_line, texts.lunarLine)
+            setViewVisibility(R.id.ls_lunar_line, if (texts.lunarLine.isBlank()) View.GONE else View.VISIBLE)
             setTextViewText(R.id.ls_countdown_line, texts.countdownLine)
+            setViewVisibility(
+                R.id.ls_countdown_line,
+                if (texts.countdownLine.isBlank()) View.GONE else View.VISIBLE,
+            )
         }
+        val contentText = listOf(texts.lunarLine, texts.countdownLine)
+            .filter { it.isNotBlank() }
+            .joinToString(" • ")
         val openIntent = Intent(appContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -135,7 +163,7 @@ object LockscreenCalendar {
         val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("${texts.weekday} ${texts.solarShort}")
-            .setContentText("${texts.lunarLine} • ${texts.countdownLine}")
+            .setContentText(contentText)
             .setCustomContentView(views)
             .setCustomBigContentView(views)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
