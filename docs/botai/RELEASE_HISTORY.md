@@ -25,6 +25,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Events month filter | `b666c19` | Month filter row with picker and clear action, empty-state month message, pure filter helpers |
 | Wallpaper aspect ratio selector | `7f5aac0` | 9:20 default plus 9:16, 19.5:9 and 20:9 frames for preview, gallery save and lock-screen set; uniform artwork scaling, landscape backdrop with bordered card, persisted choice |
 | Monthly holidays, events and giỗ list | `41892a7` | Month screen from the calendar with grouped day cards, lunar/Can Chi lines, type labels and reminder times, summary counts, month navigation, temple empty state and day-detail tap |
+| Gia phả member filters | `4c8b0d4` | Multi-generation I–XII chips, birth-year range, combined search/kind/branch filters, matched count and clear-all |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53128026244 for `41892a7` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53129884351 for `4c8b0d4` (recorded in `TEST_REPORT.md`).

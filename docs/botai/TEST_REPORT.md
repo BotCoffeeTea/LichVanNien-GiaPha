@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53129884351, commit `4c8b0d4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 12s job); Gia phả generation and birth-year filters.
 - Run 53128026244, commit `41892a7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 34s job); monthly holidays, events and giỗ list.
 - Run 53124478440, commit `7f5aac0` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 23s job); wallpaper aspect ratio selector.
 - Run 53121313035, commit `b666c19` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 18s job); event month filter.
@@ -44,9 +45,11 @@
   and `EventMonthFilterTest` (no month keeps all, chosen month matches only that month, label format).
 - `core/family`: removed with the old Gia Phả feature.
 - Imported suites: `com.lichviet.offline.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
-  honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, CSV round
-  trip with quotes/newlines/separators/BOM) and `com.lichviet.offline.LichVietLunarCalendarTest`
-  (Tết 2024 round trip, full-moon round trip, invalid lunar day rejection).
+  honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, generation
+  Roman labels I–XII, member filtering by generation and birth-year range combined with query,
+  living/deceased, branch and null birth-year cases, CSV round trip with quotes/newlines/separators/BOM)
+  and `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round trip,
+  invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
   `util.ExportUtilsTest` (print HTML title escaping), `wallpaper.WallpaperLinesTest` (custom line
@@ -77,6 +80,9 @@
 - The monthly observances screen layout (month navigator, summary row, day cards, temple empty state,
   navigation to day detail) and the local Sổ Giỗ file/prefs reader are compile- and unit-checked only;
   screen flows and real imported Sổ Giỗ data must be verified on a real device.
+- The Gia phả generation/birth-year filter UI in the imported suite (chip rows, numeric fields, clear
+  button and empty-state action) is compile- and helper-unit-checked only; visual layout and text input
+  on device must be verified (T-07).
 
 ## Next verification step
-Install the APK from run 53128026244 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53129884351 on a real Android 13 device and follow `docs/BACKLOG.md`.

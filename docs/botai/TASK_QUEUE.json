@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "41892a7",
+  "updated_from_commit": "4c8b0d4",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -34,6 +34,7 @@
     {"id": "T-28", "objective": "Add lock-screen bar content options with in-app preview and persisted settings", "agent": "11 UI/UX Designer", "status": "done", "evidence": "c9d5d9a; LockscreenTextTest options; CI run 53115818866"},
     {"id": "T-29", "objective": "Filter the events list by month with clear action and empty-state guidance", "agent": "11 UI/UX Designer", "status": "done", "evidence": "b666c19; EventMonthFilterTest; CI run 53121313035"},
     {"id": "T-30", "objective": "Add wallpaper aspect ratio selector (9:20 default, 9:16, 19.5:9, 20:9) with real dimensions and persisted choice", "agent": "11 UI/UX Designer", "status": "done", "evidence": "7f5aac0; WallpaperAspectTest; renderer composes uniform frames; CI run 53124478440"},
-    {"id": "T-31", "objective": "Add a monthly list screen for holidays, app events and Sổ Giỗ anniversaries opened from the calendar month view", "agent": "11 UI/UX Designer", "status": "done", "evidence": "41892a7; MonthObservancesTest; GioBookRepository reads local Sổ Giỗ file; CI run 53128026244"}
+    {"id": "T-31", "objective": "Add a monthly list screen for holidays, app events and Sổ Giỗ anniversaries opened from the calendar month view", "agent": "11 UI/UX Designer", "status": "done", "evidence": "41892a7; MonthObservancesTest; GioBookRepository reads local Sổ Giỗ file; CI run 53128026244"},
+    {"id": "T-32", "objective": "Filter Gia phả members by multiple generations (I–XII) and birth-year range with clear-all, combined with search/living/deceased/branch filters", "agent": "11 UI/UX Designer", "status": "done", "evidence": "4c8b0d4; GiaPhaHelpersTest filter cases; CI run 53129884351"}
   ]
 }
