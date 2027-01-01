@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53153413843, commit `8d51956` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 00s job); prayer favorites with local persistence and filter chip.
+- Run 53152986052, docs commit `b676034` — PASS (4m 45s job); docs for giỗ reminder lead choice.
 - Run 53152343568, commit `2be0d96` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 07s job); reminder lead choice when creating a giỗ reminder.
 - Run 53151624491, docs commit `c577325` — PASS (2m 51s job); docs for monthly observances text sharing.
 - Run 53151088626, commit `68887bc` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 26s job); sharing the monthly Lễ & Giỗ list as text.
@@ -68,7 +70,10 @@
   living/deceased, branch and null birth-year cases, diacritic-insensitive member query, CSV round trip
   with quotes/newlines/separators/BOM), `com.lichviet.offline.data.VietnameseSearchTest` (diacritic and
   đ/Đ removal, case folding, trim, decomposed input, matching, real mismatches and title/note multi-field
-  matching) and `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round
+  matching) and `com.lichviet.offline.data.PrayerFavoritesTest` (modern and classical favorite keys,
+  toggle add/remove, encode/parse round trip with blank lines, empty/null input, favorites chip combined
+  with diacritic-insensitive search in both lists and with the classical category filter, unfavoriting
+  removes from results) and `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round
   trip, invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
@@ -139,6 +144,9 @@
 - The "Tạo nhắc giỗ" lead-days confirmation dialog (option rows, default selection, updating an
   existing event's lead and the reminder alarm firing at the chosen lead) is compile- and
   builder-unit-checked only; it must be verified on a real device (T-07).
+- The prayer favorite star buttons, persisted favorites after app restart and the "Yêu thích" chip on
+  both Văn khấn lists are compile- and helper-unit-checked only; visuals, tap targets and combined
+  filtering must be verified on a real device (T-07).
 
 ## Next verification step
-Install the APK from run 53152343568 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53153413843 on a real Android 13 device and follow `docs/BACKLOG.md`.
