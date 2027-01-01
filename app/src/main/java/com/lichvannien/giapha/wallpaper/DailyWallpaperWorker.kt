@@ -11,43 +11,74 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.lichvannien.giapha.LichGiaApp
 import com.lichvannien.giapha.notification.NotificationChannels
+import kotlinx.coroutines.CancellationException
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 
+enum class DailyWallpaperOutcome { DONE, SKIPPED, RETRY }
+
+/**
+ * One daily refresh: renders today's calendar onto the selected template (or the saved photo
+ * layout) and sets it as the lock screen. Shared by the midnight alarm receiver and the
+ * WorkManager worker so both paths behave identically.
+ */
+object DailyWallpaperUpdater {
+    /** True when the wallpaper has not been rendered yet for today. */
+    fun isRefreshDue(context: Context): Boolean {
+        val prefs = context.applicationContext
+            .getSharedPreferences(DailyWallpaperWorker.PREFS, Context.MODE_PRIVATE)
+        return WallpaperRefreshRules.isDue(
+            prefs.getString(DailyWallpaperWorker.KEY_LAST_DATE, null),
+            LocalDate.now(),
+        )
+    }
+
+    suspend fun run(context: Context, force: Boolean): DailyWallpaperOutcome {
+        val app = context.applicationContext as LichGiaApp
+        val settings = app.container.settingsRepository.settings.value
+        if (!settings.autoWallpaper && !force) return DailyWallpaperOutcome.SKIPPED
+        val prefs = app.getSharedPreferences(DailyWallpaperWorker.PREFS, Context.MODE_PRIVATE)
+        val today = LocalDate.now().toString()
+        if (!force && prefs.getString(DailyWallpaperWorker.KEY_LAST_DATE, null) == today) {
+            return DailyWallpaperOutcome.SKIPPED
+        }
+        val outcome = try {
+            app.container.eventRepository.refresh()
+            val result = app.container.wallpaperService.generateAndSet()
+            if (!result.lockSet) {
+                NotificationChannels.notifyWallpaper(app, result.message)
+            }
+            prefs.edit().putString(DailyWallpaperWorker.KEY_LAST_RESULT, result.message).apply()
+            if (result.lockSet || result.savedUri != null) {
+                prefs.edit().putString(DailyWallpaperWorker.KEY_LAST_DATE, today).apply()
+                DailyWallpaperOutcome.DONE
+            } else {
+                DailyWallpaperOutcome.RETRY
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            DailyWallpaperOutcome.RETRY
+        }
+        // Records that this run actually happened, so the UI can wait for it instead of guessing.
+        prefs.edit().putLong(DailyWallpaperWorker.KEY_LAST_RUN, System.currentTimeMillis()).apply()
+        return outcome
+    }
+}
+
 class DailyWallpaperWorker(
     appContext: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val app = applicationContext as LichGiaApp
-        val settings = app.container.settingsRepository.settings.value
         val force = inputData.getBoolean(KEY_FORCE, false)
-        if (!settings.autoWallpaper && !force) return Result.success()
-        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val today = LocalDate.now().toString()
-        if (!force && prefs.getString(KEY_LAST_DATE, null) == today) return Result.success()
-        val outcome = try {
-            app.container.eventRepository.refresh()
-            val result = app.container.wallpaperService.generateAndSet()
-            if (!result.lockSet) {
-                NotificationChannels.notifyWallpaper(applicationContext, result.message)
-            }
-            prefs.edit().putString(KEY_LAST_RESULT, result.message).apply()
-            if (result.lockSet || result.savedUri != null) {
-                prefs.edit().putString(KEY_LAST_DATE, today).apply()
-                Result.success()
-            } else {
-                Result.retry()
-            }
-        } catch (_: Throwable) {
-            Result.retry()
+        return when (DailyWallpaperUpdater.run(applicationContext, force)) {
+            DailyWallpaperOutcome.DONE, DailyWallpaperOutcome.SKIPPED -> Result.success()
+            DailyWallpaperOutcome.RETRY -> Result.retry()
         }
-        // Records that this run actually happened, so the UI can wait for it instead of guessing.
-        prefs.edit().putLong(KEY_LAST_RUN, System.currentTimeMillis()).apply()
-        return outcome
     }
 
     companion object {
@@ -75,9 +106,29 @@ object WallpaperWorkScheduler {
                 ExistingPeriodicWorkPolicy.UPDATE,
                 request,
             )
+            scheduleNext(context)
         } else {
             manager.cancelUniqueWork(UNIQUE_DAILY)
+            cancelNext(context)
         }
+    }
+
+    /** Schedules the reliable midnight alarm that refreshes the lock screen for the new day. */
+    fun scheduleNext(context: Context) {
+        WallpaperDayAlarm.schedule(context)
+    }
+
+    /** Cancels the midnight alarm (also used when auto wallpaper is turned off). */
+    fun cancelNext(context: Context) {
+        WallpaperDayAlarm.cancel(context)
+    }
+
+    /** Refreshes right away when auto wallpaper is on and today's wallpaper has not been set yet. */
+    fun catchUpIfDue(context: Context) {
+        val app = context.applicationContext as? LichGiaApp ?: return
+        if (!app.container.settingsRepository.settings.value.autoWallpaper) return
+        scheduleNext(app)
+        if (DailyWallpaperUpdater.isRefreshDue(app)) enqueueNow(app)
     }
 
     fun enqueueNow(context: Context, force: Boolean = false) {

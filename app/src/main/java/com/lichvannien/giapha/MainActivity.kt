@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.ui.AppNavHost
 import com.lichvannien.giapha.ui.Routes
 import com.lichvannien.giapha.ui.theme.LichGiaTheme
+import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 
 class MainActivity : ComponentActivity() {
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -51,6 +52,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         routeFromIntent(intent)?.let { pendingRoute.value = it }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Catches a missed midnight refresh when the app comes back to the foreground later that day.
+        WallpaperWorkScheduler.catchUpIfDue(this)
     }
 
     /**

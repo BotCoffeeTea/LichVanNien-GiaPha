@@ -13,16 +13,16 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as LichGiaApp
         if (intent.action == Intent.ACTION_DATE_CHANGED) {
-            if (app.container.settingsRepository.settings.value.autoWallpaper) {
-                WallpaperWorkScheduler.enqueueNow(context)
-            }
+            WallpaperWorkScheduler.catchUpIfDue(context)
             return
         }
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 app.container.reminderScheduler.rescheduleAll()
-                WallpaperWorkScheduler.sync(context, app.container.settingsRepository.settings.value.autoWallpaper)
+                val autoWallpaper = app.container.settingsRepository.settings.value.autoWallpaper
+                WallpaperWorkScheduler.sync(context, autoWallpaper)
+                if (autoWallpaper) WallpaperWorkScheduler.catchUpIfDue(context)
             } finally {
                 pendingResult.finish()
             }
