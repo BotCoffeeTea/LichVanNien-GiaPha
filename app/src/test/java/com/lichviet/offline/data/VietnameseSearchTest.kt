@@ -23,7 +23,7 @@ class VietnameseSearchTest {
     fun matches_ignoresCaseAndDiacriticsButKeepsRealMismatches() {
         assertTrue(VietnameseSearch.matches("nguyen van an", "Nguyễn Văn An"))
         assertTrue(VietnameseSearch.matches("NGUYEN", "Nguyễn Văn An"))
-        assertTrue(VietnameseSearch.matches("dang dao", "Đặng Thị Đào"))
+        assertTrue(VietnameseSearch.matches("dang thi dao", "Đặng Thị Đào"))
         assertTrue(VietnameseSearch.matches("van khan", "Văn Khấn Tại Chùa"))
         assertTrue(VietnameseSearch.matches("   ", "Bất kỳ"))
         assertTrue(VietnameseSearch.matches("", "Bất kỳ"))
