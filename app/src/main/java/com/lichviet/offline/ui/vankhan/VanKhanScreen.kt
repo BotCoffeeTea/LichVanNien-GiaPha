@@ -37,6 +37,7 @@ import com.lichviet.offline.AppViewModel
 import com.lichviet.offline.data.ContentRepository
 import com.lichviet.offline.data.ModernPrayer
 import com.lichviet.offline.data.PrayerParams
+import com.lichviet.offline.data.VietnameseSearch
 import com.lichviet.offline.ui.Badge
 import com.lichviet.offline.ui.EmptyState
 import com.lichviet.offline.ui.LvColors
@@ -99,9 +100,9 @@ fun VanKhanScreen(
 private fun ModernPrayerList(onOpen: (String, String) -> Unit) {
     var query by remember { mutableStateOf("") }
     val prayers = ContentRepository.modernPrayers.filter { p ->
-        query.isBlank() || p.title.lowercase().contains(query.lowercase()) ||
-            p.subtitle.lowercase().contains(query.lowercase()) ||
-            p.categoryBadge.lowercase().contains(query.lowercase())
+        VietnameseSearch.matches(query, p.title) ||
+            VietnameseSearch.matches(query, p.subtitle) ||
+            VietnameseSearch.matches(query, p.categoryBadge)
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -175,8 +176,8 @@ private fun ClassicalListScreen(onOpen: (Int) -> Unit) {
     val categories = remember { all.map { it.category }.distinct() }
     val filtered = all.filter { p ->
         (category == "all" || p.category == category) &&
-            (query.isBlank() || p.title.lowercase().contains(query.lowercase()) ||
-                p.fullText.lowercase().contains(query.lowercase()))
+            (VietnameseSearch.matches(query, p.title) ||
+                VietnameseSearch.matches(query, p.fullText))
     }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {

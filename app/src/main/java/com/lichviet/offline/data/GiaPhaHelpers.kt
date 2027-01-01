@@ -157,12 +157,12 @@ object GiaPhaHelpers {
         birthYearFrom: Int?,
         birthYearTo: Int?,
     ): List<Member> {
-        val normalizedQuery = query.trim().lowercase()
+        val normalizedQuery = VietnameseSearch.normalize(query).trim()
         return members.filter { m ->
             val text = listOfNotNull(
                 m.fullName, m.huyName, m.roleBadge, m.residence, m.phone, m.branchName,
-            ).joinToString(" ").lowercase()
-            val matchQuery = normalizedQuery.isEmpty() || text.contains(normalizedQuery)
+            ).joinToString(" ")
+            val matchQuery = normalizedQuery.isEmpty() || VietnameseSearch.normalize(text).contains(normalizedQuery)
             val matchKind = when (kind) {
                 "living" -> !m.isDeceased
                 "deceased" -> m.isDeceased

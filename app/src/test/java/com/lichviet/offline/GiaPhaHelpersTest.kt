@@ -257,6 +257,32 @@ class GiaPhaHelpersTest {
     }
 
     @Test
+    fun filterMembers_queryMatchesVietnameseWithoutDiacritics() {
+        val sample = GiaPhaHelpers.buildSampleMembers()
+        val matched = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "nguyen van binh",
+            kind = "all",
+            branchFilter = "all",
+            generations = emptySet(),
+            birthYearFrom = null,
+            birthYearTo = null,
+        )
+        assertEquals(listOf("sp-5"), matched.map { it.id })
+
+        val noAccent = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "nguyen thi lan",
+            kind = "all",
+            branchFilter = "all",
+            generations = emptySet(),
+            birthYearFrom = null,
+            birthYearTo = null,
+        )
+        assertEquals(listOf("sp-8"), noAccent.map { it.id })
+    }
+
+    @Test
     fun generationRoman_coversGenerationsIThroughXII() {
         assertEquals("I", GiaPhaHelpers.generationRoman(1))
         assertEquals("XII", GiaPhaHelpers.generationRoman(12))
