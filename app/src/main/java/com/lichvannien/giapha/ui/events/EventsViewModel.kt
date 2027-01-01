@@ -7,6 +7,7 @@ import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.BirthdayReminderEventBuilder
 import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.GiReminderBuildResult
 import com.lichvannien.giapha.data.GiReminderEventBuilder
 import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.model.Event
@@ -100,14 +101,51 @@ class EventsViewModel(
                 onResult("Không tạo được nhắc giỗ: thiếu tên thành viên hoặc ngày/tháng giỗ không hợp lệ.")
                 return@launch
             }
-            val saved = eventRepository.upsert(result.event)
-            reminderScheduler.schedule(saved)
-            withContext(Dispatchers.IO) {
-                LockscreenCalendar.refreshIfEnabled(app)
-                LunarWidgetProvider.updateAll(app)
-            }
-            onResult(GiReminderEventBuilder.message(result))
+            persistGiReminder(result, onResult)
         }
+    }
+
+    /** Creates or updates the annual lunar giỗ event of a Sổ Giỗ entry and schedules it. */
+    fun saveBookGiReminder(
+        entryId: String,
+        entryTitle: String,
+        ancestorName: String?,
+        lunarDay: Int,
+        lunarMonth: Int,
+        onResult: (String) -> Unit,
+    ) {
+        viewModelScope.launch {
+            eventRepository.refresh()
+            gioBookRepository.refresh()
+            val result = GiReminderEventBuilder.buildForBook(
+                entryId = entryId,
+                entryTitle = entryTitle,
+                ancestorName = ancestorName,
+                lunarDay = lunarDay,
+                lunarMonth = lunarMonth,
+                reminderHour = gioBookRepository.data.value.reminderHour,
+                existingEvents = eventRepository.events.value,
+                preferredLunarYear = LunarCalendar.solarToLunar(LocalDate.now()).year,
+            )
+            if (result == null) {
+                onResult("Không tạo được nhắc giỗ: thiếu tên ngày giỗ hoặc ngày/tháng giỗ không hợp lệ.")
+                return@launch
+            }
+            persistGiReminder(result, onResult)
+        }
+    }
+
+    private suspend fun persistGiReminder(
+        result: GiReminderBuildResult,
+        onResult: (String) -> Unit,
+    ) {
+        val saved = eventRepository.upsert(result.event)
+        reminderScheduler.schedule(saved)
+        withContext(Dispatchers.IO) {
+            LockscreenCalendar.refreshIfEnabled(app)
+            LunarWidgetProvider.updateAll(app)
+        }
+        onResult(GiReminderEventBuilder.message(result))
     }
 
     /** Creates or updates the annual solar birthday event for a family member and schedules it. */

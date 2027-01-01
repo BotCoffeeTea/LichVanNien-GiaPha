@@ -71,6 +71,7 @@ fun SoGioTab(
     vm: AppViewModel,
     onOpenModernPrayer: (String, String) -> Unit,
     onOpenProfile: () -> Unit,
+    onCreateGiReminder: (id: String, title: String, ancestorName: String?, lunarDay: Int, lunarMonth: Int, onResult: (String) -> Unit) -> Unit,
     onRequestNotificationPermission: () -> Unit
 ) {
     val context = LocalContext.current
@@ -83,6 +84,7 @@ fun SoGioTab(
     var pendingBackupRaw by remember { mutableStateOf<String?>(null) }
     var pendingBackupContent by remember { mutableStateOf("") }
     var showHourDialog by remember { mutableStateOf(false) }
+    var reminderResult by remember { mutableStateOf<String?>(null) }
 
     val createBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -287,6 +289,11 @@ fun SoGioTab(
                     editingItem = item
                     showForm = true
                 },
+                onCreateReminder = {
+                    onCreateGiReminder(item.id, item.title, item.ancestorName, item.lunarDay, item.lunarMonth) { message ->
+                        reminderResult = message
+                    }
+                },
                 onDelete = { deleteTarget = item },
                 onChangeLabel = { labelTarget = item },
                 onShare = {
@@ -360,6 +367,15 @@ fun SoGioTab(
                 OutlineButton("👤 Sửa Hồ sơ Gia chủ (tên, địa chỉ, năm sinh)", modifier = Modifier.fillMaxWidth()) { onOpenProfile() }
             }
         }
+    }
+
+    reminderResult?.let { message ->
+        AlertDialog(
+            onDismissRequest = { reminderResult = null },
+            title = { Text("Tạo nhắc giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = { reminderResult = null }) { Text("Đóng") } }
+        )
     }
 
     deleteTarget?.let { target ->
@@ -486,6 +502,7 @@ private fun SoGioItemCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onChangeLabel: () -> Unit,
+    onCreateReminder: () -> Unit,
     onShare: () -> Unit
 ) {
     val label = item.resolveBookLabel()
@@ -549,6 +566,8 @@ private fun SoGioItemCard(
                 OutlineButton("🙏 Văn Khấn Giỗ Chính", modifier = Modifier.weight(1f)) { onOpenPrayer("khan-cung-gio") }
                 OutlineButton("🕯️ Cáo Giỗ", modifier = Modifier.weight(1f)) { onOpenPrayer("khan-tien-thuong") }
             }
+            Spacer(Modifier.height(6.dp))
+            OutlineButton("🔔 Tạo nhắc", modifier = Modifier.fillMaxWidth()) { onCreateReminder() }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlineButton("📤 Gửi", modifier = Modifier.weight(1f)) { onShare() }

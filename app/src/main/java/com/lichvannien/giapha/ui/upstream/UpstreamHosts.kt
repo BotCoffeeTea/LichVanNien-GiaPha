@@ -107,6 +107,7 @@ fun UpstreamGiaTienTab(
     onOpenMemberForm: (String?, String?, String?, Boolean) -> Unit,
     onOpenTranh: () -> Unit,
     onOpenProfile: () -> Unit,
+    onCreateGiReminder: (id: String, title: String, ancestorName: String?, lunarDay: Int, lunarMonth: Int, onResult: (String) -> Unit) -> Unit,
 ) {
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     UpstreamScreenContainer {
@@ -125,6 +126,7 @@ fun UpstreamGiaTienTab(
                 onOpenMemberForm = onOpenMemberForm,
                 onOpenTranh = onOpenTranh,
                 onOpenProfile = onOpenProfile,
+                onCreateGiReminder = onCreateGiReminder,
                 onRequestNotificationPermission = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)

@@ -19,6 +19,7 @@ fun GiaTienScreen(
     onOpenMemberForm: (String?, String?, String?, Boolean) -> Unit,
     onOpenTranh: () -> Unit,
     onOpenProfile: () -> Unit,
+    onCreateGiReminder: (id: String, title: String, ancestorName: String?, lunarDay: Int, lunarMonth: Int, onResult: (String) -> Unit) -> Unit,
     onRequestNotificationPermission: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -30,7 +31,7 @@ fun GiaTienScreen(
         )
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (subTab == 0) {
-                SoGioTab(vm, onOpenModernPrayer, onOpenProfile, onRequestNotificationPermission)
+                SoGioTab(vm, onOpenModernPrayer, onOpenProfile, onCreateGiReminder, onRequestNotificationPermission)
             } else {
                 GiaPhaTab(vm, onOpenModernPrayer, onOpenMemberDetail, onOpenMemberForm, onOpenTranh)
             }

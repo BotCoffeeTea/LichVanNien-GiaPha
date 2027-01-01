@@ -220,8 +220,9 @@ fun AppNavHost(
                     )
                 }
 
-                composable(Routes.Family) {
+                composable(Routes.Family) { entry ->
                     val legacyVm = rememberLegacyViewModel()
+                    val eventsVm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
                     UpstreamGiaTienTab(
                         vm = legacyVm,
                         subTab = giaTienSubTab,
@@ -238,6 +239,16 @@ fun AppNavHost(
                         },
                         onOpenTranh = { navController.navigate(Routes.GiaTienTranh) },
                         onOpenProfile = { navController.navigate(Routes.GiaTienProfile) },
+                        onCreateGiReminder = { id, title, ancestorName, lunarDay, lunarMonth, onResult ->
+                            eventsVm.saveBookGiReminder(
+                                entryId = id,
+                                entryTitle = title,
+                                ancestorName = ancestorName,
+                                lunarDay = lunarDay,
+                                lunarMonth = lunarMonth,
+                                onResult = onResult,
+                            )
+                        },
                     )
                 }
 

@@ -220,6 +220,92 @@ class GiReminderEventBuilderTest {
     }
 
     @Test
+    fun buildForBook_createsAnnualReminderOnTheEntrysLunarDay() {
+        val result = GiReminderEventBuilder.buildForBook(
+            entryId = "gt-1720",
+            entryTitle = "Giỗ Ông Nội",
+            ancestorName = null,
+            lunarDay = 15,
+            lunarMonth = 7,
+            reminderHour = "06:00",
+            existingEvents = emptyList(),
+            preferredLunarYear = 2026,
+        )!!
+        assertFalse(result.existed)
+        val event = result.event
+        assertEquals("gi-reminder-so-gio-gt-1720", event.id)
+        assertEquals("Giỗ Ông Nội", event.title)
+        assertEquals(EventKind.MEMORIAL, event.kind)
+        assertEquals(CalendarType.LUNAR, event.calendarType)
+        assertEquals(RepeatRule.ANNUAL, event.repeatRule)
+        assertEquals(0, event.leadDays)
+        assertEquals(15, event.lunarDate?.day)
+        assertEquals(7, event.lunarDate?.month)
+        assertEquals(6, event.reminderHour)
+        assertEquals(0, event.reminderMinute)
+        assertTrue(event.enabled)
+    }
+
+    @Test
+    fun buildForBook_usesHonourNameOnceAndUpdatesTheSameEvent() {
+        val created = GiReminderEventBuilder.buildForBook(
+            entryId = "gt-55",
+            entryTitle = "Giỗ Cụ Tổ",
+            ancestorName = "Hiển Tổ Nguyễn Văn Tổ",
+            lunarDay = 12,
+            lunarMonth = 8,
+            reminderHour = "06:00",
+            existingEvents = emptyList(),
+            preferredLunarYear = 2026,
+        )!!
+        assertFalse(created.existed)
+        assertEquals("Giỗ Hiển Tổ Nguyễn Văn Tổ", created.event.title)
+
+        val again = GiReminderEventBuilder.buildForBook(
+            entryId = "gt-55",
+            entryTitle = "Giỗ Cụ Tổ",
+            ancestorName = "Hiển Tổ Nguyễn Văn Tổ",
+            lunarDay = 12,
+            lunarMonth = 8,
+            reminderHour = "06:00",
+            existingEvents = listOf(created.event),
+            preferredLunarYear = 2026,
+        )!!
+        assertTrue(again.existed)
+        assertEquals("gi-reminder-so-gio-gt-55", again.event.id)
+        assertEquals(created.event.title, again.event.title)
+        assertTrue(GiReminderEventBuilder.message(again).contains("không tạo trùng"))
+    }
+
+    @Test
+    fun buildForBook_rejectsBlankEntryIdOrInvalidLunarDate() {
+        assertNull(
+            GiReminderEventBuilder.buildForBook(
+                entryId = "  ", entryTitle = "Giỗ Ông Nội", ancestorName = null,
+                lunarDay = 1, lunarMonth = 1, reminderHour = "06:00",
+                existingEvents = emptyList(), preferredLunarYear = 2026,
+            ),
+        )
+        assertNull(
+            GiReminderEventBuilder.buildForBook(
+                entryId = "gt-1", entryTitle = "Giỗ Ông Nội", ancestorName = null,
+                lunarDay = 31, lunarMonth = 1, reminderHour = "06:00",
+                existingEvents = emptyList(), preferredLunarYear = 2026,
+            ),
+        )
+    }
+
+    @Test
+    fun bookDisplayName_stripsTheMourningPrefixWithoutDoubling() {
+        assertEquals("Ông Nội", GiReminderEventBuilder.bookDisplayName("Giỗ Ông Nội", null))
+        assertEquals("ông nội", GiReminderEventBuilder.bookDisplayName("  giỗ   ông   nội  ", null))
+        assertEquals("Cụ Tổ", GiReminderEventBuilder.bookDisplayName("Ngày Giỗ Cụ Tổ", null))
+        assertEquals("họ Nguyễn", GiReminderEventBuilder.bookDisplayName("Lễ giỗ họ Nguyễn", null))
+        assertEquals("Hiển Khảo Nguyễn Văn An", GiReminderEventBuilder.bookDisplayName("Giỗ Ông Nội", "Hiển Khảo Nguyễn Văn An"))
+        assertEquals("Giỗ", GiReminderEventBuilder.bookDisplayName("Giỗ", null))
+    }
+
+    @Test
     fun parseReminderTime_handlesValidAndInvalidValues() {
         assertEquals(6 to 30, GiReminderEventBuilder.parseReminderTime("06:30"))
         assertEquals(23 to 59, GiReminderEventBuilder.parseReminderTime("23:59"))
