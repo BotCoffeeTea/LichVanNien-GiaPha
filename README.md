@@ -1,16 +1,28 @@
 # Lịch Vạn Niên & Gia Phả Việt
 
-Ứng dụng Android native cho lịch âm/dương Việt Nam, cây gia phả, văn khấn, sự kiện và ảnh lịch màn hình khóa.
+Ứng dụng Android native cho lịch âm/dương Việt Nam, sổ giỗ & gia phả, văn khấn, sự kiện và ảnh lịch
+màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, không cần mạng.
 
 ## Tính năng
 
-- Lịch tháng âm/dương, can chi ngày–tháng–năm, tiết khí, giờ hoàng đạo.
-- Ngày lễ Việt Nam theo dương lịch và âm lịch.
-- Sự kiện cá nhân: dương/âm lịch, lặp hằng năm, nhắc trước n ngày, giờ nhắc tùy chọn.
-- Cây gia phả: thêm, sửa, xóa thành viên; cha, mẹ, vợ/chồng; xem cây nhiều thế hệ và danh sách tìm kiếm.
-- Thư viện văn khấn: tìm kiếm, sao chép, chia sẻ.
-- Ảnh lịch 1080×2400: lưu vào thư viện, đặt làm màn hình khóa, tự đổi mỗi ngày bằng WorkManager.
-- Giao diện Material 3 sáng/tối, bố cục tối ưu cho điện thoại.
+- **Lịch**: lịch tháng âm/dương, can chi ngày–tháng–năm, tiết khí, giờ hoàng đạo, Chi tiết ngày kèm
+  gợi ý văn khấn; danh sách **Lễ & Giỗ trong tháng** (tóm tắt, từng ngày có ngày Dương, thứ, ngày Âm
+  kèm Can Chi, nhãn loại và giờ nhắc) và chia sẻ danh sách tháng dưới dạng văn bản.
+- **Sự kiện**: dương/âm lịch, lặp hằng năm, nhắc trước n ngày, giờ nhắc tùy chọn; bật/tắt nhắc; lọc
+  theo loại và tháng, tìm kiếm không dấu; xuất/nhập sao lưu JSON.
+- **Sổ Giỗ & Lễ Chạp**: thêm/sửa/xóa ngày giỗ, nhãn sổ, giờ nhắc, tìm kiếm không dấu và xuất/nhập
+  JSON; nút **Tạo nhắc** biến một ngày giỗ thành sự kiện nhắc hằng năm âm lịch (không tạo trùng).
+- **Gia phả**: cây nhiều thế hệ, hồ sơ thành viên và xưng hô vai vế, lọc theo đời/năm sinh/giới/đã
+  mất/Chi, tìm kiếm không dấu, Tranh Phả Đồ, xuất/nhập JSON/CSV; tạo nhắc giỗ (nhắc đúng ngày hoặc
+  trước 1/3/7 ngày) hay nhắc sinh nhật ngay từ hồ sơ.
+- **Văn khấn**: 19 bài sớ khấn hiện đại (tự điền theo hồ sơ, in A4, chia sẻ, ảnh thiệp), 88 bài văn
+  khấn cổ, phong tục – cách thờ – thọ mai – mẹo vặt; tìm kiếm không dấu, lọc theo dịp, đánh dấu bài
+  yêu thích.
+- **Ảnh lịch**: 4 mẫu và ảnh riêng, tỷ lệ 9:20 (mặc định), 9:16, 19.5:9, 20:9; lưu vào thư viện,
+  đặt làm màn hình khóa, chia sẻ PNG và tự động đổi mỗi ngày bằng WorkManager.
+- **Màn hình khóa & widget**: thanh lịch màn hình khóa (ngày Dương/Âm, Can Chi, đếm ngược lễ/giỗ, có
+  tùy chọn nội dung) và widget lịch âm 4×2 hiển thị ngày giỗ/sự kiện gần nhất.
+- **Giao diện** Material 3 sáng/tối, tiếng Việt, bố cục tối ưu cho điện thoại.
 
 ## Yêu cầu máy
 
@@ -18,45 +30,71 @@
 - Android Studio Ladybug hoặc mới hơn, JDK 17.
 - Gradle 8.9 (Android Studio tự tải; CI dùng `gradle/actions/setup-gradle`).
 
-## Build
+## Build và kiểm thử
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:assembleDebug
+./gradlew :app:testDebugUnitTest   # unit test JVM
+./gradlew :app:assembleDebug       # APK debug
+./gradlew :app:lintDebug           # Android lint
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
+APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
+
+CI (`.github/workflows/android.yml`) chạy unit test JVM, build APK debug và Android lint, tải lên
+artifact `lich-van-nien-debug-apk` và `android-lint-report`. Danh sách kiểm tra trên thiết bị nằm ở
+`docs/BACKLOG.md`.
 
 ## Cấu trúc
 
 ```text
 app/src/main/java/com/lichvannien/giapha/
-├── core/calendar/      lõi lịch âm, can chi, tiết khí, ngày lễ
-├── data/               mô hình, JSON store, repository, cài đặt
-├── notification/       AlarmManager, receiver, notification channel
-├── wallpaper/          vẽ ảnh lịch, đặt khóa, WorkManager
-├── ui/                 theme, components, navigation
-│   ├── calendar/       lịch tháng, chi tiết ngày
-│   ├── family/         cây gia phả, thành viên
-│   ├── events/         danh sách và biểu mẫu sự kiện
-│   ├── prayers/        thư viện văn khấn
-│   ├── settings/       cài đặt
-│   └── wallpaper/      xem và đặt ảnh lịch
+├── core/calendar/      lõi lịch âm, can chi, tiết khí, ngày lễ, danh sách tháng
+├── core/events/        lịch lặp sự kiện, lọc theo tháng
+├── data/               mô hình, JSON store, repository, cài đặt, sao lưu sự kiện
+├── notification/       AlarmManager, receiver, thông báo, thanh lịch màn hình khóa
+├── wallpaper/          vẽ ảnh lịch, đặt màn hình khóa, WorkManager
+├── widget/             widget lịch âm 4×2
+├── ui/                 theme VHM, components, navigation
+│   ├── calendar/       lịch tháng, chi tiết ngày, lễ & giỗ trong tháng
+│   ├── events/         sự kiện, biểu mẫu, sao lưu
+│   ├── settings/       cài đặt và quyền
+│   ├── wallpaper/      ảnh lịch, mẫu, trình sửa ảnh
+│   └── upstream/       vỏ nhúng bộ Văn Khấn & Gia Tiên
 ├── AppContainer.kt     lắp ráp repository/service
 ├── LichGiaApp.kt       Application
 └── MainActivity.kt
+
+app/src/main/java/com/lichviet/offline/   (bộ Văn Khấn & Gia Tiên nhập từ Lịch Việt Offline)
+├── data/               kho nội dung, tìm kiếm không dấu, yêu thích văn khấn, lưu trữ
+├── ui/vankhan/         sớ khấn, văn khấn cổ, tài liệu hướng dẫn
+├── ui/giatien/         sổ giỗ, gia phả, thành viên, tranh phả đồ
+└── reminder/           nhắc giỗ của Sổ Giỗ
+
+app/src/test/            unit test JVM (lịch, sự kiện, sổ giỗ, gia phả, văn khấn, ảnh lịch, sao lưu)
 ```
 
-Mỗi tính năng mới thêm một package UI + một repository/model riêng, đăng ký trong `AppContainer`; không cần sửa lõi lịch.
+Tính năng mới: tạo package trong `ui/<feature>`, model/repository dưới `data/`, đăng ký trong
+`AppContainer` và thêm route ở `ui/AppNav.kt`.
 
 ## Quyền hệ thống
 
-- `POST_NOTIFICATIONS`: nhắc sự kiện (Android 13+).
+- `POST_NOTIFICATIONS`: nhắc sự kiện, ngày giỗ (Android 13+).
 - `SET_WALLPAPER`: đặt ảnh màn hình khóa.
 - `SCHEDULE_EXACT_ALARM`: nhắc đúng giờ khi người dùng cho phép.
 - `RECEIVE_BOOT_COMPLETED`: đặt lại nhắc sau khi khởi động.
 
-Một số hãng điện thoại chặn đặt riêng màn hình khóa. Khi đó app lưu ảnh vào `Pictures/Lịch Vạn Niên` và thông báo để người dùng tự đặt.
+Một số hãng điện thoại chặn đặt riêng màn hình khóa. Khi đó app lưu ảnh vào `Pictures/Lịch Vạn Niên`
+và thông báo để người dùng tự đặt.
 
 ## Dữ liệu
 
-Dữ liệu nằm trong bộ nhớ riêng của app dưới dạng JSON (`family_members.json`, `events.json`). Không có tài khoản, không gửi dữ liệu qua mạng.
+Dữ liệu nằm trong bộ nhớ riêng của app: `events.json` (sự kiện), `lv_anniversary_book_v1.json` (Sổ
+Giỗ), `lv_family_genealogy_v1.json` (Gia phả) và SharedPreferences `lichviet_offline_prefs` (cài đặt,
+yêu thích văn khấn). Không có tài khoản, không gửi dữ liệu qua mạng.
+
+## Tài liệu
+
+- `AGENTS.md`: bản đồ dự án và quy ước cho người/agent sửa mã.
+- `DESIGN.md`, `design/`: hệ thống thiết kế VHM, mockup và token màu.
+- `docs/`: kiến trúc, yêu cầu, `docs/BACKLOG.md` (checklist kiểm thử trên thiết bị).
+- `docs/botai/`: nhật ký chất lượng, báo cáo kiểm thử, quyết định kiến trúc và các chỉ số đo.

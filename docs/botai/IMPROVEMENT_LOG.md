@@ -47,3 +47,30 @@
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.
+
+## Autonomous improvement cycles
+
+### AIC-1 — README matches the app again (DX / documentation)
+- Axis: DX / documentation.
+- Discovery: `README.md` still described the pre-import layout (`ui/family/`, `ui/prayers/`, data file
+  `family_members.json`, which does not exist) and omitted most shipped features (Sổ Giỗ, the imported
+  Văn khấn & Gia Tiên suites, monthly Lễ & Giỗ list and share, widget, lock-screen bar, backup,
+  favorites, filters, multi-day reminders).
+- Hypothesis: rewriting the README from the real source tree removes stale references (M8 3 → 0),
+  documents the test/lint commands and does not touch runtime code, so P1–P6 cannot regress.
+- Change: `README.md` rewritten — features grouped by area, requirements, build/test/lint commands,
+  accurate structure for the host app and the imported `com.lichviet.offline` suites, permissions,
+  the real data files (`events.json`, `lv_anniversary_book_v1.json`, `lv_family_genealogy_v1.json`,
+  `lichviet_offline_prefs`) and pointers to the docs.
+- Metrics before → after: M8 stale references 3 → 0; commands listed 1 → 3 (unit tests, debug APK,
+  lint); README length 62 → 100 lines; feature areas covered 7 → 8 (each expanded with the features
+  actually shipped).
+- Adversarial review: "new user" — the minimum Android Studio version line is kept as existing
+  guidance (AGP 8.7.3 needs a recent Studio); "test" — README has no automated check, so every path
+  and data file named in it was verified against `list_files` and the store classes
+  (`EventRepository`, `AppViewModel`, `GioBookRepository`); "architect" — two design systems still
+  coexist, the README now names the imported folder instead of claiming a single UI layout;
+  "operator" — docs-only change, rollback is a single revert.
+- Verification: all named paths/files exist in the repo; code untouched.
+- Decision: keep.
+- Lesson: user-facing docs drift silently when features land in other modules; check them every cycle.

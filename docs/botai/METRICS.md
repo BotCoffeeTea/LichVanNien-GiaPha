@@ -16,7 +16,7 @@ emulator or device is available in this environment, so runtime metrics and cove
 | M5 | TODO/FIXME/XXX/HACK markers in Kotlin sources | lower | 0 | `grep -rnE '\b(TODO\|FIXME\|XXX\|HACK)\b' app/src/main --include='*.kt'` |
 | M6 | Duplicate Sổ Giỗ JSON readers | lower | 2 (`GioBookRepository.read`, `LockscreenCalendar.loadAnniversaries`) | search `lv_anniversary_book_v1.json` readers in `app/src/main` |
 | M7 | Event backup import size bound | bounded | none (`bufferedReader().readText()`, unlimited) | `EventBackupControls.kt` import launcher |
-| M8 | README references to non-existent UI packages | lower | 2 (`ui/family`, `ui/prayers`; real: `ui/upstream` + `com.lichviet.offline.ui`) | compare README structure tree with `app/src/main/java/com/lichvannien/giapha/ui` |
+| M8 | README references to non-existent packages/files | lower | 0 (was 3: `ui/family`, `ui/prayers`, `family_members.json` — fixed in AIC-1) | compare README structure/data sections with `app/src/main/java/com/lichvannien/giapha/ui` and JSON store names |
 | M9 | Shared icon-only controls without accessibility label | lower | 2 (legacy `AppHeader` back "⬅", `FavoriteStar` ★/☆) | review `com.lichviet.offline.ui.Theme.kt` and `ui/vankhan/VanKhanScreen.kt` |
 | M10 | Android lint warnings | lower | 25 (all dependency/version notices) at run 53163701439 | CI log `Lint report summary`, artifact `android-lint-report` |
 | M11 | Android lint errors | lower | 0 | same as M10 |
