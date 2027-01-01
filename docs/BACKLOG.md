@@ -16,6 +16,8 @@
   Chia sẻ cây nhiều thế hệ với tiêu đề dòng họ và ngày lập.
 - [x] **Danh sách lễ, sự kiện và ngày giỗ trong tháng** (R1, R2, R5)
   Từ màn Lịch mở danh sách theo tháng đang xem: gom theo ngày, hiện ngày Dương, thứ, ngày Âm kèm Can Chi, từng mục có nhãn loại (Ngày lễ / Sự kiện / Ngày giỗ) và giờ nhắc; có số liệu tóm tắt, nút chuyển tháng trước/sau, nút về tháng hiện tại, trạng thái rỗng có minh họa chùa và chạm ngày mở Chi tiết ngày; dữ liệu lấy thật từ lịch, sự kiện và Sổ Giỗ, không cần mạng.
+- [x] **Ngày giỗ Sổ Giỗ trong mục Sắp tới** (R2, R5)
+  Mục "Sắp tới" ở màn Lịch gộp thêm ngày giỗ sắp tới từ Sổ Giỗ đã nhập cùng sự kiện và ngày lễ, sắp xếp theo ngày, ghi rõ nhãn "Ngày giỗ" và số ngày còn lại; chạm dòng mở thẳng Chi tiết ngày; Sổ Giỗ chỉ đọc, không sửa, không cần mạng.
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
@@ -45,5 +47,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Tỷ lệ ảnh lịch**: ở màn Ảnh lịch, chọn lần lượt 9:16, 19.5:9, 20:9 và trở lại 9:20; ngay dưới bộ chọn hiện đúng "Kích thước thật" (1080 × 1920 px, 2340 × 1080 px, 2400 × 1080 px, 1080 × 2400 px); ảnh xem trước đổi đúng khung ngang/dọc, nền và chữ không bị kéo giãn (khung ngang có nền phủ và thẻ lịch căn giữa viền đỏ); "Lưu ảnh vào thư viện" và "Đặt làm màn hình khóa" xuất đúng kích thước thật đã chọn; đóng mở lại app vẫn giữ tỷ lệ đã chọn.
 - [ ] **Lễ, sự kiện và ngày giỗ trong tháng**: ở màn Lịch chọn một tháng rồi mở "Lễ & Giỗ trong tháng"; hàng tóm tắt và các thẻ ngày khớp đúng ngày lễ, sự kiện đang bật và ngày giỗ thật trong Sổ Giỗ (kể cả giỗ ngày 30 Âm lịch rơi vào ngày 29 khi tháng thiếu); mỗi thẻ có số ngày, thứ, ngày Âm kèm Can Chi, nhãn loại và giờ nhắc; mũi tên chuyển tháng trước/sau và nút "Tháng này" hoạt động; chạm thẻ mở đúng Chi tiết ngày; tháng rỗng hiện minh họa chùa, câu "Tháng này chưa có ngày lễ hay sự kiện nào." và nút "Về tháng này".
 - [ ] **Lọc thành viên Gia phả theo đời và năm sinh**: trong tab Gia phả (suite Gia Tiên), thấy hàng chip "Tất cả" và I–XII chọn được nhiều đời, hai ô "Từ năm sinh"/"Đến năm sinh" chỉ nhận số và bỏ trống để bỏ qua; kết hợp với ô tìm kiếm, chip Hiện tiền/Tiên nhân và lọc Chi; dòng "Hiển thị X/Y thành viên" đổi đúng theo bộ lọc đang chọn; nút "Xóa mọi bộ lọc" xóa nhanh mọi điều kiện (kể cả trong trạng thái rỗng); thử với cả Cây Mẫu 4 Đời và cây nhập từ tệp, dữ liệu cây không bị thay đổi.
+- [ ] **Ngày giỗ Sổ Giỗ trong Sắp tới**: nhập một ngày giỗ trong Sổ Giỗ rồi mở màn Lịch, mục "Sắp tới" hiện thêm dòng ngày giỗ đó cùng sự kiện/ngày lễ, đúng thứ tự ngày, có nhãn "Ngày giỗ" và số ngày còn lại (hôm nay hiện "Hôm nay"); chạm dòng mở đúng Chi tiết ngày; sửa Sổ Giỗ xong quay lại Lịch thì dòng cập nhật; không tạo ngày giỗ giả khi Sổ Giỗ trống.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.

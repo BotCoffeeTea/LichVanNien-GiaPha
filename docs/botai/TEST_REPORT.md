@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53131890407, commit `f1068c1` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 39s job); Sổ Giỗ anniversaries in calendar Sắp tới.
 - Run 53129884351, commit `4c8b0d4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 12s job); Gia phả generation and birth-year filters.
 - Run 53128026244, commit `41892a7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 34s job); monthly holidays, events and giỗ list.
 - Run 53124478440, commit `7f5aac0` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 23s job); wallpaper aspect ratio selector.
@@ -36,7 +37,8 @@
   (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker),
   `MonthObservancesTest` (grouping by date and ascending order, holiday/event/giỗ counts and labels,
   event reminder text, disabled events skipped, annual lunar event matching, empty month counts and
-  giỗ day-30 fallback to day 29 in a short lunar month).
+  giỗ day-30 fallback to day 29 in a short lunar month, upcoming Sổ Giỗ occurrences sorted with invalid
+  entries skipped, today included, past occurrence rolling to next year and day-30 fallback).
 - `data/model`: `WallpaperAspectTest` (default 9:20 frame 1080 × 2400, real dimensions and orientation for
   9:16 / 19.5:9 / 20:9, size labels, fallback to the default for missing or unknown persisted values).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
@@ -83,6 +85,9 @@
 - The Gia phả generation/birth-year filter UI in the imported suite (chip rows, numeric fields, clear
   button and empty-state action) is compile- and helper-unit-checked only; visual layout and text input
   on device must be verified (T-07).
+- The calendar "Sắp tới" merge of Sổ Giỗ anniversaries (layout, row tap to day detail and refresh after
+  editing Sổ Giỗ) is compile- and unit-checked only; it must be verified on a real device with imported
+  Sổ Giỗ data.
 
 ## Next verification step
-Install the APK from run 53129884351 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53131890407 on a real Android 13 device and follow `docs/BACKLOG.md`.

@@ -26,6 +26,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Wallpaper aspect ratio selector | `7f5aac0` | 9:20 default plus 9:16, 19.5:9 and 20:9 frames for preview, gallery save and lock-screen set; uniform artwork scaling, landscape backdrop with bordered card, persisted choice |
 | Monthly holidays, events and giỗ list | `41892a7` | Month screen from the calendar with grouped day cards, lunar/Can Chi lines, type labels and reminder times, summary counts, month navigation, temple empty state and day-detail tap |
 | Gia phả member filters | `4c8b0d4` | Multi-generation I–XII chips, birth-year range, combined search/kind/branch filters, matched count and clear-all |
+| Sổ Giỗ anniversaries in calendar Sắp tới | `f1068c1` | Upcoming lunar anniversaries merged with events and holidays, sorted by date with Ngày giỗ label and day-detail tap |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53129884351 for `4c8b0d4` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53131890407 for `f1068c1` (recorded in `TEST_REPORT.md`).
