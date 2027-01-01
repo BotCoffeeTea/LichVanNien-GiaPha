@@ -13,7 +13,10 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
 - Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`; the document title is
   HTML-escaped and the view reference is dropped once the print adapter is created.
 - Notification calls check `POST_NOTIFICATIONS` (and notification-enabled state) directly before
-  notifying; Android lint's `MissingPermission` gate now enforces this in CI.
+  notifying; Android lint's `MissingPermission` gate now enforces this in CI. The lock-screen calendar
+  notification is a public-visibility ongoing bar with only today's calendar and next event/giỗ/holiday
+  title, shown on the lock screen by explicit user switch; the `ACTION_USER_PRESENT` receiver is registered
+  with `RECEIVER_NOT_EXPORTED`.
 - Reminder/file data is written through temp-file rename inside `filesDir`/`noBackupFilesDir`.
 - Notification tap extras (`eventId`, `openWallpaper`, `openFamily`) are consumed from the intent so
   stale extras cannot retrigger navigation.

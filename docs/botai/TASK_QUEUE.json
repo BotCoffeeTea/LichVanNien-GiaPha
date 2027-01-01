@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "223dac7",
+  "updated_from_commit": "4fc10fb",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -22,6 +22,7 @@
     {"id": "T-16", "objective": "Fix annual lunar events matching both regular and leap months", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "e78a3de; EventScheduleTest leap-month cases; CI run 53025149230"},
     {"id": "T-17", "objective": "Remove the leftover QA layout note from the event editor bottom bar", "agent": "11 UI/UX Designer", "status": "done", "evidence": "3a87e3c; CI run 53025719902"},
     {"id": "T-18", "objective": "Upgrade build dependencies and compileSdk/targetSdk in a dedicated cycle", "agent": "16 DevOps Engineer", "status": "pending", "evidence": "TD-10; lint version notices; needs full regression"},
-    {"id": "T-19", "objective": "Fix daily lock-screen refresh when a new day starts", "agent": "17 Reliability Engineer", "status": "done", "evidence": "223dac7; midnight alarm + WallpaperDayReceiver + catch-up on resume/boot; WallpaperRefreshRulesTest; CI run 53085905110"}
+    {"id": "T-19", "objective": "Fix daily lock-screen refresh when a new day starts", "agent": "17 Reliability Engineer", "status": "done", "evidence": "223dac7; midnight alarm + WallpaperDayReceiver + catch-up on resume/boot; WallpaperRefreshRulesTest; CI run 53085905110"},
+    {"id": "T-20", "objective": "Combine the Lich Viet Offline lock-screen method: ongoing public calendar notification, shared midnight alarm and live refresh hooks", "agent": "09 Integration Engineer", "status": "done", "evidence": "d24cdbc (bar, alarm, hooks, switches, LockscreenTextTest; run 53097867579) and 4fc10fb (refresh when giỗ book changes; run 53098422288)"}
   ]
 }

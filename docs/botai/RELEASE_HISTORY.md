@@ -15,6 +15,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | BOTAI cycle 3 — lint gate, notification permission fix, wallpaper tests | `ab98d7d`, `da3c682`, `2444aa9` | Android lint runs in CI; POST_NOTIFICATIONS guarded at call sites; wallpaper line tests |
 | BOTAI cycle 4 — lint triage, leap-year events, event editor copy | `235070d`, `5be5d8b`, `e78a3de`, `3a87e3c` | Lint summary in log; actionable warnings fixed; annual lunar events match regular month only; QA note removed |
 | Daily lock-screen refresh fix | `223dac7` | Midnight AlarmManager alarm with direct render, shared daily updater, resume/boot catch-up, refresh rules tests |
+| Lock-screen calendar bar (from Lich Việt Offline) | `d24cdbc`, `4fc10fb` | Ongoing silent public notification with lunar/solar bar and countdown; shared midnight alarm; refresh on boot/unlock/edits |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53085905110 for `223dac7` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53098422288 for `4fc10fb` (recorded in `TEST_REPORT.md`).

@@ -26,6 +26,7 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Trình sửa thành viên**: không cho chọn cha/mẹ tạo vòng lặp; nút Hủy/Lưu nằm trên bàn phím khi bàn phím mở; xóa thành viên có hộp xác nhận.
 - [ ] **Sự kiện**: thêm sự kiện dương lịch và âm lịch, đặt nhắc trước/giờ nhắc, bật/tắt switch trên thẻ; chi tiết sự kiện sửa và xóa được; sau khi lưu kiểm tra thông báo thật.
 - [ ] **Văn khấn**: tìm theo từ khóa, lọc theo dịp, mở chi tiết, đổi cỡ chữ A−/A+, sao chép và chia sẻ qua ứng dụng khác.
+- [ ] **Lịch màn hình khóa**: bật "Lịch trên màn hình khóa" ở màn Ảnh lịch hoặc Cài đặt; thanh thông báo công khai hiển thị Thứ, ngày Dương, ngày Âm kèm Can Chi và đếm ngược lễ/giỗ trên màn hình khóa, im lặng, không tốn pin; sửa ngày giỗ/sự kiện thì thanh cập nhật ngay; qua ngày mới tự đổi ngày; tắt công tắc thì thanh biến mất.
 - [ ] **Ảnh lịch**: xem trước đúng mẫu đang chọn, "Đổi mẫu ảnh" hiện 4 ảnh xem trước thật, "Dùng mẫu này" đổi mẫu; "Đặt làm màn hình khóa" xin quyền đặt hình nền; "Lưu ảnh vào thư viện" lưu vào MediaStore.
 - [ ] **Tự động đổi ảnh**: bật switch, "Chạy cập nhật ngay" cập nhật trạng thái thật; trên Xiaomi bật Tự khởi động và tắt tối ưu pin để WorkManager chạy sau reboot.
 - [ ] **Quyền**: cấp/từ chối quyền thông báo Android 13, cấp "Báo thức chính xác", trạng thái đổi đúng sau khi quay lại app.
