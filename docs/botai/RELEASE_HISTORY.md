@@ -40,6 +40,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Calendar giỗ labels and de-duplication | `6c63450` | Memorial events listed as "Ngày giỗ" and counted as giỗ; a Sổ Giỗ giỗ is hidden from "Lễ & Giỗ trong tháng" and "Sắp tới" once its reminder event exists (by stable id) and returns when disabled |
 | Giỗ name matching and reminder lead | `25a6f99` | Shared `GiTitle` key hides a book giỗ also covered by a same-name memorial reminder on that date; re-creating a Sổ Giỗ reminder keeps its existing lead days |
 | Giỗ de-duplication scoped to the date | `0baf125` | A book giỗ is hidden only when its reminder actually falls on that date, so an edited Sổ Giỗ day/month is not hidden behind a stale reminder |
+| Autonomous improvement cycles AIC-1…AIC-4 | `3b760af`, `943465d`, `dc9ef57`, `8938704` | README accuracy, shared Sổ Giỗ reader on the lock-screen bar, 2,000,000-character backup import cap with tests, TalkBack labels on the legacy back button and prayer star |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53163701439 for `0baf125` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53169666333 for `8938704` (recorded in `TEST_REPORT.md`).

@@ -9,15 +9,15 @@ emulator or device is available in this environment, so runtime metrics and cove
 
 | # | Indicator | Direction | Baseline | How to reproduce |
 |---|---|---|---|---|
-| M1 | JVM unit test methods (`@Test`) | higher | 135 in 25 files | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
+| M1 | JVM unit test methods (`@Test`) | higher | 137 in 25 files | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
 | M2 | Test Kotlin files | higher | 25 | `find app/src/test -name '*.kt' \| wc -l` |
 | M3 | Main Kotlin source files | context | 99 | `find app/src/main -name '*.kt' \| wc -l` |
 | M4 | Files over the 800-line convention | lower | 0 (largest `SoGioTab.kt`, 774 lines) | `wc -l $(find app/src/main -name '*.kt') \| sort -n \| tail` |
 | M5 | TODO/FIXME/XXX/HACK markers in Kotlin sources | lower | 0 | `grep -rnE '\b(TODO\|FIXME\|XXX\|HACK)\b' app/src/main --include='*.kt'` |
-| M6 | Duplicate Sổ Giỗ JSON readers | lower | 2 (`GioBookRepository.read`, `LockscreenCalendar.loadAnniversaries`) | search `lv_anniversary_book_v1.json` readers in `app/src/main` |
-| M7 | Event backup import size bound | bounded | none (`bufferedReader().readText()`, unlimited) | `EventBackupControls.kt` import launcher |
+| M6 | Duplicate Sổ Giỗ JSON readers | lower | 1 (`GioBookRepository.read`; the lock-screen bar now uses it too — AIC-2) | search `lv_anniversary_book_v1.json` readers in `app/src/main` |
+| M7 | Event backup import size bound | bounded | 2,000,000 chars (`EventBackup.readLimited`, AIC-3) | `EventBackup.kt`, `EventBackupControls.kt` |
 | M8 | README references to non-existent packages/files | lower | 0 (was 3: `ui/family`, `ui/prayers`, `family_members.json` — fixed in AIC-1) | compare README structure/data sections with `app/src/main/java/com/lichvannien/giapha/ui` and JSON store names |
-| M9 | Shared icon-only controls without accessibility label | lower | 2 (legacy `AppHeader` back "⬅", `FavoriteStar` ★/☆) | review `com.lichviet.offline.ui.Theme.kt` and `ui/vankhan/VanKhanScreen.kt` |
+| M9 | Shared icon-only controls without accessibility label | lower | 0 (was 2: legacy `AppHeader` back and `FavoriteStar` — fixed in AIC-4) | review `com.lichviet.offline.ui.Theme.kt` and `ui/vankhan/VanKhanScreen.kt` |
 | M10 | Android lint warnings | lower | 25 (all dependency/version notices) at run 53163701439 | CI log `Lint report summary`, artifact `android-lint-report` |
 | M11 | Android lint errors | lower | 0 | same as M10 |
 | M12 | CI job duration (unit tests + APK + lint) | lower | 3m26s–4m56s over the last five runs | GitHub Actions run page / checks |
@@ -42,3 +42,12 @@ emulator or device is available in this environment, so runtime metrics and cove
 A change is kept only if it improves at least one indicator above, does not worsen P1–P6, survives
 the adversarial review in `IMPROVEMENT_LOG.md`, and carries before/after evidence from a real CI run
 (or an exact static count when no runtime measurement applies).
+
+## Cycle results
+
+| Cycle | Axis | Indicator move | CI evidence |
+|---|---|---|---|
+| AIC-1 | DX / docs | M8 stale README references 3 → 0; commands listed 1 → 3; README 62 → 100 lines | docs commit `3b760af`, run 53169069955 PASS |
+| AIC-2 | Code quality / reliability | M6 duplicate Sổ Giỗ readers 2 → 1; `LockscreenCalendar.kt` 254 → 235 lines | commit `943465d`, run 53169186389 PASS |
+| AIC-3 | Reliability / input boundary | M7 import read unbounded → 2,000,000 chars; M1 135 → 137 | commit `dc9ef57`, run 53169636289 PASS |
+| AIC-4 | Accessibility | M9 unlabeled shared icon-only controls 2 → 0 | commit `8938704`, run 53169666333 PASS |

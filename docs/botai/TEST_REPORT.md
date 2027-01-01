@@ -1,6 +1,10 @@
 # Test Report
 
 ## Verified in CI
+- Run 53169666333, commit `8938704` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 13s job); accessibility labels on the legacy back button and prayer favorite star (AIC-4).
+- Run 53169636289, commit `dc9ef57` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 06s job); 2,000,000-character cap on event backup import plus two new tests (AIC-3).
+- Run 53169186389, commit `943465d` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 23s job); lock-screen bar reads Sổ Giỗ through the shared `GioBookRepository` (AIC-2).
+- Run 53169069955, docs commit `3b760af` — PASS (4m 12s job); README rewrite and AIC-1 log (the preceding setup-docs commit `f2aee0f` has no check run recorded; the same docs series is verified by this run).
 - Run 53163701439, commit `0baf125` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 24s job); calendar giỗ de-duplication scoped to the reminder's own date.
 - Run 53163079227, commit `25a6f99` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 26s job); giỗ name matching in the calendar, shared `GiTitle` helper and preserved reminder lead days.
 - Run 53163556257, docs commit `f33d436` — PASS (4m 56s job); docs for the calendar giỗ de-duplication and reminder fixes.
@@ -96,7 +100,9 @@
   `wallpaper.WallpaperRefreshRulesTest` (next midnight refresh instant around 00:00–00:01 and due check),
   `core.calendar.LockscreenTextTest` (solar/lunar/Can Chi lines, leap month, countdown formats, nearest
   upcoming picker), and `com.lichvannien.giapha.data.EventBackupTest` (id merge adds, updates, skips
-  duplicate ids, keeps disabled events and fields untouched when nothing is imported) and
+  duplicate ids, keeps disabled events and fields untouched when nothing is imported; bounded read
+  returns empty/small/at-limit documents and rejects a document one character over the
+  2,000,000-character cap) and
   `com.lichvannien.giapha.data.GiReminderEventBuilderTest` (annual lunar memorial event with requested
   time/title/lunar date, existing event update without duplicate preserving note but taking the newly
   chosen lead days, lead choices 0/1/3/7 applied with clamping for negative and >365 values, stable-id
@@ -125,6 +131,12 @@
   unit-checked only; they must be verified on a real device across two days.
 - `ExportUtils` printing/sharing (WebView/PrintManager interaction), SAF import/export and Tranh Phả Đồ
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
+- The bounded event backup import (2,000,000-character cap and its message in the document picker)
+  is unit- and compile-checked only; picking a real oversized document must be verified on a device
+  (T-07).
+- The screen-reader labels added to the legacy back control and the prayer favorite star are
+  compile/lint-checked only; TalkBack announcement, state change and focus order must be verified on
+  a device (T-07).
 - The wallpaper aspect renderer for non-9:20 frames (9:16 bottom crop, landscape cover backdrop and
   centered bordered card, real output dimensions written to MediaStore/WallpaperManager) is compile- and
   enum/unit-checked only; it must be verified on a real device.
@@ -173,4 +185,5 @@
   list and "Sắp tới" must be verified on a real device with real Sổ Giỗ and event data (T-07).
 
 ## Next verification step
-Install the APK from run 53163701439 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53169666333 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+the new TalkBack and oversized-backup checks).

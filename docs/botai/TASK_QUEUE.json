@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "0baf125",
+  "updated_from_commit": "8938704",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -49,6 +49,10 @@
     {"id": "T-43", "objective": "Create or update an annual lunar giỗ reminder from a Sổ Giỗ entry with the book's reminder hour, real scheduling and duplicate reporting", "agent": "09 Integration Engineer", "status": "done", "evidence": "7bcabf5; GiReminderEventBuilder.buildForBook/bookDisplayName tests; SoGioTab Tạo nhắc button + result dialog; CI run 53158826807"},
     {"id": "T-44", "objective": "Label memorial events as Ngày giỗ in the calendar and hide a Sổ Giỗ giỗ whose reminder event already exists in the monthly list and Sắp tới", "agent": "11 UI/UX Designer", "status": "done", "evidence": "6c63450; MonthObservancesTest labelling/dedupe/disabled cases; CI run 53162555942"},
     {"id": "T-45", "objective": "Match giỗ reminders by normalized name as well as id, share one GiTitle helper, and keep an existing reminder's lead days when re-creating from Sổ Giỗ", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "25a6f99; GiTitleTest and MonthObservancesTest same-name cases; GiReminderEventBuilderTest lead preservation; CI run 53163079227"},
-    {"id": "T-46", "objective": "Scope calendar giỗ de-duplication to the date the reminder actually falls on so an edited Sổ Giỗ date is not hidden by a stale reminder", "agent": "18 Red Team", "status": "done", "evidence": "0baf125; MonthObservancesTest another-date cases in month list and Sắp tới; CI run 53163701439"}
+    {"id": "T-46", "objective": "Scope calendar giỗ de-duplication to the date the reminder actually falls on so an edited Sổ Giỗ date is not hidden by a stale reminder", "agent": "18 Red Team", "status": "done", "evidence": "0baf125; MonthObservancesTest another-date cases in month list and Sắp tới; CI run 53163701439"},
+    {"id": "T-47", "objective": "Rewrite README to match the shipped app (structure, features, data files, test/lint commands)", "agent": "03 Technical Strategist", "status": "done", "evidence": "3b760af; M8 stale references 3 -> 0; docs run 53169069955 green"},
+    {"id": "T-48", "objective": "Replace the lock-screen bar's duplicate Sổ Giỗ reader with GioBookRepository.read", "agent": "09 Integration Engineer", "status": "done", "evidence": "943465d; M6 2 -> 1; LockscreenCalendar.kt 254 -> 235 lines; CI run 53169186389 green"},
+    {"id": "T-49", "objective": "Cap the event backup import read at 2,000,000 characters with JVM tests", "agent": "17 Reliability Engineer", "status": "done", "evidence": "dc9ef57; EventBackup.readLimited + EventBackupTest (M1 135 -> 137); CI run 53169636289 green"},
+    {"id": "T-50", "objective": "Add TalkBack labels and state to the legacy back button and prayer favorite star", "agent": "12 Accessibility Specialist", "status": "done", "evidence": "8938704; M9 2 -> 0; CI run 53169666333 green; TalkBack pass pending on device (T-07)"}
   ]
 }

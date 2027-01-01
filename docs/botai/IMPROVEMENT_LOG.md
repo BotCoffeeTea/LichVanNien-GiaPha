@@ -74,3 +74,72 @@ wrong store), never hide failing checks.
 - Verification: all named paths/files exist in the repo; code untouched.
 - Decision: keep.
 - Lesson: user-facing docs drift silently when features land in other modules; check them every cycle.
+
+### AIC-2 — Lock-screen bar reads Sổ Giỗ through the shared repository (code quality / reliability)
+- Axis: code quality + reliability (single source of truth).
+- Discovery: `LockscreenCalendar.loadAnniversaries` re-implemented the Sổ Giỗ reader (file store,
+  legacy SharedPreferences fallback, `AnniversaryItem.fromJson` loop) while `GioBookRepository.read`
+  already does that with per-item error tolerance; the lock-screen copy skipped
+  `GiaPhaHelpers.sanitizeAnniversaryList`, so the lock-screen could disagree with the widget and
+  calendar on the same data (M6 = 2 readers).
+- Hypothesis: replacing the private reader with `GioBookRepository.read(context).items` removes the
+  duplication and makes the lock-screen use the same sanitized list, improving M6 (2 → 1) and
+  shrinking the file while leaving the visible countdown logic untouched (P1–P6 safe).
+- Change: `LockscreenCalendar` drops `loadAnniversaries`, its JSON/file imports and two file-name
+  constants, and reads anniversaries through `GioBookRepository.read(context).items` inside the
+  existing `Dispatchers.IO` path (`textsForToday` / `update`).
+- Metrics before → after: M6 duplicate Sổ Giỗ readers 2 → 1; `LockscreenCalendar.kt` 254 → 235
+  lines; 4 imports, 2 constants and 1 private function removed; no dependency change.
+- Adversarial review: "attacker" — the shared reader wraps read/parse in `runCatching` and keeps
+  the same file and prefs names, so no new surface and no migration; "operator" — rollback is one
+  revert, data untouched; "test" — `LockscreenText` candidate tests and all other JVM suites still
+  run, the Android IO path is compile/lint-verified here and needs device confirmation (T-07);
+  "new user" — same excluded ids and lunar validation remain before candidates are added.
+- Verification: CI run 53169186389, 3m 23s job (unit tests, debug APK, lint) green — see TEST_REPORT.
+- Decision: keep.
+- Lesson: background components must share the repository reader; a second parser drifts silently.
+
+### AIC-3 — Bound the event backup import read (reliability / input boundary)
+- Axis: reliability + security (input validation).
+- Discovery: the import launcher in `EventBackupControls.kt` called `bufferedReader().readText()` on
+  any document the user picked, with no size cap; a huge or malformed SAF document could exhaust
+  memory before `EventBackup.prepare` validated its shape (M7 unbounded).
+- Hypothesis: reading at most `MAX_IMPORT_CHARS` = 2,000,000 characters through a pure JVM helper
+  bounds what a picked file can allocate, turns oversized files into the existing `Invalid` message
+  path and leaves normal backups (tens of KB) unchanged; M7 becomes bounded and M1 grows 135 → 137.
+- Change: `EventBackup.readLimited(reader)` with `MAX_IMPORT_CHARS`, used by the import launcher with
+  the message "Tệp quá lớn để nhập (giới hạn 2000000 ký tự)."; two JVM tests for empty/small/at-limit
+  documents and over-limit documents; no new dependency.
+- Metrics before → after: M7 import read unbounded → bounded at 2,000,000 chars; M1 135 → 137 tests
+  in 25 files; protected indicators unchanged.
+- Adversarial review: "attacker" — a file at the limit still passes format-tag and per-event strict
+  validation, an over-limit file is rejected before parsing; char count keeps memory bounded
+  (~4 MB worst case); "user" — normal backups unaffected, error states the limit; "test" — boundary
+  at exactly the limit and at limit + 1 both covered, plus empty and small inputs; "operator" — no
+  data change, single-revert rollback.
+- Verification: CI run 53169636289, 3m 06s job (unit tests, debug APK, lint) green — see TEST_REPORT.
+- Decision: keep.
+- Lesson: validate input size before parsing, not only the shape of the parsed data.
+### AIC-4 — Screen-reader labels for the legacy back button and the prayer star (accessibility)
+- Axis: UX / accessibility.
+- Discovery: the legacy `AppHeader` back control is a clickable Box whose only content is the "⬅"
+  glyph, and `FavoriteStar` in the Văn khấn lists is a clickable "★/☆" glyph; a screen reader gets
+  the symbol with no action name and, for the star, no on/off state (M9 = 2). The host top bar
+  (`LichTopBar`) already labels its arrow "Quay lại".
+- Hypothesis: merged semantics — `contentDescription = "Quay lại"` on the back control, and
+  `Role.Button` + `contentDescription` "Yêu thích"/"Bỏ yêu thích" and `stateDescription`
+  "Đã yêu thích"/"Chưa yêu thích" on the star — make both controls understandable without changing
+  layout or behaviour; M9 2 → 0.
+- Change: `com.lichviet.offline.ui.Theme.kt` (`AppHeader` back Box) and
+  `com.lichviet.offline.ui.vankhan.VanKhanScreen.kt` (`FavoriteStar`) gain the semantics; text,
+  colours, sizes and click handlers unchanged.
+- Metrics before → after: M9 unlabeled shared icon-only controls 2 → 0; no layout, data or behaviour
+  change.
+- Adversarial review: "screen-reader user" — the back control announces its action instead of the
+  glyph, the star announces purpose and current state; "new user" — labels are Vietnamese like the
+  rest of the UI; "test" — no instrumentation tests exist here, so this is compile/lint-verified and
+  added to the device QA checklist (TalkBack pass); "operator" — attributes only, trivial revert.
+- Verification: CI run 53169666333, 3m 13s job (unit tests, debug APK, lint) green — see TEST_REPORT;
+  TalkBack itself needs a real device (T-07).
+- Decision: keep, with on-device screen-reader confirmation pending.
+- Lesson: glyph-only controls need explicit semantics; put labels in the shared components.
