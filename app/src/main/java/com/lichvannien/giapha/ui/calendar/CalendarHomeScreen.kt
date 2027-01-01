@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.HolidayOccurrence
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
@@ -70,10 +74,27 @@ fun CalendarHomeScreen(
     var selectedMonth by remember { mutableStateOf(YearMonth.from(today)) }
     var showMonthPicker by remember { mutableStateOf(false) }
     val events by viewModel.events.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
         viewModel.refresh()
         today = LocalDate.now()
+    }
+
+    // Keeps "today", the highlighted day and the open month correct when the app stays alive
+    // across midnight and the user returns to this screen later.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val now = LocalDate.now()
+                if (now != today) {
+                    if (selectedMonth == YearMonth.from(today)) selectedMonth = YearMonth.from(now)
+                    today = now
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val todayInfo = remember(today) { viewModel.dayInfo(today) }

@@ -44,6 +44,7 @@ import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.components.rememberToday
 import com.lichvannien.giapha.ui.theme.DarkSuccess
 import com.lichvannien.giapha.ui.theme.LocalDarkTheme
 import com.lichvannien.giapha.ui.theme.Success
@@ -57,8 +58,9 @@ fun EventDetailScreen(
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
     val loaded by viewModel.loaded.collectAsStateWithLifecycle()
+    val today = rememberToday()
     val event = remember(events, eventId) { events.firstOrNull { it.id == eventId } }
-    val next = remember(event) { event?.let { viewModel.nextOccurrence(it) } }
+    val next = remember(event, today) { event?.let { viewModel.nextOccurrence(it, today) } }
     val dark = LocalDarkTheme.current
     val okColor = if (dark) DarkSuccess else Success
     var showDeleteConfirm by remember { mutableStateOf(false) }

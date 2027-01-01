@@ -51,6 +51,7 @@ import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
+import com.lichvannien.giapha.ui.components.rememberToday
 import com.lichvannien.giapha.ui.theme.Success
 import com.lichvannien.giapha.ui.theme.Warning
 import java.time.LocalDate
@@ -71,10 +72,11 @@ fun EventsScreen(
     onAdd: () -> Unit,
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
+    val today = rememberToday()
     var filter by remember { mutableStateOf(EventFilter.UPCOMING) }
 
-    val pairs = remember(events) {
-        events.map { it to viewModel.nextOccurrence(it) }
+    val pairs = remember(events, today) {
+        events.map { it to viewModel.nextOccurrence(it, today) }
     }
     val filtered = remember(pairs, filter) {
         pairs.filter { (event, occurrence) ->

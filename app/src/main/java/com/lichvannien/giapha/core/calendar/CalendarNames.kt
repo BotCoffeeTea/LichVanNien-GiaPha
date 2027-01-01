@@ -35,7 +35,7 @@ object CalendarNames {
         DayOfWeek.THURSDAY to "Thứ Năm",
         DayOfWeek.FRIDAY to "Thứ Sáu",
         DayOfWeek.SATURDAY to "Thứ Bảy",
-        DayOfWeek.SUNDAY to "Chủ nhật",
+        DayOfWeek.SUNDAY to "Chủ Nhật",
     )
 
     val solarTerms = listOf(

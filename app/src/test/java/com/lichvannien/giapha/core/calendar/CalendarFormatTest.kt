@@ -2,6 +2,7 @@ package com.lichvannien.giapha.core.calendar
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
 
 class CalendarFormatTest {
     @Test
@@ -32,5 +33,14 @@ class CalendarFormatTest {
     fun lunarMonthName_fallsBackForUnknownMonth() {
         assertEquals("tháng 13", CalendarNames.lunarMonthName(13))
         assertEquals("Hai nhuận", CalendarNames.lunarMonthName(2, isLeap = true))
+    }
+
+    @Test
+    fun weekday_namesUseConsistentTitleCase() {
+        assertEquals("Thứ Hai", CalendarFormat.weekday(LocalDate.of(2026, 2, 16)))
+        assertEquals("Thứ Ba", CalendarFormat.weekday(LocalDate.of(2026, 2, 17)))
+        assertEquals("Thứ Bảy", CalendarFormat.weekday(LocalDate.of(2026, 2, 14)))
+        assertEquals("Chủ Nhật", CalendarFormat.weekday(LocalDate.of(2026, 2, 15)))
+        assertEquals("Chủ Nhật, 15 tháng 2, 2026", CalendarFormat.solarLong(LocalDate.of(2026, 2, 15)))
     }
 }
