@@ -8,6 +8,7 @@ import com.lichvannien.giapha.data.model.EventKind
 import com.lichvannien.giapha.data.model.RepeatRule
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.Reader
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
@@ -31,6 +32,24 @@ data class EventBackupMergeResult(
 object EventBackup {
     const val FORMAT = "LICH_GIA_EVENT_BACKUP_V1"
     const val MIME = "application/json"
+    const val MAX_IMPORT_CHARS = 2_000_000
+
+    /**
+     * Reads a backup document from [reader], stopping with null once it grows past
+     * [MAX_IMPORT_CHARS] characters so an arbitrarily large file cannot exhaust memory before
+     * validation.
+     */
+    fun readLimited(reader: Reader): String? {
+        val buffer = CharArray(8192)
+        val out = StringBuilder()
+        while (true) {
+            val read = reader.read(buffer)
+            if (read < 0) break
+            out.append(buffer, 0, read)
+            if (out.length > MAX_IMPORT_CHARS) return null
+        }
+        return out.toString()
+    }
 
     fun encode(events: List<Event>): String {
         val root = JSONObject()

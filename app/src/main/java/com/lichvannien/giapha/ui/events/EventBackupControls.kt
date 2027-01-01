@@ -73,11 +73,19 @@ fun EventBackupButtons(
             busy = true
             val parsed = withContext(Dispatchers.IO) {
                 runCatching {
-                    val raw = context.contentResolver.openInputStream(uri)
-                        ?.bufferedReader(Charsets.UTF_8)
-                        ?.use { it.readText() }
-                    if (raw == null) EventBackupParse.Invalid("Không đọc được tệp đã chọn.")
-                    else service.prepareBackup(raw)
+                    val stream = context.contentResolver.openInputStream(uri)
+                    if (stream == null) {
+                        EventBackupParse.Invalid("Không đọc được tệp đã chọn.")
+                    } else {
+                        val raw = stream.bufferedReader(Charsets.UTF_8).use { EventBackup.readLimited(it) }
+                        if (raw == null) {
+                            EventBackupParse.Invalid(
+                                "Tệp quá lớn để nhập (giới hạn ${EventBackup.MAX_IMPORT_CHARS} ký tự).",
+                            )
+                        } else {
+                            service.prepareBackup(raw)
+                        }
+                    }
                 }.getOrElse { EventBackupParse.Invalid("Không đọc được tệp đã chọn.") }
             }
             busy = false

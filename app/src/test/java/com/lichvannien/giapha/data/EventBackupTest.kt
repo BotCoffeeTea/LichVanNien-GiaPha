@@ -3,7 +3,9 @@ package com.lichvannien.giapha.data
 import com.lichvannien.giapha.data.model.Event
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
+import java.io.StringReader
 import java.time.LocalDate
 
 class EventBackupTest {
@@ -57,5 +59,20 @@ class EventBackupTest {
         assertEquals(0, result.added)
         assertEquals(0, result.updated)
         assertEquals(0, result.skipped)
+    }
+
+    @Test
+    fun readLimited_readsDocumentsUpToTheLimit() {
+        assertEquals("", EventBackup.readLimited(StringReader("")))
+        val small = "{\"format\":\"LICH_GIA_EVENT_BACKUP_V1\"}"
+        assertEquals(small, EventBackup.readLimited(StringReader(small)))
+        val atLimit = "x".repeat(EventBackup.MAX_IMPORT_CHARS)
+        assertEquals(EventBackup.MAX_IMPORT_CHARS, EventBackup.readLimited(StringReader(atLimit))?.length)
+    }
+
+    @Test
+    fun readLimited_rejectsDocumentsOverTheLimit() {
+        val over = "x".repeat(EventBackup.MAX_IMPORT_CHARS + 1)
+        assertNull(EventBackup.readLimited(StringReader(over)))
     }
 }
