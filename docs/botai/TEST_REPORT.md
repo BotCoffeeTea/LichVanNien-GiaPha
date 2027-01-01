@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53148854863, commit `bdbd93b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 17s job); diacritic-insensitive search for Events and Sổ Giỗ.
 - Run 53145217961, commit `4791af4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 04s job); birthday reminder creation from member profile.
 - Run 53142679447, commit `9075993` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 50s job); Sổ Giỗ anniversaries in 4×2 widget.
 - Run 53140836304, commit `52eed5d` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 32s job); diacritic-insensitive search in Gia phả and Văn khấn (fixes two failed test assertions from run 53140015574 for `cd2a792`).
@@ -58,9 +59,9 @@
   Roman labels I–XII, member filtering by generation and birth-year range combined with query,
   living/deceased, branch and null birth-year cases, diacritic-insensitive member query, CSV round trip
   with quotes/newlines/separators/BOM), `com.lichviet.offline.data.VietnameseSearchTest` (diacritic and
-  đ/Đ removal, case folding, trim, decomposed input, matching and real mismatches) and
-  `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round trip,
-  invalid lunar day rejection).
+  đ/Đ removal, case folding, trim, decomposed input, matching, real mismatches and title/note multi-field
+  matching) and `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round
+  trip, invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
   `util.ExportUtilsTest` (print HTML title escaping), `wallpaper.WallpaperLinesTest` (custom line
@@ -120,6 +121,9 @@
 - The living-member "Tạo nhắc sinh nhật" action (button flow, result dialog created vs existing,
   actual AlarmManager reminder firing and event appearing in the Sự kiện tab) is compile- and
   builder-unit-checked only; it must be verified on a real device (T-07).
+- The Events and Sổ Giỗ search fields, matched count lines and clear-keyword actions are compile- and
+  helper-unit-checked only; their UI behavior and combined filters must be verified on a real device
+  (T-07).
 
 ## Next verification step
-Install the APK from run 53145217961 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53148854863 on a real Android 13 device and follow `docs/BACKLOG.md`.

@@ -28,6 +28,8 @@
   Widget lịch âm 4×2 đọc thêm Sổ Giỗ cục bộ và tính ngày giỗ gần nhất cùng sự kiện và ngày lễ hiện có, hiển thị tên ngày giỗ kèm số ngày còn lại khi gần hơn; tự cập nhật khi Sổ Giỗ thay đổi, qua ngày mới, đổi giờ/múi giờ hoặc khởi động lại máy; không sửa Sổ Giỗ, không cần mạng.
 - [x] **Tạo nhắc sinh nhật từ hồ sơ thành viên** (R5, R7)
   Hồ sơ thành viên còn sống có ngày/tháng sinh có nút "Tạo nhắc sinh nhật": tạo hoặc cập nhật sự kiện lặp hằng năm dương lịch "Sinh nhật <tên thành viên>" đúng ngày/tháng sinh và giờ nhắc mặc định 08:00 trong tab Sự kiện, lưu cục bộ, đặt lịch nhắc thật, làm mới thanh màn hình khóa và widget, và báo rõ nếu sự kiện đã tồn tại thay vì tạo trùng.
+- [x] **Tìm kiếm không dấu cho Sự kiện và Sổ Giỗ** (R6, R7)
+  Màn Sự kiện và màn Sổ Giỗ có ô tìm theo tên và ghi chú dùng chung chuẩn hóa tiếng Việt không dấu, bỏ qua hoa/thường; kết hợp với bộ lọc loại/tháng hoặc nhãn Sổ Giỗ hiện có, có dòng đếm kết quả khớp và nút xóa nhanh từ khóa; dữ liệu gốc không thay đổi.
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
@@ -63,5 +65,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Tìm kiếm không dấu trong Gia phả và Văn khấn**: ở tab Gia phả gõ "nguyen van binh" vẫn ra "Nguyễn Văn Bình" và dòng đếm khớp đúng; ở Văn khấn gõ không dấu vào ô tìm bài sớ khấn hiện đại và ô tìm trong 88 bài văn khấn cổ đều ra bài có dấu tương ứng, số đếm khớp, không làm đổi dữ liệu gốc; thử cả chữ hoa và đ/Đ.
 - [ ] **Widget 4×2 với Sổ Giỗ**: thêm widget 4×2, nhập một ngày giỗ trong Sổ Giỗ gần hơn ngày lễ/sự kiện sắp tới thì widget hiện tên ngày giỗ kèm số ngày còn lại; sửa/xóa ngày giỗ đó thì widget cập nhật ngay; qua ngày mới, đổi giờ/múi giờ hoặc khởi động lại máy widget vẫn đúng; Sổ Giỗ gốc không bị thay đổi.
 - [ ] **Tạo nhắc sinh nhật từ hồ sơ thành viên**: mở hồ sơ một thành viên còn sống có ngày/tháng sinh, bấm "Tạo nhắc sinh nhật"; hộp kết quả báo đã tạo sự kiện "Sinh nhật <tên>" trong tab Sự kiện đúng ngày/tháng sinh và giờ nhắc 08:00; mở tab Sự kiện thấy sự kiện lặp hằng năm dương lịch; bấm lần nữa báo sự kiện đã tồn tại, cập nhật không tạo trùng; sửa tên thành viên rồi bấm lại vẫn cập nhật đúng sự kiện cũ; thử ngày sinh 29/2 và kiểm tra lịch nhắc thật trên thiết bị.
+- [ ] **Tìm kiếm không dấu cho Sự kiện và Sổ Giỗ**: ở màn Sự kiện gõ không dấu vào ô tìm mới vẫn ra sự kiện có dấu theo cả tên và ghi chú, kết hợp đúng với bộ lọc loại/tháng hiện có; dòng "Khớp X/Y sự kiện" cập nhật đúng và nút "Xóa từ khóa" xóa nhanh từ khóa. Ở tab Sổ Giỗ, ô tìm theo tên/ghi chú lọc đúng cùng lọc nhãn, dòng "Khớp X/Y ngày giỗ" đúng, nút "Xóa từ khóa" hoạt động cả khi danh sách rỗng; dữ liệu gốc không đổi.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.
