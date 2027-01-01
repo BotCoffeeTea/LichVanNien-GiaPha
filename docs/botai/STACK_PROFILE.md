@@ -1,0 +1,58 @@
+# Stack Profile — Lịch Vạn Niên & Gia Phả Việt
+
+Detected from the repository files (no shell or device in this environment; static inspection with
+file tools, plus GitHub Actions results). Nothing here is assumed from a template.
+
+## Language and platform
+
+- Kotlin `2.0.21` (`gradle/libs.versions.toml`), Kotlin Compose compiler plugin, JVM target 17.
+- Android application, single Gradle module `:app`, `applicationId` `com.lichvannien.giapha`.
+- `minSdk 26`, `compileSdk 35`, `targetSdk 35` (`app/build.gradle.kts`), `versionName 1.0.0`.
+- UI: Jetpack Compose (BOM `2024.12.01`, Material 3, `material-icons-extended`),
+  Navigation Compose `2.8.5`; two shared UI systems coexist: host VHM (`com.lichvannien.giapha.ui`,
+  theme `ui/theme`) and the imported legacy Compose screens (`com.lichviet.offline.ui`, `ui/Theme.kt`).
+- Libraries (`gradle/libs.versions.toml`): core-ktx `1.15.0`, activity-compose `1.9.3`,
+  lifecycle `2.8.7`, WorkManager `2.10.0`, coroutines `1.9.0`, androidsvg `1.4`, JUnit `4.13.2`.
+  No DI framework, no dynamic versions.
+
+## Build and tooling
+
+- Build tool: Gradle wrapper (`gradlew`), Gradle 8.9 (README; CI uses `gradle/actions/setup-gradle@v4`),
+  AGP `8.7.3`, JDK 17 (`temurin` in CI).
+- Entry points: `MainActivity` (edge-to-edge, notification permission), `LichGiaApp` (owns
+  `AppContainer`), `ui/AppNav.kt` (routes), `ui/upstream/UpstreamHosts.kt` (legacy suite hosts).
+- Source packages: `core/calendar`, `core/events`, `data` (+`data/model`), `notification`, `wallpaper`,
+  `widget`, `ui/*` (calendar, events, settings, wallpaper, components, theme, upstream), and the
+  imported suites in `com.lichviet.offline` (`data`, `reminder`, `ui/giatien`, `ui/vankhan`, `util`).
+- Data: local JSON files in app private storage and SharedPreferences; no network, no accounts, no
+  secrets. `AndroidManifest.xml` declares notification, wallpaper, exact-alarm and boot permissions,
+  FileProvider narrowed to `cache/exports/`, and `<queries>` for SEND image/png and text/plain.
+
+## Tests, lint and CI
+
+- Tests: JUnit 4 JVM unit tests in `app/src/test` — 25 files, 135 `@Test` methods at baseline.
+  No instrumentation/UI tests and no coverage tool configured.
+- Static analysis: Android lint through `:app:lintDebug` (errors fail the build, compact summary
+  printed in the log, text/HTML report uploaded as `android-lint-report`). No ktlint, detekt or other
+  formatter/typecheck gate.
+- CI: `.github/workflows/android.yml` on `push` and `pull_request` — JDK 17, Gradle setup, unit tests
+  plus `:app:assembleDebug`, then `:app:lintDebug`, uploading the lint report and
+  `app/build/outputs/apk/debug/app-debug.apk`.
+- Process docs: `AGENTS.md` (project map/conventions), `README.md` (user-facing), `DESIGN.md` and
+  `design/` (VHM mockups/tokens), `docs/` (architecture, requirement, backlog, `docs/botai/*` process
+  logs), `.babysit/` ticket state, `.claude/skills` agent skills.
+
+## Measurement constraints (this environment)
+
+- There is no shell and no Android device or emulator here: builds, unit tests and lint run on GitHub
+  Actions and are verified with check status/logs; static counts are measured with repository search
+  and file tools; runtime, coverage, APK size and startup time have no baseline yet.
+- Missing measurement tooling (findings for later cycles): coverage report, ktlint/detekt, dependency
+  vulnerability scan, instrumentation/UI tests, APK size and cold-start measurement.
+
+## Commands (for a machine with a terminal)
+
+- Unit tests: `./gradlew :app:testDebugUnitTest`
+- Debug APK: `./gradlew :app:assembleDebug`
+- Lint: `./gradlew :app:lintDebug`
+- Full CI equivalent: `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug`
