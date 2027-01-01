@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,6 +31,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,10 +48,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.CalendarFormat
+import com.lichvannien.giapha.core.events.EventMonthFilter
 import com.lichvannien.giapha.data.model.CalendarType
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.data.model.EventKind
 import com.lichvannien.giapha.data.model.RepeatRule
+import com.lichvannien.giapha.ui.calendar.MonthYearPickerDialog
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.EmptyState
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
@@ -59,6 +64,7 @@ import com.lichvannien.giapha.ui.theme.Success
 import com.lichvannien.giapha.ui.theme.Warning
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
 private enum class EventFilter(val label: String) {
@@ -77,22 +83,26 @@ fun EventsScreen(
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
     val today = rememberToday()
+    val currentMonth = YearMonth.from(today)
     var filter by remember { mutableStateOf(EventFilter.UPCOMING) }
+    var monthFilter by remember { mutableStateOf<YearMonth?>(null) }
+    var showMonthPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     val pairs = remember(events, today) {
         events.map { it to viewModel.nextOccurrence(it, today) }
     }
-    val filtered = remember(pairs, filter) {
+    val filtered = remember(pairs, filter, monthFilter) {
         pairs.filter { (event, occurrence) ->
-            when (filter) {
+            val matchesType = when (filter) {
                 EventFilter.ALL -> true
                 EventFilter.UPCOMING -> occurrence != null
                 EventFilter.PAST -> occurrence == null
                 EventFilter.LUNAR -> event.calendarType == CalendarType.LUNAR
                 EventFilter.SOLAR -> event.calendarType == CalendarType.SOLAR
             }
+            matchesType && EventMonthFilter.matches(occurrence, monthFilter)
         }.sortedWith(compareBy({ it.second == null }, { it.second }))
     }
 
@@ -129,23 +139,44 @@ fun EventsScreen(
                 onSelect = { filter = it },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
+            EventMonthFilterRow(
+                currentMonth = currentMonth,
+                selectedMonth = monthFilter,
+                onSelectThisMonth = {
+                    monthFilter = if (monthFilter == currentMonth) null else currentMonth
+                },
+                onPickMonth = { showMonthPicker = true },
+                onClear = { monthFilter = null },
+            )
             EventBackupButtons(
                 service = viewModel.backupService,
                 onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
             )
             if (filtered.isEmpty()) {
-                EmptyState(
-                    icon = Icons.Outlined.Event,
-                    title = if (events.isEmpty()) "Chưa có sự kiện" else "Không có sự kiện phù hợp",
-                    body = if (events.isEmpty()) {
-                        "Thêm ngày giỗ, sinh nhật hoặc việc cần nhắc. Bạn có thể nhắc trước nhiều ngày và chọn giờ."
-                    } else {
-                        "Thử đổi bộ lọc để xem các sự kiện khác."
-                    },
-                    actionLabel = if (events.isEmpty()) "Thêm sự kiện" else null,
-                    onAction = if (events.isEmpty()) onAdd else null,
-                )
+                val activeMonth = monthFilter
+                if (activeMonth != null) {
+                    val monthLabel = EventMonthFilter.label(activeMonth)
+                    EmptyState(
+                        icon = Icons.Outlined.Event,
+                        title = "Không có sự kiện trong $monthLabel",
+                        body = "Không có sự kiện nào rơi vào $monthLabel với bộ lọc đang chọn (kể cả sự kiện lặp hằng năm).",
+                        actionLabel = "Xóa lọc tháng",
+                        onAction = { monthFilter = null },
+                    )
+                } else {
+                    EmptyState(
+                        icon = Icons.Outlined.Event,
+                        title = if (events.isEmpty()) "Chưa có sự kiện" else "Không có sự kiện phù hợp",
+                        body = if (events.isEmpty()) {
+                            "Thêm ngày giỗ, sinh nhật hoặc việc cần nhắc. Bạn có thể nhắc trước nhiều ngày và chọn giờ."
+                        } else {
+                            "Thử đổi bộ lọc để xem các sự kiện khác."
+                        },
+                        actionLabel = if (events.isEmpty()) "Thêm sự kiện" else null,
+                        onAction = if (events.isEmpty()) onAdd else null,
+                    )
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -171,6 +202,81 @@ fun EventsScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (showMonthPicker) {
+        MonthYearPickerDialog(
+            initial = monthFilter ?: currentMonth,
+            today = currentMonth,
+            onDismiss = { showMonthPicker = false },
+            onConfirm = { picked ->
+                monthFilter = picked
+                showMonthPicker = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun EventMonthFilterRow(
+    currentMonth: YearMonth,
+    selectedMonth: YearMonth?,
+    onSelectThisMonth: () -> Unit,
+    onPickMonth: () -> Unit,
+    onClear: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilterChip(
+            selected = selectedMonth == currentMonth,
+            onClick = onSelectThisMonth,
+            label = { Text("Tháng này") },
+            shape = RoundedCornerShape(50),
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                labelColor = MaterialTheme.colorScheme.secondary,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = selectedMonth == currentMonth,
+                borderColor = MaterialTheme.colorScheme.outline,
+                selectedBorderColor = MaterialTheme.colorScheme.primary,
+            ),
+        )
+        val customMonth = selectedMonth != null && selectedMonth != currentMonth
+        FilterChip(
+            selected = customMonth,
+            onClick = onPickMonth,
+            label = {
+                Text(
+                    selectedMonth?.let { "${EventMonthFilter.label(it)} ▾" } ?: "Chọn tháng ▾",
+                )
+            },
+            shape = RoundedCornerShape(50),
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                labelColor = MaterialTheme.colorScheme.secondary,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = customMonth,
+                borderColor = MaterialTheme.colorScheme.outline,
+                selectedBorderColor = MaterialTheme.colorScheme.primary,
+            ),
+        )
+        if (selectedMonth != null) {
+            TextButton(onClick = onClear) { Text("Xóa lọc tháng") }
         }
     }
 }
