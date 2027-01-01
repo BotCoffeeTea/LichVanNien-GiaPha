@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53114336358, commit `ebc74aa` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 29s job); 4×2 lunar widget.
 - Run 53112971776, commit `57cd4cd` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 41s job); event backup/restore.
 - Run 53110829387, commit `28c0721` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 10s job).
 - Run 53110225609, commit `da80897` — PASS (4m 30s job); occursOn edge-case fixes and tests.
@@ -25,7 +26,8 @@
 
 ## JVM unit tests currently in `app/src/test`
 - `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
-  title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest`.
+  title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest`, `CalendarWidgetTextTest`
+  (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
   events in leap years matching only the regular month, one-time leap-month events matching that month,
   annual 29/2 events matching 28/2 in other years, annual lunar day-30 events matching the day-29 fallback).
@@ -52,11 +54,12 @@
 - No Android instrumentation/UI tests; screen behavior, insets, permission dialogs and file pickers were
   not executed here.
 - No device measurements for startup time, memory or reminder delivery timing.
-- The midnight alarm path (`WallpaperDayReceiver`, `WallpaperManager.setBitmap` while locked/dozing) and the
-  lock-screen calendar notification (RemoteViews layout, channel silence, lock-screen visibility) are
-  compile- and unit-checked only; they must be verified on a real device across two days.
+- The midnight alarm path (`WallpaperDayReceiver`, `WallpaperManager.setBitmap` while locked/dozing), the
+  lock-screen calendar notification (RemoteViews layout, channel silence, lock-screen visibility) and the
+  home-screen widget (RemoteViews rendering, launcher picker, midnight/reboot refresh) are compile- and
+  unit-checked only; they must be verified on a real device across two days.
 - `ExportUtils` printing/sharing (WebView/PrintManager interaction), SAF import/export and Tranh Phả Đồ
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53112971776 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53114336358 on a real Android 13 device and follow `docs/BACKLOG.md`.

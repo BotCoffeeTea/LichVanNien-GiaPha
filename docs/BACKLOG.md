@@ -10,8 +10,8 @@
   Khi thành viên có ngày mất, tạo nhanh sự kiện giỗ âm lịch và chọn người được nhắc.
 - [ ] **Tìm kiếm và lọc nâng cao** (R6, R7, R9)
   Đã có lọc thành viên theo giới/đã mất, lọc sự kiện theo trạng thái/loại, lọc văn khấn theo dịp; còn thiếu lọc thành viên theo thế hệ/năm sinh và lọc sự kiện theo tháng.
-- [ ] **Widget lịch âm 4×2** (R1, R2)
-  Widget hiển thị ngày dương, ngày âm, can chi và mở app khi chạm.
+- [x] **Widget lịch âm 4×2** (R1, R2)
+  Đã có widget màn hình chính 4×2 (RemoteViews): ngày Dương lớn, thứ, ngày Âm, Can Chi ngày/tháng, lễ/sự kiện gần nhất; chạm mở app; tự cập nhật khi sang ngày mới, đổi giờ/múi giờ, khởi động lại máy, đổi dữ liệu sự kiện.
 - [ ] **Xuất cây gia phả thành ảnh/PDF** (R6)
   Chia sẻ cây nhiều thế hệ với tiêu đề dòng họ và ngày lập.
 
@@ -37,5 +37,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Giao diện**: đổi Sáng/Tối/Theo hệ thống, khởi động lại app vẫn giữ lựa chọn; nền giấy chỉ ở chế độ Sáng.
 - [ ] **Dữ liệu**: thêm/sửa/xóa thành viên, sự kiện và khởi động lại app vẫn còn nguyên; không có dữ liệu tự bịa thêm.
 - [ ] **Sao lưu Sự kiện**: ở Cài đặt (thẻ Dữ liệu) và màn Sự kiện, Xuất sự kiện tạo tệp JSON qua trình chọn tài liệu (gồm cả sự kiện đã tắt); Nhập sự kiện kiểm tra tệp, hiện hộp xác nhận, báo rõ thêm mới/cập nhật/bỏ qua; tệp sai định dạng báo lỗi và không làm thay đổi dữ liệu hiện có.
+- [ ] **Widget 4×2**: thêm widget từ trình chọn widget của màn hình chính, thấy ngày Dương lớn, thứ, ngày Âm, Can Chi ngày/tháng và lễ/sự kiện gần nhất; chạm mở app; đổi ngày/giờ/múi giờ hoặc sửa sự kiện thì widget cập nhật; khởi động lại máy widget vẫn đúng.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.
