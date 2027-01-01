@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lichviet.offline.AppViewModel
@@ -71,6 +73,17 @@ fun GiaPhaTab(
     var query by remember { mutableStateOf("") }
     var filterKind by remember { mutableStateOf("all") }
     var branchFilter by remember { mutableStateOf("all") }
+    var selectedGenerations by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var birthFrom by remember { mutableStateOf("") }
+    var birthTo by remember { mutableStateOf("") }
+    val clearAllFilters = {
+        query = ""
+        filterKind = "all"
+        branchFilter = "all"
+        selectedGenerations = emptySet()
+        birthFrom = ""
+        birthTo = ""
+    }
     val collapsedBranches = remember { mutableStateMapOf<String, Boolean>() }
     var showClanMeta by remember { mutableStateOf(false) }
     var showCustomize by remember { mutableStateOf(false) }
@@ -133,17 +146,17 @@ fun GiaPhaTab(
     }
 
     val branchNames = GiaPhaHelpers.branchNames(members)
-    val filtered = members.filter { m ->
-        val text = listOfNotNull(m.fullName, m.huyName, m.roleBadge, m.residence, m.phone, m.branchName).joinToString(" ")
-        val matchQuery = query.isBlank() || text.lowercase().contains(query.lowercase())
-        val matchKind = when (filterKind) {
-            "living" -> !m.isDeceased
-            "deceased" -> m.isDeceased
-            else -> true
-        }
-        val matchBranch = branchFilter == "all" || m.branchName == branchFilter || (branchFilter == "Thủy Tổ" && m.generation == 1)
-        matchQuery && matchKind && matchBranch
-    }
+    val filtered = GiaPhaHelpers.filterMembers(
+        members = members,
+        query = query,
+        kind = filterKind,
+        branchFilter = branchFilter,
+        generations = selectedGenerations,
+        birthYearFrom = birthFrom.toIntOrNull(),
+        birthYearTo = birthTo.toIntOrNull()
+    )
+    val hasActiveFilters = query.isNotBlank() || filterKind != "all" || branchFilter != "all" ||
+        selectedGenerations.isNotEmpty() || birthFrom.isNotBlank() || birthTo.isNotBlank()
     val grouped = filtered.groupBy { m -> if (m.generation == 1 && m.parentId == null) "Thủy Tổ" else m.branchName }
     val groupOrder = (listOf("Thủy Tổ") + branchNames + grouped.keys).distinct().filter { grouped.containsKey(it) }
     val (livingCount, deceasedCount) = GiaPhaHelpers.countKinds(members)
@@ -281,6 +294,69 @@ fun GiaPhaTab(
             }
         }
 
+        item {
+            Column {
+                Text("Lọc theo đời (chọn một hoặc nhiều)", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    PillChip("Tất cả", selectedGenerations.isEmpty()) { selectedGenerations = emptySet() }
+                    (1..12).forEach { gen ->
+                        val selected = gen in selectedGenerations
+                        PillChip(GiaPhaHelpers.generationRoman(gen), selected) {
+                            selectedGenerations = if (selected) selectedGenerations - gen else selectedGenerations + gen
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Column {
+                Text("Lọc theo khoảng năm sinh (bỏ trống để bỏ qua)", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = birthFrom,
+                        onValueChange = { input -> birthFrom = input.filter { it.isDigit() }.take(4) },
+                        label = { Text("Từ năm sinh") },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    OutlinedTextField(
+                        value = birthTo,
+                        onValueChange = { input -> birthTo = input.filter { it.isDigit() }.take(4) },
+                        label = { Text("Đến năm sinh") },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                }
+            }
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    "Hiển thị ${filtered.size}/${members.size} thành viên",
+                    fontSize = 11.sp,
+                    color = LvColors.brownDark,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                if (hasActiveFilters) {
+                    OutlineButton("Xóa mọi bộ lọc") { clearAllFilters() }
+                }
+            }
+        }
+
         if (members.isEmpty()) {
             item {
                 EmptyState(
@@ -291,7 +367,14 @@ fun GiaPhaTab(
                 )
             }
         } else if (filtered.isEmpty()) {
-            item { EmptyState("Chưa có thành viên nào khớp bộ lọc", "Thử xóa từ khóa tìm kiếm hoặc chọn bộ lọc khác.") }
+            item {
+                EmptyState(
+                    title = "Chưa có thành viên nào khớp bộ lọc",
+                    description = "Thử xóa từ khóa tìm kiếm hoặc chọn bộ lọc khác.",
+                    buttonText = "Xóa mọi bộ lọc",
+                    onButton = { clearAllFilters() }
+                )
+            }
         }
 
         when (vm.giaPhaViewMode) {

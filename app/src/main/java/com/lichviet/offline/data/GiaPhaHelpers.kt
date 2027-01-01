@@ -142,6 +142,48 @@ object GiaPhaHelpers {
         return living to deceased
     }
 
+    private val romanGenerations = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
+
+    fun generationRoman(generation: Int): String =
+        romanGenerations.getOrNull(generation - 1) ?: generation.toString()
+
+    /** Applies search, living/deceased, branch, generation and birth-year filters together. */
+    fun filterMembers(
+        members: List<Member>,
+        query: String,
+        kind: String,
+        branchFilter: String,
+        generations: Set<Int>,
+        birthYearFrom: Int?,
+        birthYearTo: Int?,
+    ): List<Member> {
+        val normalizedQuery = query.trim().lowercase()
+        return members.filter { m ->
+            val text = listOfNotNull(
+                m.fullName, m.huyName, m.roleBadge, m.residence, m.phone, m.branchName,
+            ).joinToString(" ").lowercase()
+            val matchQuery = normalizedQuery.isEmpty() || text.contains(normalizedQuery)
+            val matchKind = when (kind) {
+                "living" -> !m.isDeceased
+                "deceased" -> m.isDeceased
+                else -> true
+            }
+            val matchBranch = branchFilter == "all" ||
+                m.branchName == branchFilter ||
+                (branchFilter == "Thủy Tổ" && m.generation == 1)
+            val matchGeneration = generations.isEmpty() || m.generation in generations
+            val birthYear = m.birthYear
+            val matchBirthYear = when {
+                birthYearFrom == null && birthYearTo == null -> true
+                birthYear == null -> false
+                birthYearFrom != null && birthYear < birthYearFrom -> false
+                birthYearTo != null && birthYear > birthYearTo -> false
+                else -> true
+            }
+            matchQuery && matchKind && matchBranch && matchGeneration && matchBirthYear
+        }
+    }
+
     fun daysInGregorianMonth(month: Int, year: Int): Int = when (month) {
         2 -> if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) 29 else 28
         4, 6, 9, 11 -> 30

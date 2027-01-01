@@ -170,6 +170,100 @@ class GiaPhaHelpersTest {
     }
 
     @Test
+    fun filterMembers_byGenerationAndBirthYearRange() {
+        val sample = GiaPhaHelpers.buildSampleMembers()
+
+        val gen2 = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "",
+            kind = "all",
+            branchFilter = "all",
+            generations = setOf(2),
+            birthYearFrom = null,
+            birthYearTo = null,
+        )
+        assertEquals(listOf("sp-2", "sp-2-w", "sp-3", "sp-4"), gen2.map { it.id })
+
+        val fromOnly = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "",
+            kind = "all",
+            branchFilter = "all",
+            generations = emptySet(),
+            birthYearFrom = 1970,
+            birthYearTo = null,
+        )
+        assertEquals(listOf("sp-5", "sp-6", "sp-7", "sp-8"), fromOnly.map { it.id })
+
+        val toOnly = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "",
+            kind = "all",
+            branchFilter = "all",
+            generations = emptySet(),
+            birthYearFrom = null,
+            birthYearTo = 1915,
+        )
+        assertEquals(listOf("sp-1", "sp-1-w"), toOnly.map { it.id })
+
+        val range = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "",
+            kind = "all",
+            branchFilter = "all",
+            generations = emptySet(),
+            birthYearFrom = 1938,
+            birthYearTo = 1942,
+        )
+        assertEquals(listOf("sp-2", "sp-2-w", "sp-3"), range.map { it.id })
+    }
+
+    @Test
+    fun filterMembers_combinesQueryKindBranchGenerationAndBirthYear() {
+        val sample = GiaPhaHelpers.buildSampleMembers()
+        val matched = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "Nguyễn",
+            kind = "living",
+            branchFilter = "Chi Nhất",
+            generations = setOf(3),
+            birthYearFrom = 1970,
+            birthYearTo = 1972,
+        )
+        assertEquals(listOf("sp-5"), matched.map { it.id })
+
+        val founderBranch = GiaPhaHelpers.filterMembers(
+            members = sample,
+            query = "",
+            kind = "all",
+            branchFilter = "Thủy Tổ",
+            generations = emptySet(),
+            birthYearFrom = null,
+            birthYearTo = null,
+        )
+        assertEquals(listOf("sp-1", "sp-1-w"), founderBranch.map { it.id })
+
+        val unknownYear = Member(id = "x", fullName = "Chưa rõ năm", birthYear = null)
+        assertTrue(
+            GiaPhaHelpers.filterMembers(
+                listOf(unknownYear), "", "all", "all", emptySet(), null, null,
+            ).isNotEmpty(),
+        )
+        assertTrue(
+            GiaPhaHelpers.filterMembers(
+                listOf(unknownYear), "", "all", "all", emptySet(), 1900, null,
+            ).isEmpty(),
+        )
+    }
+
+    @Test
+    fun generationRoman_coversGenerationsIThroughXII() {
+        assertEquals("I", GiaPhaHelpers.generationRoman(1))
+        assertEquals("XII", GiaPhaHelpers.generationRoman(12))
+        assertEquals("13", GiaPhaHelpers.generationRoman(13))
+    }
+
+    @Test
     fun occurrence_rollsToNextLunarDateAndCountsDays() {
         val item = AnniversaryItem(
             id = "gio",
