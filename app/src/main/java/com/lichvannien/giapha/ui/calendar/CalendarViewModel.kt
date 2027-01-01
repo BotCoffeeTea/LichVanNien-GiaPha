@@ -8,6 +8,7 @@ import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.calendar.Holiday
 import com.lichvannien.giapha.core.calendar.MonthObservances
 import com.lichvannien.giapha.core.calendar.MonthObservancesBuilder
+import com.lichvannien.giapha.core.calendar.UpcomingAnniversary
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.GioBookData
@@ -65,12 +66,18 @@ class CalendarViewModel(
             month = month,
             holidays = dayInfoProvider.holidaysInMonth(month.year, month.monthValue),
             events = eventRepository.events.value,
-            anniversaries = gio.items.map {
-                AnniversaryEntry(it.title, it.lunarDay, it.lunarMonth)
-            },
+            anniversaries = gioEntries(),
             giReminderHour = gio.reminderHour,
         )
     }
+
+    fun upcomingAnniversaries(from: LocalDate = LocalDate.now()): List<UpcomingAnniversary> =
+        MonthObservancesBuilder.upcomingAnniversaries(gioEntries(), from)
+
+    private fun gioEntries(): List<AnniversaryEntry> =
+        gioBookRepository.data.value.items.map {
+            AnniversaryEntry(it.title, it.lunarDay, it.lunarMonth)
+        }
 
     fun refresh() {
         viewModelScope.launch {

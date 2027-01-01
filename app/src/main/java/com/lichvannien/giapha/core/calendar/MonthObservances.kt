@@ -44,6 +44,11 @@ data class AnniversaryEntry(
     val lunarMonth: Int,
 )
 
+data class UpcomingAnniversary(
+    val title: String,
+    val date: LocalDate,
+)
+
 /** Builds the grouped monthly list of holidays, app events and Sổ Giỗ anniversaries. */
 object MonthObservancesBuilder {
     fun build(
@@ -109,6 +114,23 @@ object MonthObservancesBuilder {
             eventCount = days.sumOf { day -> day.items.count { it.kind == ObservanceKind.EVENT } },
             giCount = days.sumOf { day -> day.items.count { it.kind == ObservanceKind.GI } },
         )
+    }
+
+    /** Next occurrence of each anniversary from [from] onward, sorted by date. */
+    fun upcomingAnniversaries(
+        entries: List<AnniversaryEntry>,
+        from: LocalDate,
+    ): List<UpcomingAnniversary> {
+        if (entries.isEmpty()) return emptyList()
+        val firstLunarYear = LunarCalendar.solarToLunar(from).year
+        val years = firstLunarYear..(firstLunarYear + 2)
+        return entries.mapNotNull { entry ->
+            if (entry.lunarDay !in 1..30 || entry.lunarMonth !in 1..12) return@mapNotNull null
+            val date = years.firstNotNullOfOrNull { year ->
+                resolveAnnual(entry.lunarDay, entry.lunarMonth, year)?.takeIf { !it.isBefore(from) }
+            } ?: return@mapNotNull null
+            UpcomingAnniversary(entry.title.trim().ifBlank { "Ngày giỗ" }, date)
+        }.sortedWith(compareBy({ it.date }, { it.title }))
     }
 
     private fun anniversariesByDate(

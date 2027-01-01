@@ -76,6 +76,7 @@ fun CalendarHomeScreen(
     var selectedMonth by remember { mutableStateOf(YearMonth.from(today)) }
     var showMonthPicker by remember { mutableStateOf(false) }
     val events by viewModel.events.collectAsStateWithLifecycle()
+    val gioBook by viewModel.gioBook.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
@@ -88,6 +89,7 @@ fun CalendarHomeScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refresh()
                 val now = LocalDate.now()
                 if (now != today) {
                     if (selectedMonth == YearMonth.from(today)) selectedMonth = YearMonth.from(now)
@@ -104,13 +106,17 @@ fun CalendarHomeScreen(
     val eventDates = remember(selectedMonth, events) { viewModel.eventDatesInMonth(selectedMonth) }
     val upcoming = remember(today, events) { viewModel.upcomingEvents(4, today) }
     val upcomingHolidays = remember(today) { viewModel.upcomingHolidays(today, 3) }
-    val upcomingRows = remember(today, upcoming, upcomingHolidays) {
+    val upcomingAnniversaries = remember(today, gioBook) { viewModel.upcomingAnniversaries(today) }
+    val upcomingRows = remember(today, upcoming, upcomingHolidays, upcomingAnniversaries) {
         val rows = mutableListOf<UpcomingRow>()
         upcoming.forEach { item ->
             rows += UpcomingRow(item.date, item.event.title, "Sự kiện", false)
         }
         upcomingHolidays.forEach { (date, holiday) ->
             rows += UpcomingRow(date, holiday.name, "Ngày lễ", true)
+        }
+        upcomingAnniversaries.forEach { item ->
+            rows += UpcomingRow(item.date, item.title, "Ngày giỗ", false)
         }
         rows.sortedBy { it.date }.take(4)
     }

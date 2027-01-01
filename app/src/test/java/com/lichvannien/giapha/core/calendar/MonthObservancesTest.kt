@@ -116,6 +116,77 @@ class MonthObservancesTest {
     }
 
     @Test
+    fun upcomingAnniversaries_returnsSortedNextOccurrencesAndSkipsInvalidEntries() {
+        val from = LocalDate.of(2026, 2, 10)
+        val result = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = listOf(
+                AnniversaryEntry("Giỗ Bà", lunarDay = 2, lunarMonth = 1),
+                AnniversaryEntry("Giỗ Cụ", lunarDay = 1, lunarMonth = 1),
+                AnniversaryEntry("   ", lunarDay = 3, lunarMonth = 1),
+                AnniversaryEntry("Sai ngày", lunarDay = 0, lunarMonth = 1),
+            ),
+            from = from,
+        )
+        assertEquals(
+            listOf("Giỗ Cụ", "Giỗ Bà", "Ngày giỗ"),
+            result.map { it.title },
+        )
+        assertEquals(
+            listOf(
+                LocalDate.of(2026, 2, 17),
+                LocalDate.of(2026, 2, 18),
+                LocalDate.of(2026, 2, 19),
+            ),
+            result.map { it.date },
+        )
+    }
+
+    @Test
+    fun upcomingAnniversaries_keepsTodayAndRollsPastOccurrenceToNextYear() {
+        val today = LocalDate.of(2026, 2, 17)
+        val onDay = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = listOf(AnniversaryEntry("Giỗ Bà", lunarDay = 1, lunarMonth = 1)),
+            from = today,
+        )
+        assertEquals(today, onDay.single().date)
+
+        val after = LocalDate.of(2026, 2, 20)
+        val rolled = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = listOf(AnniversaryEntry("Giỗ Bà", lunarDay = 1, lunarMonth = 1)),
+            from = after,
+        )
+        val expected = LunarCalendar.lunarToSolar(LunarDate(2027, 1, 1, false))
+        assertEquals(expected, rolled.single().date)
+        assertTrue(rolled.single().date.isAfter(after))
+    }
+
+    @Test
+    fun upcomingAnniversaries_usesDay29FallbackForShortLunarMonth() {
+        var fallbackDay29: LocalDate? = null
+        var lunarMonth = 0
+        outer@ for (year in 2024..2030) {
+            for (month in 1..12) {
+                val has30 = runCatching { LunarCalendar.lunarToSolar(LunarDate(year, month, 30, false)) }.isSuccess
+                if (!has30) {
+                    val day29 = runCatching { LunarCalendar.lunarToSolar(LunarDate(year, month, 29, false)) }.getOrNull()
+                    if (day29 != null) {
+                        fallbackDay29 = day29
+                        lunarMonth = month
+                        break@outer
+                    }
+                }
+            }
+        }
+        assertNotNull(fallbackDay29)
+        val from = fallbackDay29!!.minusDays(1)
+        val result = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = listOf(AnniversaryEntry("Giỗ ngày 30", lunarDay = 30, lunarMonth = lunarMonth)),
+            from = from,
+        )
+        assertEquals(fallbackDay29, result.single().date)
+    }
+
+    @Test
     fun build_day30AnniversaryFallsBackToDay29WhenLunarMonthIsShort() {
         var fallbackMonth: YearMonth? = null
         var fallbackDay29: LocalDate? = null
