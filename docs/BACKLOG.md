@@ -20,6 +20,8 @@
   Mục "Sắp tới" ở màn Lịch gộp thêm ngày giỗ sắp tới từ Sổ Giỗ đã nhập cùng sự kiện và ngày lễ, sắp xếp theo ngày, ghi rõ nhãn "Ngày giỗ" và số ngày còn lại; chạm dòng mở thẳng Chi tiết ngày; Sổ Giỗ chỉ đọc, không sửa, không cần mạng.
 - [x] **Tạo nhắc giỗ từ hồ sơ thành viên** (R5, R7)
   Hồ sơ thành viên đã mất có ngày giỗ âm lịch có nút "Tạo nhắc giỗ": tạo hoặc cập nhật sự kiện lặp hằng năm âm lịch "Giỗ <tên thành viên>" trong tab Sự kiện đúng ngày/tháng giỗ và giờ nhắc Sổ Giỗ, lưu cục bộ, đặt lịch nhắc thật, làm mới thanh màn hình khóa và widget, và báo rõ nếu sự kiện đã tồn tại thay vì tạo trùng.
+- [x] **Chia sẻ ảnh lịch vừa tạo** (R10)
+  Màn Ảnh lịch có nút "Chia sẻ ảnh" ghi ảnh lịch đang xem (đúng mẫu và tỷ lệ đang chọn) thành PNG trong bộ nhớ đệm ứng dụng rồi mở bảng chia sẻ Android qua FileProvider, không cần mạng; nếu không có ứng dụng nhận ảnh thì báo rõ và giữ nguyên ảnh hiện tại.
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
@@ -51,5 +53,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Lọc thành viên Gia phả theo đời và năm sinh**: trong tab Gia phả (suite Gia Tiên), thấy hàng chip "Tất cả" và I–XII chọn được nhiều đời, hai ô "Từ năm sinh"/"Đến năm sinh" chỉ nhận số và bỏ trống để bỏ qua; kết hợp với ô tìm kiếm, chip Hiện tiền/Tiên nhân và lọc Chi; dòng "Hiển thị X/Y thành viên" đổi đúng theo bộ lọc đang chọn; nút "Xóa mọi bộ lọc" xóa nhanh mọi điều kiện (kể cả trong trạng thái rỗng); thử với cả Cây Mẫu 4 Đời và cây nhập từ tệp, dữ liệu cây không bị thay đổi.
 - [ ] **Ngày giỗ Sổ Giỗ trong Sắp tới**: nhập một ngày giỗ trong Sổ Giỗ rồi mở màn Lịch, mục "Sắp tới" hiện thêm dòng ngày giỗ đó cùng sự kiện/ngày lễ, đúng thứ tự ngày, có nhãn "Ngày giỗ" và số ngày còn lại (hôm nay hiện "Hôm nay"); chạm dòng mở đúng Chi tiết ngày; sửa Sổ Giỗ xong quay lại Lịch thì dòng cập nhật; không tạo ngày giỗ giả khi Sổ Giỗ trống.
 - [ ] **Tạo nhắc giỗ từ hồ sơ thành viên**: mở hồ sơ một thành viên đã mất có ngày giỗ âm lịch, bấm "Tạo nhắc giỗ"; hộp kết quả báo đã tạo sự kiện "Giỗ <tên>" trong tab Sự kiện kèm ngày/tháng Âm lịch và giờ nhắc; mở tab Sự kiện thấy sự kiện lặp hằng năm âm lịch đúng ngày/tháng; bấm "Tạo nhắc giỗ" lần nữa thì báo sự kiện đã tồn tại, cập nhật không tạo trùng; sửa tên thành viên rồi bấm lại vẫn cập nhật đúng sự kiện cũ; kiểm tra lịch nhắc thật trên thiết bị.
+- [ ] **Chia sẻ ảnh lịch**: ở màn Ảnh lịch, chọn lần lượt các mẫu và tỷ lệ rồi bấm "Chia sẻ ảnh"; bảng chia sẻ Android mở ra với tệp PNG đúng ảnh đang xem và đúng kích thước tỷ lệ đã chọn; thử chia sẻ sang ứng dụng nhận ảnh và kiểm tra tệp nhận được; trên thiết bị không có ứng dụng nhận ảnh phải báo rõ và ảnh xem trước vẫn giữ nguyên.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.

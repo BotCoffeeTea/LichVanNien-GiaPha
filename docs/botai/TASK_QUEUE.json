@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "7066ba1",
+  "updated_from_commit": "8272c1b",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -37,6 +37,7 @@
     {"id": "T-31", "objective": "Add a monthly list screen for holidays, app events and Sổ Giỗ anniversaries opened from the calendar month view", "agent": "11 UI/UX Designer", "status": "done", "evidence": "41892a7; MonthObservancesTest; GioBookRepository reads local Sổ Giỗ file; CI run 53128026244"},
     {"id": "T-32", "objective": "Filter Gia phả members by multiple generations (I–XII) and birth-year range with clear-all, combined with search/living/deceased/branch filters", "agent": "11 UI/UX Designer", "status": "done", "evidence": "4c8b0d4; GiaPhaHelpersTest filter cases; CI run 53129884351"},
     {"id": "T-33", "objective": "Merge upcoming Sổ Giỗ anniversaries into the calendar Sắp tới list with date sorting, Ngày giỗ label, day countdown and day-detail navigation", "agent": "11 UI/UX Designer", "status": "done", "evidence": "f1068c1; MonthObservancesTest upcoming cases; CI run 53131890407"},
-    {"id": "T-34", "objective": "Create or update an annual lunar giỗ reminder event from a deceased member profile with real scheduling and duplicate reporting", "agent": "09 Integration Engineer", "status": "done", "evidence": "7066ba1; GiReminderEventBuilderTest; CI run 53136046486"}
+    {"id": "T-34", "objective": "Create or update an annual lunar giỗ reminder event from a deceased member profile with real scheduling and duplicate reporting", "agent": "09 Integration Engineer", "status": "done", "evidence": "7066ba1; GiReminderEventBuilderTest; CI run 53136046486"},
+    {"id": "T-35", "objective": "Share the currently displayed wallpaper as PNG through the Android share sheet with clear no-receiver feedback", "agent": "11 UI/UX Designer", "status": "done", "evidence": "8272c1b; WallpaperShareTest; CI run 53138196772"}
   ]
 }

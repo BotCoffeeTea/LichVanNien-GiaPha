@@ -28,6 +28,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Gia phả member filters | `4c8b0d4` | Multi-generation I–XII chips, birth-year range, combined search/kind/branch filters, matched count and clear-all |
 | Sổ Giỗ anniversaries in calendar Sắp tới | `f1068c1` | Upcoming lunar anniversaries merged with events and holidays, sorted by date with Ngày giỗ label and day-detail tap |
 | Giỗ reminder from member profile | `7066ba1` | Creates or updates annual lunar Sự kiện from a deceased member's lunar giỗ with real reminder scheduling and existing-event report |
+| Wallpaper PNG sharing | `8272c1b` | Shares the current preview image through the Android share sheet with FileProvider and clear no-receiver message |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53136046486 for `7066ba1` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53138196772 for `8272c1b` (recorded in `TEST_REPORT.md`).
