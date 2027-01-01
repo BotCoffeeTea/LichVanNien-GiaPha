@@ -15,6 +15,7 @@
 | 11 | 2026-12-31 | BOTAI cycle 4a: lint report summary printed in CI log; all actionable lint warnings fixed (Application instead of Context in ViewModels, Modifier parameter order, redundant SDK checks, unused bitmap removed, adaptive icon moved to `mipmap-anydpi` with monochrome layer, androidsvg moved to version catalog, `mutableFloatStateOf`) → 35 to 25 warnings, remaining are version notices | CI green run 53024508490 (`5be5d8b`) |
 | 12 | 2026-12-31 | BOTAI cycle 4b: annual lunar events no longer matched in the leap month as well as the regular month; tests for annual and one-time leap events | CI green run 53025149230 (`e78a3de`) |
 | 13 | 2026-12-31 | BOTAI cycle 4c: removed the leftover QA note ("Vùng nút lưu nằm trên bàn phím…") from the event editor bottom bar | CI green run 53025719902 (`3a87e3c`) |
+| 14 | 2026-12-31 | Daily lock-screen refresh fix: `ACTION_DATE_CHANGED` manifest receiver is not delivered on Android 8+, so a missed periodic WorkManager run left yesterday's date. Added midnight AlarmManager alarm (`WallpaperDayReceiver`, direct refresh via goAsync), shared `DailyWallpaperUpdater`, catch-up on app resume/boot, alarm cancel on disable, and `WallpaperRefreshRulesTest` | CI green run 53085905110 (`223dac7`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.

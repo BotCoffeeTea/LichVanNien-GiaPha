@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53085905110, commit `223dac7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 51s job); daily wallpaper refresh fix.
+- Run 53026280415, commit `36ad330` — PASS (4m 13s job, docs).
 - Run 53025719902, commit `3a87e3c` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 11s job).
 - Run 53025149230, commit `e78a3de` — PASS (3m 29s job).
 - Run 53024508490, commit `5be5d8b` — PASS (3m 27s job); lint warnings 35 → 25 (remaining are dependency/targetSdk upgrade notices).
@@ -23,8 +25,9 @@
   (Tết 2024 round trip, full-moon round trip, invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
-  `util.ExportUtilsTest` (print HTML title escaping), and `wallpaper.WallpaperLinesTest` (custom line
-  texts for solar/lunar dates, leap month, hours, three events, Tết countdown and line clamping).
+  `util.ExportUtilsTest` (print HTML title escaping), `wallpaper.WallpaperLinesTest` (custom line
+  texts for solar/lunar dates, leap month, hours, three events, Tết countdown and line clamping), and
+  `wallpaper.WallpaperRefreshRulesTest` (next midnight refresh instant around 00:00–00:01 and due check).
 
 ## Static analysis
 - GitHub Actions runs `:app:lintDebug`; errors fail the build, a compact summary (error/warning counts and
@@ -35,8 +38,10 @@
 - No Android instrumentation/UI tests; screen behavior, insets, permission dialogs and file pickers were
   not executed here.
 - No device measurements for startup time, memory or reminder delivery timing.
+- The midnight alarm path (`WallpaperDayReceiver`, `WallpaperManager.setBitmap` while locked/dozing) is
+  compile- and unit-checked only; it must be verified on a real device across two days.
 - `ExportUtils` printing/sharing (WebView/PrintManager interaction), SAF import/export and Tranh Phả Đồ
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53025719902 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53085905110 on a real Android 13 device and follow `docs/BACKLOG.md`.

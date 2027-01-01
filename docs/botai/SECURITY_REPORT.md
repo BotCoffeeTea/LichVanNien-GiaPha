@@ -7,7 +7,9 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
 - `FileProvider` authority `${applicationId}.fileprovider` is not exported and (after this cycle) only
   exposes `cache/exports/`; sharing uses read-grant flags.
 - `GiReminderReceiver` is `exported="false"`. Both boot receivers are exported for the protected
-  `BOOT_COMPLETED` broadcast only; they perform no privileged action from intent data.
+  `BOOT_COMPLETED` broadcast only; they perform no privileged action from intent data. `WallpaperDayReceiver`
+  is `exported="false"` and ignores intents with any other action; the exact midnight alarm is guarded by
+  `canScheduleExactAlarms()` with an inexact while-idle fallback.
 - Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`; the document title is
   HTML-escaped and the view reference is dropped once the print adapter is created.
 - Notification calls check `POST_NOTIFICATIONS` (and notification-enabled state) directly before
@@ -20,7 +22,7 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
 - Local JSON data (sổ giỗ, gia phả, ảnh đính kèm base64) is unencrypted and `allowBackup` is true.
 - Imported `MemberDetail`/`GiaPhaViews` start external `tel:`, `https://zalo.me`, and user-entered social
   URLs via `Intent`; values come from local user input only.
-- Static analysis: Android lint runs in CI on the debug variant and blocks on errors; warnings stay in the
-  uploaded report and are not triaged yet. No detekt/ktlint configured.
+- Static analysis: Android lint runs in CI on the debug variant and blocks on errors; warnings are triaged
+  and the remaining ones are dependency/targetSdk version notices (TD-10). No detekt/ktlint configured.
 
 Verdict: no blocking security issue found in the audited changes.
