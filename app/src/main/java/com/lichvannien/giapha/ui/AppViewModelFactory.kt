@@ -23,7 +23,12 @@ class AppViewModelFactory(
             ) as T
 
         modelClass.isAssignableFrom(EventsViewModel::class.java) ->
-            EventsViewModel(container.eventRepository, container.reminderScheduler, app) as T
+            EventsViewModel(
+                container.eventRepository,
+                container.reminderScheduler,
+                app,
+                container.gioBookRepository,
+            ) as T
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(container.settingsRepository, container.eventRepository, app) as T

@@ -247,6 +247,7 @@ fun AppNavHost(
                 ) { entry ->
                     val memberId = entry.arguments?.getString("memberId").orEmpty()
                     val legacyVm = rememberLegacyViewModel()
+                    val eventsVm: EventsViewModel = viewModel(viewModelStoreOwner = entry, factory = factory)
                     UpstreamDetailScreen {
                         MemberDetailScreen(
                             vm = legacyVm,
@@ -263,6 +264,15 @@ fun AppNavHost(
                                 )
                             },
                             onOpenTranh = { navController.navigate(Routes.GiaTienTranh) },
+                            onCreateGiReminder = { id, name, lunarDay, lunarMonth, onResult ->
+                                eventsVm.saveGiReminder(
+                                    memberId = id,
+                                    memberName = name,
+                                    lunarDay = lunarDay,
+                                    lunarMonth = lunarMonth,
+                                    onResult = onResult,
+                                )
+                            },
                         )
                     }
                 }

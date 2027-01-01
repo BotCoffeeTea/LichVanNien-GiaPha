@@ -53,7 +53,8 @@ fun MemberDetailScreen(
     onOpenPrayer: (String, String) -> Unit,
     onEdit: (String) -> Unit,
     onAddMember: (String?, String?) -> Unit,
-    onOpenTranh: () -> Unit
+    onOpenTranh: () -> Unit,
+    onCreateGiReminder: (String, String, Int, Int, (String) -> Unit) -> Unit
 ) {
     val context = LocalContext.current
     val tree = vm.activeTree()
@@ -72,6 +73,8 @@ fun MemberDetailScreen(
     val age = GiaPhaHelpers.ageText(member.birthYear, member.deathYear, Calendar.getInstance().get(Calendar.YEAR))
     var showDelete by remember { mutableStateOf(false) }
     var showCountdown by remember { mutableStateOf<String?>(null) }
+    var giReminderMessage by remember { mutableStateOf<String?>(null) }
+    var giReminderSaving by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         AppHeader(
@@ -190,6 +193,18 @@ fun MemberDetailScreen(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
+                OutlineButton("Tạo nhắc giỗ", modifier = Modifier.fillMaxWidth()) {
+                    val day = member.lunarDeathDay
+                    val month = member.lunarDeathMonth
+                    if (day != null && month != null && !giReminderSaving) {
+                        giReminderSaving = true
+                        onCreateGiReminder(member.id, member.fullName, day, month) { message ->
+                            giReminderSaving = false
+                            giReminderMessage = message
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
             }
 
             if (!member.isDeceased) {
@@ -242,6 +257,15 @@ fun MemberDetailScreen(
             title = { Text("Đếm Ngược Giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
             text = { Text(msg) },
             confirmButton = { TextButton(onClick = { showCountdown = null }) { Text("Đóng") } }
+        )
+    }
+
+    giReminderMessage?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { giReminderMessage = null },
+            title = { Text("Nhắc giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+            text = { Text(msg) },
+            confirmButton = { TextButton(onClick = { giReminderMessage = null }) { Text("Đóng") } }
         )
     }
 

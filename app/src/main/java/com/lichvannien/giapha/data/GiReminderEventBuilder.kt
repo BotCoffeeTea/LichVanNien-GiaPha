@@ -1,0 +1,90 @@
+package com.lichvannien.giapha.data
+
+import com.lichvannien.giapha.core.calendar.LunarCalendar
+import com.lichvannien.giapha.core.calendar.LunarDate
+import com.lichvannien.giapha.data.model.CalendarType
+import com.lichvannien.giapha.data.model.Event
+import com.lichvannien.giapha.data.model.EventKind
+import com.lichvannien.giapha.data.model.RepeatRule
+
+data class GiReminderBuildResult(
+    val event: Event,
+    val existed: Boolean,
+)
+
+/** Builds (or updates) the host Sự kiện entry that reminds the family of a member's giỗ. */
+object GiReminderEventBuilder {
+    private const val ID_PREFIX = "gi-reminder-"
+    private const val FALLBACK_HOUR = 8
+    private const val FALLBACK_MINUTE = 0
+
+    fun build(
+        memberId: String,
+        memberName: String,
+        lunarDay: Int,
+        lunarMonth: Int,
+        reminderHour: String,
+        existingEvents: List<Event>,
+        preferredLunarYear: Int,
+    ): GiReminderBuildResult? {
+        val name = memberName.trim().replace(Regex("\\s+"), " ")
+        if (name.isEmpty()) return null
+        if (lunarDay !in 1..30 || lunarMonth !in 1..12) return null
+
+        val title = "Giỗ $name"
+        val stableId = "$ID_PREFIX$memberId"
+        val existing = existingEvents.firstOrNull { it.id == stableId }
+            ?: existingEvents.firstOrNull {
+                it.calendarType == CalendarType.LUNAR &&
+                    it.title.trim().equals(title, ignoreCase = true)
+            }
+            ?: existingEvents.firstOrNull { it.title.trim().equals(title, ignoreCase = true) }
+
+        val (hour, minute) = parseReminderTime(reminderHour)
+        val lunarYear = validLunarYear(lunarDay, lunarMonth, preferredLunarYear)
+        val event = Event(
+            id = existing?.id ?: stableId,
+            title = title,
+            note = existing?.note ?: "",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            solarDate = null,
+            lunarDate = LunarDate(lunarYear, lunarMonth, lunarDay, false),
+            repeatRule = RepeatRule.ANNUAL,
+            leadDays = existing?.leadDays ?: 0,
+            reminderHour = hour,
+            reminderMinute = minute,
+            enabled = true,
+        )
+        return GiReminderBuildResult(event = event, existed = existing != null)
+    }
+
+    fun parseReminderTime(raw: String): Pair<Int, Int> {
+        val parts = raw.trim().split(":")
+        val hour = parts.getOrNull(0)?.toIntOrNull()
+        val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        if (hour == null || hour !in 0..23 || minute !in 0..59) return FALLBACK_HOUR to FALLBACK_MINUTE
+        return hour to minute
+    }
+
+    fun message(result: GiReminderBuildResult): String {
+        val event = result.event
+        val day = event.lunarDate?.day ?: 0
+        val month = event.lunarDate?.month ?: 0
+        val time = "%02d:%02d".format(event.reminderHour, event.reminderMinute)
+        return if (result.existed) {
+            "Nhắc giỗ \"${event.title}\" đã tồn tại trong tab Sự kiện; đã cập nhật ngày $day/$month Âm lịch và giờ nhắc $time, không tạo trùng."
+        } else {
+            "Đã tạo nhắc giỗ \"${event.title}\" ($day/$month Âm lịch, nhắc lúc $time) trong tab Sự kiện."
+        }
+    }
+
+    private fun validLunarYear(lunarDay: Int, lunarMonth: Int, preferredYear: Int): Int {
+        if (LunarCalendar.isValidLunarDate(lunarDay, lunarMonth, preferredYear)) return preferredYear
+        for (offset in 1..60) {
+            val candidate = preferredYear + offset
+            if (LunarCalendar.isValidLunarDate(lunarDay, lunarMonth, candidate)) return candidate
+        }
+        return preferredYear
+    }
+}
