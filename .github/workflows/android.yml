@@ -41,18 +41,25 @@ jobs:
           import pathlib
           import xml.etree.ElementTree as ET
 
+          LINE_FLOOR = 11.0
           report = pathlib.Path("app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml")
           if not report.exists():
               print("coverage: report missing")
-              raise SystemExit(0)
+              raise SystemExit(1)
           root = ET.parse(report).getroot()
+          line_percent = None
           for counter in root.findall("counter"):
               kind = counter.get("type")
               missed = int(counter.get("missed"))
               covered = int(counter.get("covered"))
               total = missed + covered
               percent = (100.0 * covered / total) if total else 0.0
+              if kind == "LINE":
+                  line_percent = percent
               print(f"coverage {kind}: {percent:.1f}% ({covered}/{total})")
+          if line_percent is None or line_percent < LINE_FLOOR:
+              print(f"coverage: LINE {line_percent} fell below the {LINE_FLOOR}% floor")
+              raise SystemExit(1)
           PY
 
       - name: Upload coverage report
