@@ -2,6 +2,7 @@
 
 ## Verified in CI
 - Run 53158826807, commit `7bcabf5` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 37s job); "Tạo nhắc" on a Sổ Giỗ entry creates or updates the annual lunar giỗ reminder.
+- Run 53159423814, docs commit `c2ef1bc` — PASS (3m 11s job); docs for the Sổ Giỗ giỗ reminder.
 - Run 53153413843, commit `8d51956` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 00s job); prayer favorites with local persistence and filter chip.
 - Run 53152986052, docs commit `b676034` — PASS (4m 45s job); docs for giỗ reminder lead choice.
 - Run 53152343568, commit `2be0d96` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 07s job); reminder lead choice when creating a giỗ reminder.
