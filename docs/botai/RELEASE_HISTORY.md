@@ -22,6 +22,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Event JSON backup and restore | `57cd4cd` | Export/import from Settings and Events with validation, confirmation and id merge |
 | Home-screen lunar widget 4×2 | `ebc74aa` | RemoteViews widget with solar/lunar date, Can Chi and nearest holiday/event; automatic refresh |
 | Lock-screen bar content options | `c9d5d9a` | Switches for lunar line, countdown and leap marker with in-app preview; saved and applied to notifications |
+| Events month filter | `b666c19` | Month filter row with picker and clear action, empty-state month message, pure filter helpers |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53115818866 for `c9d5d9a` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53121313035 for `b666c19` (recorded in `TEST_REPORT.md`).

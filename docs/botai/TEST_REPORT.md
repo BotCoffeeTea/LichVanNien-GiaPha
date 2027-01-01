@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53121313035, commit `b666c19` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 18s job); event month filter.
 - Run 53115818866, commit `c9d5d9a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 13s job); lock-screen bar options and preview.
 - Run 53114336358, commit `ebc74aa` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 29s job); 4×2 lunar widget.
 - Run 53112971776, commit `57cd4cd` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 41s job); event backup/restore.
@@ -32,7 +33,8 @@
   (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
   events in leap years matching only the regular month, one-time leap-month events matching that month,
-  annual 29/2 events matching 28/2 in other years, annual lunar day-30 events matching the day-29 fallback).
+  annual 29/2 events matching 28/2 in other years, annual lunar day-30 events matching the day-29 fallback)
+  and `EventMonthFilterTest` (no month keeps all, chosen month matches only that month, label format).
 - `core/family`: removed with the old Gia Phả feature.
 - Imported suites: `com.lichviet.offline.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
   honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, CSV round
@@ -64,4 +66,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53115818866 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53121313035 on a real Android 13 device and follow `docs/BACKLOG.md`.
