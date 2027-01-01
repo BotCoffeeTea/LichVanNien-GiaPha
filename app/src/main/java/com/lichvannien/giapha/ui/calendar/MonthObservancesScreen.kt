@@ -26,7 +26,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,12 +37,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +61,7 @@ import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.rememberToday
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -73,6 +79,9 @@ fun MonthObservancesScreen(
     var selectedMonth by remember(initialMonth) { mutableStateOf(initialMonth) }
     val today = rememberToday()
     val currentMonth = YearMonth.from(today)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val events by viewModel.events.collectAsStateWithLifecycle()
     val gioBook by viewModel.gioBook.collectAsStateWithLifecycle()
     val observances = remember(selectedMonth, events, gioBook) {
@@ -85,6 +94,7 @@ fun MonthObservancesScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             LichTopBar(
                 title = "Lễ & Giỗ trong tháng",
@@ -104,6 +114,27 @@ fun MonthObservancesScreen(
                 onThisMonth = { selectedMonth = currentMonth },
             )
             SummaryRow(observances)
+            OutlinedButton(
+                onClick = {
+                    when (MonthObservancesShare.share(context, observances)) {
+                        MonthObservancesShare.Outcome.NoReceiver -> scope.launch {
+                            snackbarHostState.showSnackbar(
+                                "Không có ứng dụng nào nhận văn bản chia sẻ trên thiết bị này.",
+                            )
+                        }
+                        MonthObservancesShare.Outcome.Failed -> scope.launch {
+                            snackbarHostState.showSnackbar(
+                                "Không thể chia sẻ danh sách trên thiết bị này.",
+                            )
+                        }
+                        MonthObservancesShare.Outcome.Opened -> Unit
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            ) {
+                Text("Chia sẻ danh sách")
+            }
+            Spacer(Modifier.height(4.dp))
             if (observances.isEmpty) {
                 EmptyMonth(onThisMonth = { selectedMonth = currentMonth })
             } else {
