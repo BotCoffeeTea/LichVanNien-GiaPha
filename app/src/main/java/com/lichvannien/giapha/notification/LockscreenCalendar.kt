@@ -18,6 +18,7 @@ import com.lichvannien.giapha.MainActivity
 import com.lichvannien.giapha.R
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.calendar.LockscreenText
+import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.calendar.UpcomingCandidate
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.SettingsRepository
@@ -188,6 +189,22 @@ object LockscreenCalendar {
                 candidates.add(UpcomingCandidate(days, 1, occurrence.holiday.name))
             }
         }
+
+        // Nearest Mùng 1 or Rằm (always within ~15 days), matching the upstream countdown choice.
+        var ram: UpcomingCandidate? = null
+        var mungMot: UpcomingCandidate? = null
+        for (offset in 0..16) {
+            val lunar = LunarCalendar.solarToLunar(today.plusDays(offset.toLong()))
+            if (lunar.day == 15 && ram == null) {
+                ram = UpcomingCandidate(offset, 3, "Rằm tháng ${lunar.month} Âm lịch")
+            }
+            if (lunar.day == 1 && mungMot == null) {
+                mungMot = UpcomingCandidate(offset, 3, "Mùng 1 tháng ${lunar.month} Âm lịch")
+            }
+            if (ram != null && mungMot != null) break
+        }
+        ram?.let(candidates::add)
+        mungMot?.let(candidates::add)
         return candidates
     }
 
