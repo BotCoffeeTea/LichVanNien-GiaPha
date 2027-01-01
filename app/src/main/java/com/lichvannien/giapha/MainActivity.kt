@@ -27,7 +27,10 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { }
+    ) {
+        // Post the lock-screen calendar bar as soon as the permission is granted.
+        (application as? LichGiaApp)?.let { refreshLockscreenCalendar(it) }
+    }
     private val storagePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
@@ -50,6 +53,7 @@ class MainActivity : ComponentActivity() {
         requestLegacyStoragePermissionIfNeeded()
 
         pendingRoute.value = routeFromIntent(intent)
+        registerUserPresentReceiver()
 
         setContent {
             val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
@@ -69,19 +73,9 @@ class MainActivity : ComponentActivity() {
         routeFromIntent(intent)?.let { pendingRoute.value = it }
     }
 
-    override fun onStart() {
-        super.onStart()
-        ContextCompat.registerReceiver(
-            this,
-            userPresentReceiver,
-            IntentFilter(Intent.ACTION_USER_PRESENT),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
-    }
-
-    override fun onStop() {
-        super.onStop()
+    override fun onDestroy() {
         runCatching { unregisterReceiver(userPresentReceiver) }
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -94,6 +88,21 @@ class MainActivity : ComponentActivity() {
 
     private fun refreshLockscreenCalendar(app: LichGiaApp) {
         app.container.scope.launch(Dispatchers.IO) { LockscreenCalendar.refreshIfEnabled(app) }
+    }
+
+    /**
+     * Registered for the activity's lifetime (not only while visible) so unlocking the phone while
+     * the app sits in the background still refreshes the lock screen.
+     */
+    private fun registerUserPresentReceiver() {
+        runCatching {
+            ContextCompat.registerReceiver(
+                this,
+                userPresentReceiver,
+                IntentFilter(Intent.ACTION_USER_PRESENT),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
     }
 
     /**
