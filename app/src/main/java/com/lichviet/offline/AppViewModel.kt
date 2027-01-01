@@ -14,6 +14,7 @@ import com.lichviet.offline.data.FamilyTree
 import com.lichviet.offline.data.GiaPhaHelpers
 import com.lichviet.offline.data.GiaPhaStore
 import com.lichviet.offline.data.Member
+import com.lichviet.offline.data.PrayerFavorites
 import com.lichviet.offline.data.Profile
 import com.lichviet.offline.reminder.ReminderScheduler
 import kotlinx.coroutines.launch
@@ -35,6 +36,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var notifyDays by mutableStateOf(listOf(7, 3, 1, 0))
     var notifyHour by mutableStateOf("06:00")
     var giaPhaStore by mutableStateOf(GiaPhaStore())
+        private set
+    var favoritePrayers by mutableStateOf(setOf<String>())
         private set
     var toastMessage by mutableStateOf<String?>(null)
 
@@ -61,6 +64,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }.getOrDefault(listOf(7, 3, 1, 0))
         } ?: listOf(7, 3, 1, 0)
         notifyHour = prefs.getString("lv_notify_days_pref_hour", "06:00") ?: "06:00"
+        favoritePrayers = PrayerFavorites.parse(prefs.getString(PrayerFavorites.PREFS_KEY, null))
         giaPhaStore = runCatching {
             val raw = fileStore.readOrMigrate(giaPhaFile, prefs.getString("lv_family_genealogy_v1", null)) {
                 prefs.edit().remove("lv_family_genealogy_v1").apply()
@@ -116,6 +120,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun saveProfile(newProfile: Profile) {
         profile = newProfile
         prefs.edit().putString("lv_profile_json", newProfile.toJson().toString()).apply()
+    }
+
+    fun togglePrayerFavorite(key: String) {
+        favoritePrayers = PrayerFavorites.toggle(favoritePrayers, key)
+        prefs.edit().putString(PrayerFavorites.PREFS_KEY, PrayerFavorites.encode(favoritePrayers)).apply()
     }
 
     fun setViewMode(mode: String) {
