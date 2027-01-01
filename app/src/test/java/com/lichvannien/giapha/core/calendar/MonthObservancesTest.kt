@@ -2,6 +2,7 @@ package com.lichvannien.giapha.core.calendar
 
 import com.lichvannien.giapha.data.model.CalendarType
 import com.lichvannien.giapha.data.model.Event
+import com.lichvannien.giapha.data.model.EventKind
 import com.lichvannien.giapha.data.model.RepeatRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,6 +98,119 @@ class MonthObservancesTest {
         )
         assertEquals(1, result.eventCount)
         assertEquals(LocalDate.of(2026, 2, 17), result.days.single().date)
+    }
+
+    @Test
+    fun build_labelsMemorialEventsAsGiAndCountsThemAsGi() {
+        val reminderId = "gi-reminder-so-gio-gt-55"
+        val event = Event(
+            id = reminderId,
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+            reminderHour = 6,
+        )
+        val result = MonthObservancesBuilder.build(
+            month = YearMonth.of(2026, 2),
+            holidays = emptyMap(),
+            events = listOf(event),
+            anniversaries = listOf(
+                AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1, reminderEventId = reminderId),
+            ),
+            giReminderHour = "06:00",
+        )
+        assertEquals(1, result.giCount)
+        assertEquals(0, result.eventCount)
+        val item = result.days.single().items.single()
+        assertEquals(ObservanceKind.GI, item.kind)
+        assertEquals("Giỗ Ông Nội", item.title)
+        assertEquals("Đúng ngày · 06:00", item.reminder)
+    }
+
+    @Test
+    fun build_keepsAnotherGiỗOfTheSameLunarDay() {
+        val reminderId = "gi-reminder-so-gio-gt-55"
+        val event = Event(
+            id = reminderId,
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val result = MonthObservancesBuilder.build(
+            month = YearMonth.of(2026, 2),
+            holidays = emptyMap(),
+            events = listOf(event),
+            anniversaries = listOf(
+                AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1, reminderEventId = reminderId),
+                AnniversaryEntry("Giỗ Bà Cụ", lunarDay = 1, lunarMonth = 1),
+            ),
+            giReminderHour = "06:00",
+        )
+        assertEquals(2, result.giCount)
+        assertEquals(listOf("Giỗ Bà Cụ", "Giỗ Ông Nội"), result.days.single().items.map { it.title }.sorted())
+    }
+
+    @Test
+    fun build_showsBookGiỗAgainWhenItsReminderIsDisabled() {
+        val reminderId = "gi-reminder-so-gio-gt-55"
+        val event = Event(
+            id = reminderId,
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+            enabled = false,
+        )
+        val result = MonthObservancesBuilder.build(
+            month = YearMonth.of(2026, 2),
+            holidays = emptyMap(),
+            events = listOf(event),
+            anniversaries = listOf(
+                AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1, reminderEventId = reminderId),
+            ),
+            giReminderHour = "06:00",
+        )
+        val item = result.days.single().items.single()
+        assertEquals(ObservanceKind.GI, item.kind)
+        assertEquals("Nhắc lúc 06:00", item.reminder)
+        assertEquals(1, result.giCount)
+        assertEquals(0, result.eventCount)
+    }
+
+    @Test
+    fun upcomingAnniversaries_skipsEntriesWhoseReminderEventExists() {
+        val reminderId = "gi-reminder-so-gio-gt-55"
+        val entries = listOf(
+            AnniversaryEntry("Giỗ Ông Nội", lunarDay = 1, lunarMonth = 1, reminderEventId = reminderId),
+            AnniversaryEntry("Giỗ Bà Cụ", lunarDay = 2, lunarMonth = 1),
+        )
+        val event = Event(
+            id = reminderId,
+            title = "Giỗ Ông Nội",
+            kind = EventKind.MEMORIAL,
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2026, 1, 1, false),
+            repeatRule = RepeatRule.ANNUAL,
+        )
+        val withReminder = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = entries,
+            from = LocalDate.of(2026, 2, 10),
+            events = listOf(event),
+        )
+        assertEquals(listOf("Giỗ Bà Cụ"), withReminder.map { it.title })
+
+        val disabled = event.copy(enabled = false)
+        val withoutReminder = MonthObservancesBuilder.upcomingAnniversaries(
+            entries = entries,
+            from = LocalDate.of(2026, 2, 10),
+            events = listOf(disabled),
+        )
+        assertEquals(listOf("Giỗ Ông Nội", "Giỗ Bà Cụ"), withoutReminder.map { it.title })
     }
 
     @Test

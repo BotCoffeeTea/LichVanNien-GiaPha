@@ -247,6 +247,49 @@ class GiReminderEventBuilderTest {
     }
 
     @Test
+    fun bookReminderEventId_matchesTheEventCreatedForABookEntry() {
+        val expected = "gi-reminder-so-gio-gt-1720"
+        assertEquals(expected, GiReminderEventBuilder.bookReminderEventId("gt-1720"))
+        assertEquals(expected, GiReminderEventBuilder.bookReminderEventId("  gt-1720  "))
+        val created = GiReminderEventBuilder.buildForBook(
+            entryId = "gt-1720",
+            entryTitle = "Giỗ Ông Nội",
+            ancestorName = null,
+            lunarDay = 15,
+            lunarMonth = 7,
+            reminderHour = "06:00",
+            existingEvents = emptyList(),
+            preferredLunarYear = 2026,
+        )!!
+        assertEquals(expected, created.event.id)
+    }
+
+    @Test
+    fun buildForBook_keepsTheExistingRemindersLeadDays() {
+        val existing = Event(
+            id = "gi-reminder-so-gio-gt-1720",
+            title = "Giỗ Ông Nội",
+            calendarType = CalendarType.LUNAR,
+            lunarDate = LunarDate(2025, 7, 15, false),
+            repeatRule = RepeatRule.ANNUAL,
+            leadDays = 3,
+        )
+        val updated = GiReminderEventBuilder.buildForBook(
+            entryId = "gt-1720",
+            entryTitle = "Giỗ Ông Nội",
+            ancestorName = null,
+            lunarDay = 15,
+            lunarMonth = 7,
+            reminderHour = "06:00",
+            existingEvents = listOf(existing),
+            preferredLunarYear = 2026,
+        )!!
+        assertTrue(updated.existed)
+        assertEquals("gi-reminder-so-gio-gt-1720", updated.event.id)
+        assertEquals(3, updated.event.leadDays)
+    }
+
+    @Test
     fun buildForBook_usesHonourNameOnceAndUpdatesTheSameEvent() {
         val created = GiReminderEventBuilder.buildForBook(
             entryId = "gt-55",

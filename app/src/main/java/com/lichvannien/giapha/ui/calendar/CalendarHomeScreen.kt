@@ -45,6 +45,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.HolidayOccurrence
+import com.lichvannien.giapha.data.model.EventKind
 import com.lichvannien.giapha.ui.components.HeritageTopBarStyle
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.SectionCard
@@ -106,11 +107,12 @@ fun CalendarHomeScreen(
     val eventDates = remember(selectedMonth, events) { viewModel.eventDatesInMonth(selectedMonth) }
     val upcoming = remember(today, events) { viewModel.upcomingEvents(4, today) }
     val upcomingHolidays = remember(today) { viewModel.upcomingHolidays(today, 3) }
-    val upcomingAnniversaries = remember(today, gioBook) { viewModel.upcomingAnniversaries(today) }
+    val upcomingAnniversaries = remember(today, gioBook, events) { viewModel.upcomingAnniversaries(today) }
     val upcomingRows = remember(today, upcoming, upcomingHolidays, upcomingAnniversaries) {
         val rows = mutableListOf<UpcomingRow>()
         upcoming.forEach { item ->
-            rows += UpcomingRow(item.date, item.event.title, "Sự kiện", false)
+            val label = if (item.event.kind == EventKind.MEMORIAL) "Ngày giỗ" else "Sự kiện"
+            rows += UpcomingRow(item.date, item.event.title, label, false)
         }
         upcomingHolidays.forEach { (date, holiday) ->
             rows += UpcomingRow(date, holiday.name, "Ngày lễ", true)

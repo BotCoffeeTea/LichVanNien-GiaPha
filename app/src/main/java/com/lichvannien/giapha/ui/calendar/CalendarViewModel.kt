@@ -11,6 +11,7 @@ import com.lichvannien.giapha.core.calendar.MonthObservancesBuilder
 import com.lichvannien.giapha.core.calendar.UpcomingAnniversary
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.GiReminderEventBuilder
 import com.lichvannien.giapha.data.GioBookData
 import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.model.Event
@@ -72,11 +73,20 @@ class CalendarViewModel(
     }
 
     fun upcomingAnniversaries(from: LocalDate = LocalDate.now()): List<UpcomingAnniversary> =
-        MonthObservancesBuilder.upcomingAnniversaries(gioEntries(), from)
+        MonthObservancesBuilder.upcomingAnniversaries(
+            entries = gioEntries(),
+            from = from,
+            events = eventRepository.events.value,
+        )
 
     private fun gioEntries(): List<AnniversaryEntry> =
         gioBookRepository.data.value.items.map {
-            AnniversaryEntry(it.title, it.lunarDay, it.lunarMonth)
+            AnniversaryEntry(
+                title = it.title,
+                lunarDay = it.lunarDay,
+                lunarMonth = it.lunarMonth,
+                reminderEventId = GiReminderEventBuilder.bookReminderEventId(it.id),
+            )
         }
 
     fun refresh() {

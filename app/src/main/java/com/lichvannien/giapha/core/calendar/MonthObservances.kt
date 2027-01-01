@@ -2,6 +2,7 @@ package com.lichvannien.giapha.core.calendar
 
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.model.Event
+import com.lichvannien.giapha.data.model.EventKind
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -42,6 +43,8 @@ data class AnniversaryEntry(
     val title: String,
     val lunarDay: Int,
     val lunarMonth: Int,
+    /** The Sự kiện id its reminder creates, so the list does not repeat a giỗ that already has one. */
+    val reminderEventId: String? = null,
 )
 
 data class UpcomingAnniversary(
@@ -74,15 +77,20 @@ object MonthObservancesBuilder {
                 val date = LocalDate.of(month.year, month.monthValue, day)
                 enabledEvents.forEach { event ->
                     if (EventSchedule.occursOn(event, date)) {
+                        val kind = if (event.kind == EventKind.MEMORIAL) ObservanceKind.GI else ObservanceKind.EVENT
                         itemsByDate.getOrPut(date) { mutableListOf() }
-                            .add(ObservanceItem(event.title, ObservanceKind.EVENT, event.reminderLabel))
+                            .add(ObservanceItem(event.title, kind, event.reminderLabel))
                     }
                 }
             }
         }
 
+        val reminderEventIds = enabledEvents.mapTo(mutableSetOf()) { it.id }
+        val visibleAnniversaries = anniversaries.filterNot { entry ->
+            entry.reminderEventId?.let { it in reminderEventIds } == true
+        }
         val reminder = giReminderHour?.trim()?.takeIf { it.isNotBlank() }?.let { "Nhắc lúc $it" }
-        anniversariesByDate(month, anniversaries).forEach { (date, list) ->
+        anniversariesByDate(month, visibleAnniversaries).forEach { (date, list) ->
             list.forEach { entry ->
                 itemsByDate.getOrPut(date) { mutableListOf() }
                     .add(
@@ -120,11 +128,16 @@ object MonthObservancesBuilder {
     fun upcomingAnniversaries(
         entries: List<AnniversaryEntry>,
         from: LocalDate,
+        events: List<Event> = emptyList(),
     ): List<UpcomingAnniversary> {
-        if (entries.isEmpty()) return emptyList()
+        val reminderEventIds = events.filter { it.enabled }.mapTo(mutableSetOf()) { it.id }
+        val visible = entries.filterNot { entry ->
+            entry.reminderEventId?.let { it in reminderEventIds } == true
+        }
+        if (visible.isEmpty()) return emptyList()
         val firstLunarYear = LunarCalendar.solarToLunar(from).year
         val years = firstLunarYear..(firstLunarYear + 2)
-        return entries.mapNotNull { entry ->
+        return visible.mapNotNull { entry ->
             if (entry.lunarDay !in 1..30 || entry.lunarMonth !in 1..12) return@mapNotNull null
             val date = years.firstNotNullOfOrNull { year ->
                 resolveAnnual(entry.lunarDay, entry.lunarMonth, year)?.takeIf { !it.isBefore(from) }

@@ -30,7 +30,7 @@ object GiReminderEventBuilder {
         preferredLunarYear: Int,
         leadDays: Int = 0,
     ): GiReminderBuildResult? = buildReminder(
-        sourceId = memberId,
+        stableId = "$ID_PREFIX$memberId",
         name = memberName.trim().replace(Regex("\\s+"), " "),
         lunarDay = lunarDay,
         lunarMonth = lunarMonth,
@@ -56,16 +56,19 @@ object GiReminderEventBuilder {
     ): GiReminderBuildResult? {
         if (entryId.isBlank()) return null
         return buildReminder(
-            sourceId = BOOK_ID_PREFIX + entryId.trim(),
+            stableId = bookReminderEventId(entryId),
             name = bookDisplayName(entryTitle, ancestorName),
             lunarDay = lunarDay,
             lunarMonth = lunarMonth,
             reminderHour = reminderHour,
             existingEvents = existingEvents,
             preferredLunarYear = preferredLunarYear,
-            leadDays = 0,
+            leadDays = null,
         )
     }
+
+    /** The Sự kiện id that a Sổ Giỗ entry's "Tạo nhắc" creates or updates; the calendar uses it to avoid repeating a giỗ. */
+    fun bookReminderEventId(entryId: String): String = "$ID_PREFIX$BOOK_ID_PREFIX${entryId.trim()}"
 
     /** The Sổ Giỗ name after "Giỗ": the honour name when recorded, else the book title without its own giỗ words. */
     fun bookDisplayName(entryTitle: String, ancestorName: String?): String {
@@ -75,20 +78,20 @@ object GiReminderEventBuilder {
     }
 
     private fun buildReminder(
-        sourceId: String,
+        stableId: String,
         name: String,
         lunarDay: Int,
         lunarMonth: Int,
         reminderHour: String,
         existingEvents: List<Event>,
         preferredLunarYear: Int,
-        leadDays: Int,
+        /** Chosen lead; null keeps the existing event's lead, defaulting to đúng ngày when there is none. */
+        leadDays: Int?,
     ): GiReminderBuildResult? {
         if (name.isEmpty()) return null
         if (lunarDay !in 1..30 || lunarMonth !in 1..12) return null
 
         val title = "Giỗ $name"
-        val stableId = "$ID_PREFIX$sourceId"
         val existing = existingEvents.firstOrNull { it.id == stableId }
             ?: existingEvents.firstOrNull {
                 it.calendarType == CalendarType.LUNAR &&
@@ -98,6 +101,7 @@ object GiReminderEventBuilder {
 
         val (hour, minute) = parseReminderTime(reminderHour)
         val lunarYear = validLunarYear(lunarDay, lunarMonth, preferredLunarYear)
+        val resolvedLeadDays = leadDays ?: existing?.leadDays ?: 0
         val event = Event(
             id = existing?.id ?: stableId,
             title = title,
@@ -107,7 +111,7 @@ object GiReminderEventBuilder {
             solarDate = null,
             lunarDate = LunarDate(lunarYear, lunarMonth, lunarDay, false),
             repeatRule = RepeatRule.ANNUAL,
-            leadDays = leadDays.coerceIn(0, MAX_LEAD_DAYS),
+            leadDays = resolvedLeadDays.coerceIn(0, MAX_LEAD_DAYS),
             reminderHour = hour,
             reminderMinute = minute,
             enabled = true,
