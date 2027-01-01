@@ -30,6 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -209,7 +213,11 @@ private fun FavoriteStar(isFavorite: Boolean, onToggle: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .clickable { onToggle() }
+            .clickable(role = Role.Button) { onToggle() }
+            .semantics(mergeDescendants = true) {
+                contentDescription = if (isFavorite) "Bỏ yêu thích" else "Yêu thích"
+                stateDescription = if (isFavorite) "Đã yêu thích" else "Chưa yêu thích"
+            }
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         Text(
