@@ -12,6 +12,7 @@ import com.lichvannien.giapha.data.model.WallpaperAspect
 import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.wallpaper.WallpaperService
+import com.lichvannien.giapha.wallpaper.WallpaperShare
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,6 +135,31 @@ class WallpaperViewModel(
                     else -> "Đã lưu ảnh."
                 },
             )
+        }
+    }
+
+    fun shareImage() {
+        val bitmap = _state.value.bitmap ?: return
+        val current = settingsRepository.settings.value
+        val template = current.wallpaperTemplate
+        val aspect = current.wallpaperAspect
+        val date = LocalDate.now()
+        viewModelScope.launch {
+            val prepared = withContext(Dispatchers.IO) {
+                WallpaperShare.prepare(app, bitmap, template, aspect, date)
+            }
+            val message = if (prepared == null) {
+                "Không thể chia sẻ ảnh lịch trên thiết bị này. Ảnh lịch vẫn được giữ nguyên."
+            } else {
+                when (WallpaperShare.open(app, prepared)) {
+                    WallpaperShare.Outcome.Opened -> "Đã mở bảng chia sẻ ảnh lịch."
+                    WallpaperShare.Outcome.NoReceiver ->
+                        "Không có ứng dụng nào nhận ảnh chia sẻ trên thiết bị này. Ảnh lịch vẫn được giữ nguyên."
+                    WallpaperShare.Outcome.Failed ->
+                        "Không thể chia sẻ ảnh lịch trên thiết bị này. Ảnh lịch vẫn được giữ nguyên."
+                }
+            }
+            _state.value = _state.value.copy(message = message)
         }
     }
 

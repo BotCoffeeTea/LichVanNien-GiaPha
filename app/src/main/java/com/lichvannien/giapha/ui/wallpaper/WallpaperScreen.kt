@@ -272,6 +272,13 @@ fun WallpaperScreen(
                     ) {
                         Text("Lưu ảnh vào thư viện")
                     }
+                    OutlinedButton(
+                        onClick = viewModel::shareImage,
+                        enabled = state.bitmap != null && !state.isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Chia sẻ ảnh")
+                    }
                 }
             }
             item {
