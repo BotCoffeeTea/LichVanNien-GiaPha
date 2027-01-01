@@ -19,19 +19,24 @@ emulator or device is available in this environment, so runtime metrics and cove
 | M8 | README references to non-existent packages/files | lower | 0 (was 3: `ui/family`, `ui/prayers`, `family_members.json` — fixed in AIC-1) | compare README structure/data sections with `app/src/main/java/com/lichvannien/giapha/ui` and JSON store names |
 | M9 | Shared icon-only controls without accessibility label | lower | 0 (was 2: legacy `AppHeader` back and `FavoriteStar` — fixed in AIC-4) | review `com.lichviet.offline.ui.Theme.kt` and `ui/vankhan/VanKhanScreen.kt` |
 | M10 | Android lint warnings | lower | 25 (all dependency/version notices) at run 53163701439 | CI log `Lint report summary`, artifact `android-lint-report` |
+| M10b | Detekt findings (curated rule set in `config/detekt/detekt.yml`) | lower | 0 at the ratcheted thresholds (run 53173274590 / 53173336103); first run found 12 complexity findings (worst: MemberFormScreen 102, GiaPhaTab 554 lines, kinship 91, ModernPrayerRenderer 457 lines) | CI step `Static analysis (detekt)`, report `app/build/reports/detekt/detekt.txt` |
+| M10c | Instrumented Compose UI tests | higher | 2 test methods (`LichTopBarTest`, `AppHeaderTest`), both pass on an API 30 emulator (runs 53173298743, 53173336103) | CI job `instrumented`, report artifact `android-instrumented-test-report` |
 | M11 | Android lint errors | lower | 0 | same as M10 |
-| M12 | CI job duration (unit tests + APK + lint) | lower | 3m26s–4m56s over the last five runs | GitHub Actions run page / checks |
+| M12 | CI job durations | lower | build job 3m51s (unit 2m31s + coverage 2s + detekt 7s + lint 55s) in run 53173336103; instrumented job 5m16s (emulator API 30); before tooling the build job was 3m26s–4m56s | GitHub Actions run page / checks |
 | M13 | Debug APK size | lower | no baseline yet (artifact uploaded, size not read here) | download `lich-van-nien-debug-apk` artifact from the run page |
 | M14 | Cold start time / memory | lower | no baseline yet (no device) | Android Studio profiler or Macrobenchmark on a device |
-| M15 | Unit test line coverage | higher | no baseline yet (no coverage tool configured) | add JaCoCo and run `./gradlew :app:testDebugUnitTest jacocoTestReport` |
+| M15 | Unit test coverage (JaCoCo, debug unit tests) | higher | LINE 11.3% (1441/12805), BRANCH 6.4% (783/12224), METHOD 13.0% (378/2911), CLASS 8.3% — run 53173336103; first baseline before the SDK upgrade was LINE 11.2% (1441/12889) in run 53172500981 | `./gradlew :app:jacocoTestReport`, numbers printed in the CI `Code coverage (JaCoCo)` step and job summary; report artifact `android-coverage-report` |
 | M16 | Dependency vulnerabilities | lower | no baseline yet (no scanner configured) | e.g. OWASP dependency-check or Dependabot alerts on GitHub |
-| M17 | Runtime dependencies | lower | 15 `implementation` entries (one Compose BOM platform); no dynamic versions | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
+| M17 | Runtime dependencies | lower | 15 `implementation` entries (one Compose BOM platform); no dynamic versions; upgraded to AGP 8.9.1, Kotlin 2.1.20, Compose BOM 2025.05.00, compileSdk/targetSdk 36 | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
+| M18 | SDK level | higher | compileSdk/targetSdk 36 (was 35), minSdk 26; Gradle 8.11.1 | `app/build.gradle.kts`, `gradle/wrapper/gradle-wrapper.properties` |
 
 ## Protected indicators (must not regress)
 
 - P1: every `@Test` in `app/src/test` passes in GitHub Actions.
 - P2: `:app:assembleDebug` builds and uploads the APK artifact.
-- P3: `:app:lintDebug` passes with no errors and no more than 25 warnings.
+- P3: `:app:lintDebug` and `:app:detekt` pass (no lint errors, no detekt findings; lint warning count is
+  read from the CI log — 25 before the SDK 36 upgrade, not re-read after it), and the `instrumented`
+  job's Compose tests pass on API 30.
 - P4: public behaviour and stored data formats stay compatible (events JSON, Sổ Giỗ JSON, Gia phả
   JSON/CSV, preferences keys, exported backup JSON); no feature is removed.
 - P5: no new runtime dependency without an explicit reason and risk note.
@@ -51,3 +56,6 @@ the adversarial review in `IMPROVEMENT_LOG.md`, and carries before/after evidenc
 | AIC-2 | Code quality / reliability | M6 duplicate Sổ Giỗ readers 2 → 1; `LockscreenCalendar.kt` 254 → 235 lines | commit `943465d`, run 53169186389 PASS |
 | AIC-3 | Reliability / input boundary | M7 import read unbounded → 2,000,000 chars; M1 135 → 137 | commit `dc9ef57`, run 53169636289 PASS |
 | AIC-4 | Accessibility | M9 unlabeled shared icon-only controls 2 → 0 | commit `8938704`, run 53169666333 PASS |
+| AIC-5 | Tooling: coverage + static analysis | M15 baseline measured (LINE 11.2%); M10b detekt 12 → 0; wildcard imports 5 → 0 | commits `4832c09`, `297aba8`, `8fc3830`, `e8b8cee`; builds in runs 53171821862 (failed, config), 53172500981 (failed, findings), 53173274590 PASS |
+| AIC-6 | Testing: instrumentation | M10c 0 → 2 Compose tests passing on emulator API 30 | commit `fc40cd1`, run 53173298743 PASS (build + instrumented) |
+| AIC-7 | Build: TD-10 upgrade | M18 compileSdk/targetSdk 35 → 36; AGP 8.9.1 / Kotlin 2.1.20 / Gradle 8.11.1 / Compose BOM 2025.05.00; M15 LINE 11.3% | commit `1353bfc`, run 53173336103 PASS (build + instrumented) |

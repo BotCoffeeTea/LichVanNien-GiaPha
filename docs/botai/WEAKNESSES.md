@@ -14,11 +14,18 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **No coverage report** (M15): no JaCoCo task configured, so line/branch coverage is unknown.
-- **No Kotlin style/static gate**: no ktlint or detekt; style rests on `kotlin.code.style=official`
-  and review. Android lint is the only analyzer.
+- **Coverage is measured but low** (M15: LINE 11.3%, BRANCH 6.4%): JaCoCo now runs in CI, but only
+  pure logic has JVM tests; Compose screens and legacy state code are untested and there is no
+  coverage threshold gate yet.
+- **Detekt is a curated gate with ratcheted thresholds**: no ktlint/formatter gate; complexity
+  thresholds sit at the current worst functions (TD-12), and style rules such as magic numbers or
+  naming are not enabled yet. Android lint remains the only manifest/resource analyzer.
+- **Instrumentation tests are smoke-level**: two Compose tests (host and legacy headers) run on an
+  API 30 emulator in CI; screen flows, permissions, pickers, widgets and notifications still rely on
+  the manual `docs/BACKLOG.md` checklist.
 - **No dependency vulnerability scan** (M16) and no Dependabot/Security policy file.
-- **No instrumentation/UI tests**: Compose screens have no automated UI checks; pure logic is tested.
+- **Compiler warnings**: `Icons.Outlined.ArrowBack`/`MenuBook` deprecations (AutoMirrored versions
+  exist) and one "Condition is always 'true'" warning in `EventsScreen` remain as warnings only.
 
 ## Accepted trade-offs
 
@@ -32,10 +39,10 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   design, instead of hiding the new date.
 - **Widget/lock-screen may still see both a Sổ Giỗ anniversary and its reminder event** as candidate
   items; only the nearest single line is displayed, so the duplicate is not visible to users.
-- **Dependency/compileSdk upgrade deferred** (TD-10, T-18): AGP 8.7.3, Kotlin 2.0.21, Compose BOM
-  2024.12.01, compileSdk/targetSdk 35; upgrading needs full regression and, for targetSdk 36, a
-  dedicated cycle. CI also shows Node 20 deprecation warnings for checkout/setup-java/upload-artifact/
-  setup-gradle (action updates not done here to avoid unrelated CI churn).
+- **Stack is upgraded but not the latest** (TD-10 closed): AGP 8.9.1, Kotlin 2.1.20, Compose BOM
+  2025.05.00, compileSdk/targetSdk 36; newer releases exist. The lint warning count after the upgrade
+  was not read from the log (lint passed with 0 errors; baseline before the upgrade was 25 version
+  notices), and CI still shows Node 20 deprecation warnings for the action versions in use.
 - **Imported suite data uses two lunar calendars** (host `core.calendar.LunarCalendar` and
   `com.lichviet.offline.data.LunarCalendar`): kept to preserve upstream behaviour; consistency on
   the same dates is covered by tests for the paths that merge them.

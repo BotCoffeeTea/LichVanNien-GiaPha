@@ -36,13 +36,18 @@ màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, 
 ./gradlew :app:testDebugUnitTest   # unit test JVM
 ./gradlew :app:assembleDebug       # APK debug
 ./gradlew :app:lintDebug           # Android lint
+./gradlew :app:detekt              # phân tích tĩnh (config/detekt/detekt.yml)
+./gradlew :app:jacocoTestReport    # độ phủ unit test (app/build/reports/jacoco)
+./gradlew :app:connectedDebugAndroidTest  # test giao diện trên emulator/máy thật
 ```
 
 APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-CI (`.github/workflows/android.yml`) chạy unit test JVM, build APK debug và Android lint, tải lên
-artifact `lich-van-nien-debug-apk` và `android-lint-report`. Danh sách kiểm tra trên thiết bị nằm ở
-`docs/BACKLOG.md`.
+CI (`.github/workflows/android.yml`) chạy trên `push` và `pull_request`: job `build` chạy unit test
+JVM, build APK debug, báo cáo độ phủ JaCoCo, detekt và Android lint (tải lên artifact
+`lich-van-nien-debug-apk`, `android-coverage-report`, `android-lint-report`); job `instrumented` chạy
+test Compose trên emulator Android API 30 và tải báo cáo `android-instrumented-test-report`. Danh sách
+kiểm tra trên thiết bị nằm ở `docs/BACKLOG.md`.
 
 ## Cấu trúc
 

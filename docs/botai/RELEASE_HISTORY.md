@@ -41,6 +41,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Giỗ name matching and reminder lead | `25a6f99` | Shared `GiTitle` key hides a book giỗ also covered by a same-name memorial reminder on that date; re-creating a Sổ Giỗ reminder keeps its existing lead days |
 | Giỗ de-duplication scoped to the date | `0baf125` | A book giỗ is hidden only when its reminder actually falls on that date, so an edited Sổ Giỗ day/month is not hidden behind a stale reminder |
 | Autonomous improvement cycles AIC-1…AIC-4 | `3b760af`, `943465d`, `dc9ef57`, `8938704` | README accuracy, shared Sổ Giỗ reader on the lock-screen bar, 2,000,000-character backup import cap with tests, TalkBack labels on the legacy back button and prayer star |
+| Tooling and platform cycles AIC-5…AIC-7 | `4832c09`, `e8b8cee`, `fc40cd1`, `1353bfc` | JaCoCo coverage report and detekt gate (0 findings at ratcheted thresholds), 2 Compose instrumentation tests on an API 30 emulator in CI, upgrade to AGP 8.9.1 / Kotlin 2.1.20 / Gradle 8.11.1 / Compose BOM 2025.05.00 / compileSdk+targetSdk 36 (TD-10 closed) |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53169666333 for `8938704` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53173336103 for `1353bfc` (recorded in `TEST_REPORT.md`).

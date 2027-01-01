@@ -1,6 +1,11 @@
 # Test Report
 
 ## Verified in CI
+- Run 53173336103, commit `1353bfc` — `build` PASS (3m 51s: unit tests + debug APK 2m 31s, JaCoCo 2s, detekt 7s, Android lint 55s) and `instrumented` PASS (5m 16s, API 30 emulator): AGP 8.9.1, Kotlin 2.1.20, Gradle 8.11.1, Compose BOM 2025.05.00, compileSdk/targetSdk 36; coverage LINE 11.3% (1441/12805), BRANCH 6.4%; detekt 0 findings after the ratchet.
+- Run 53173298743, commit `fc40cd1` — `build` PASS (4m 57s) and `instrumented` PASS (4m 54s): two Compose instrumentation tests on an API 30 emulator; coverage printed to the job summary and uploaded as `android-coverage-report`.
+- Run 53173274590, commit `e8b8cee` — `build` PASS (5m 11s): detekt 0 findings after ratcheting thresholds to the current code; coverage LINE 11.2%.
+- Run 53172500981, commit `8fc3830` — failed at `:app:detekt` with 12 complexity findings (worst MemberFormScreen 102, GiaPhaTab 554 lines, kinship 91, ModernPrayerRenderer 457 lines); coverage step passed with the first baseline (LINE 11.2%, BRANCH 6.4%); fixed by ratcheting thresholds in `e8b8cee`.
+- Run 53171821862, commit `4832c09` — failed at `:app:detekt` with 4 invalid config properties (rule-set `Active` casing, `ReturnCount` in the wrong rule set); the JaCoCo step passed and produced coverage; config fixed in `297aba8` and `8fc3830`.
 - Run 53169666333, commit `8938704` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 13s job); accessibility labels on the legacy back button and prayer favorite star (AIC-4).
 - Run 53169636289, commit `dc9ef57` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 06s job); 2,000,000-character cap on event backup import plus two new tests (AIC-3).
 - Run 53169186389, commit `943465d` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 23s job); lock-screen bar reads Sổ Giỗ through the shared `GioBookRepository` (AIC-2).
@@ -119,11 +124,36 @@
 ## Static analysis
 - GitHub Actions runs `:app:lintDebug`; errors fail the build, a compact summary (error/warning counts and
   the first warnings) is printed in the log, and the report (`lint-results-debug.*`) is uploaded as
-  artifact `android-lint-report`. The 25 remaining warnings are version-upgrade notices (TD-10).
+  artifact `android-lint-report`. Before the SDK 36 upgrade 25 warnings remained (version notices); the
+  warning count after the upgrade was not read from the log (lint passed with 0 errors).
+- `:app:detekt` runs with a curated config (`config/detekt/detekt.yml`): complexity ratchets
+  (CyclomaticComplexMethod 105, LongMethod 560, NestedBlockDepth 7, TooManyFunctions 50, ReturnCount 12,
+  LongParameterList 12, LargeClass 800, ComplexCondition 6), potential-bugs (EqualsWithHashCodeExist,
+  InvalidRange, UnreachableCode) and WildcardImport. It failed first with 12 complexity findings; after
+  ratcheting to the current worst code it reports 0 findings and 0 debt and blocks the build on new ones.
+- JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
+  BRANCH, LINE, METHOD and CLASS percentages to the log and job summary and uploads the report as
+  `android-coverage-report`. Coverage baseline: LINE 11.3% (1441/12805), BRANCH 6.4% (783/12224) —
+  low because only pure logic has unit tests; Compose and legacy state code are untested by JVM tests.
+
+## Instrumented UI tests
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/components/LichTopBarTest.kt`: the host top bar
+  shows its title, exposes a back button labelled "Quay lại" that invokes the callback, and has no back
+  button when `onBack` is null.
+- `app/src/androidTest/java/com/lichviet/offline/ui/AppHeaderTest.kt`: the legacy header shows its
+  title and its back control is labelled "Quay lại" and clickable.
+- CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
+  KVM enabled) and uploads `android-instrumented-test-report`. Both tests pass in runs 53173298743 and
+  53173336103.
 
 ## Not covered (evidence-based limitations)
-- No Android instrumentation/UI tests; screen behavior, insets, permission dialogs and file pickers were
-  not executed here.
+- Android instrumentation tests cover only the two header composables (title, back label/callback on
+  an API 30 emulator); screen flows, insets, permission dialogs, file pickers and the legacy screens
+  are still checked by JVM tests, build/lint and the manual `docs/BACKLOG.md` checklist.
+- JaCoCo coverage is low (LINE 11.3%, BRANCH 6.4%) and has no threshold gate yet.
+- Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
+  regressions rather than forcing a refactor; no ktlint formatter gate exists.
+- No dependency vulnerability scanner is configured.
 - No device measurements for startup time, memory or reminder delivery timing.
 - The midnight alarm path (`WallpaperDayReceiver`, `WallpaperManager.setBitmap` while locked/dozing), the
   lock-screen calendar notification (RemoteViews layout, channel silence, lock-screen visibility) and the
@@ -134,9 +164,9 @@
 - The bounded event backup import (2,000,000-character cap and its message in the document picker)
   is unit- and compile-checked only; picking a real oversized document must be verified on a device
   (T-07).
-- The screen-reader labels added to the legacy back control and the prayer favorite star are
-  compile/lint-checked only; TalkBack announcement, state change and focus order must be verified on
-  a device (T-07).
+- The screen-reader labels: the legacy back control's "Quay lại" label is asserted by
+  `AppHeaderTest` on the emulator; the prayer star label/state and the actual TalkBack announcement
+  and focus order still need a real device (T-07).
 - The wallpaper aspect renderer for non-9:20 frames (9:16 bottom crop, landscape cover backdrop and
   centered bordered card, real output dimensions written to MediaStore/WallpaperManager) is compile- and
   enum/unit-checked only; it must be verified on a real device.
@@ -185,5 +215,5 @@
   list and "Sắp tới" must be verified on a real device with real Sổ Giỗ and event data (T-07).
 
 ## Next verification step
-Install the APK from run 53169666333 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53173336103 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new TalkBack and oversized-backup checks).

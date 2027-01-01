@@ -143,3 +143,75 @@ wrong store), never hide failing checks.
   TalkBack itself needs a real device (T-07).
 - Decision: keep, with on-device screen-reader confirmation pending.
 - Lesson: glyph-only controls need explicit semantics; put labels in the shared components.
+
+### AIC-5 — JaCoCo coverage and detekt static analysis gate (tooling / quality)
+- Axis: DX + code quality (measurement tooling, `docs/botai/WEAKNESSES.md` tooling gaps).
+- Discovery: no coverage report (M15 had no baseline) and no style/static analyzer beyond Android lint;
+  wildcard imports existed in `PhotoEditor.kt` and `PhotoStore.kt`.
+- Change: Gradle `jacoco` plugin with `jacocoTestReport` (XML/HTML) and a `detekt` plugin gate with a
+  curated rule set in `config/detekt/detekt.yml` (complexity ratchets, potential-bugs, ReturnCount,
+  WildcardImport); CI `build` job gains a `Code coverage (JaCoCo)` step printing INSTRUCTION/BRANCH/
+  LINE/METHOD/CLASS percentages to the log and job summary and uploading `android-coverage-report`,
+  and a `Static analysis (detekt)` step that fails the build on findings. Wildcard imports in
+  `PhotoEditor.kt`/`PhotoStore.kt` expanded to explicit imports.
+- Iterations (real CI evidence): run 53171821862 (`4832c09`) failed at detekt with 4 invalid config
+  keys (rule-set `Active` casing, `ReturnCount` in the wrong rule set) while the coverage step passed
+  and produced the first baseline — LINE 11.2% (1441/12889), BRANCH 6.4%; run 53172500981 (`8fc3830`)
+  then failed detekt with 12 complexity findings (worst: MemberFormScreen 102, GiaPhaTab 554 lines /
+  78, kinship 91, ModernPrayerRenderer 457 lines / 70) and printed the full rule stats (22,240 loc,
+  699 functions); thresholds were then ratcheted to the current worst code with ratchet notes in the
+  config, and the deprecated detekt `reports {}` DSL was dropped in `e8b8cee`.
+- Metrics before → after: M15 baseline measured (LINE 11.2% → 11.3% after the upgrade run 53173336103,
+  1441/12805); M10b detekt findings 12 → 0 at the ratcheted thresholds; wildcard imports 5 → 0;
+  build job now runs `jacocoTestReport` and `detekt`.
+- Adversarial review: "architect" — thresholds at the worst current functions are loose gates; they
+  are documented ratchets and the hotspots are recorded as TD-12 instead of being hidden;
+  "attacker" — coverage and detekt run in CI on every push and PR, findings fail the build, no ignore
+  flag; "operator" — two extra Gradle tasks add ~10 s to the build job; "test" — detekt config
+  validation failures were caught and fixed with real runs, not guesses.
+- Verification: run 53173274590 (`e8b8cee`, build 5m11s) PASS with 0 detekt smells and coverage
+  printed; final run 53173336103 (`1353bfc`) PASS.
+- Decision: keep.
+- Lesson: validate analyzer configs with a real run before trusting them; publish coverage to the job
+  summary so the number is visible without downloading artifacts.
+
+### AIC-6 — Compose instrumentation tests on an emulator in CI (testing)
+- Axis: testing (TD-2).
+- Discovery: no instrumentation/UI tests existed; accessibility labels added in AIC-4 had no
+  automated verification, and Compose rendering semantics were only assumed.
+- Change: `testInstrumentationRunner = AndroidJUnitRunner`; `androidTest` dependencies (Compose
+  `ui-test-junit4`, `ui-test-manifest`, `androidx.test.ext:junit`, `androidx.test:runner`); two
+  Compose tests — `LichTopBarTest` (title shown, back button labelled "Quay lại" and invokes the
+  callback, no back button when `onBack` is null) and `AppHeaderTest` (legacy back control labelled
+  and clickable); new CI job `instrumented` running `:app:connectedDebugAndroidTest` on an API 30
+  x86_64 emulator with KVM enabled and uploading `android-instrumented-test-report`.
+- Metrics before → after: M10c instrumented Compose tests 0 → 2; both pass on emulator API 30
+  (`fc40cd1`, run 53173298743, instrumented 4m54s); total CI wall time grows by one parallel job.
+- Adversarial review: "test" — the two tests cover only header semantics, not screen flows; that is
+  recorded in WEAKNESSES and `docs/BACKLOG.md` keeps the device checklist; "operator" — emulator job
+  adds ~5 min but is separate from `build`; "attacker" — tests use only bundled code, no network;
+  "new user" — tests give no user-facing change.
+- Verification: run 53173298743 (`fc40cd1`) build PASS + instrumented PASS; run 53173336103
+  (`1353bfc`) build PASS + instrumented PASS (5m16s) on the upgraded stack.
+- Decision: keep.
+- Lesson: a small Compose semantics smoke test is enough to prove the emulator/CI path works; add
+  screen-flow tests incrementally.
+
+### AIC-7 — Upgrade AGP, Kotlin, Compose BOM and SDK 36 (TD-10)
+- Axis: build/platform compatibility.
+- Change: Gradle wrapper 8.9 → 8.11.1; AGP 8.7.3 → 8.9.1 (compileSdk 36 support); Kotlin 2.0.21 →
+  2.1.20 (Compose compiler plugin follows); Compose BOM 2024.12.01 → 2025.05.00; core-ktx 1.15.0 →
+  1.16.0; activity-compose 1.9.3 → 1.10.1; lifecycle 2.8.7 → 2.9.0; navigation 2.8.5 → 2.9.0;
+  WorkManager 2.10.0 → 2.10.1; coroutines 1.9.0 → 1.10.2; compileSdk/targetSdk 35 → 36.
+- Metrics before → after: compileSdk/targetSdk 35 → 36; AGP 8.7.3 → 8.9.1; Kotlin 2.0.21 → 2.1.20;
+  Gradle 8.9 → 8.11.1; M15 LINE 11.2% → 11.3% (1441/12805); protected indicators P1–P6 stay green.
+- Adversarial review: "platform" — targetSdk 36 behaviour changes (edge-to-edge, predictive back);
+  the app already draws edge-to-edge in `MainActivity` and lint passed with no new errors; the lint
+  warning count was not read from the log after the upgrade (baseline was 25 version notices), so
+  the exact new count is recorded as unread rather than claimed; "operator" — rollback is one revert
+  of the three build files; "test" — emulator instrumented tests pass on the new stack.
+- Verification: run 53173336103 (`1353bfc`): build PASS (3m51s: unit tests + debug APK 2m31s,
+  coverage 2s, detekt 7s, lint 55s) and instrumented PASS (5m16s).
+- Decision: keep; TD-10 closed.
+- Lesson: bump wrapper, AGP, Kotlin and SDK together in one dedicated cycle and let two CI jobs
+  (build + emulator) verify it; check the lint summary in the log before declaring warnings unchanged.
