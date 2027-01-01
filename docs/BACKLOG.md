@@ -4,12 +4,12 @@
 
 - [ ] **Sao lưu và phục hồi dữ liệu gia phả/sự kiện** (R5, R7)
   Xuất một tệp JSON qua share sheet, nhập lại có xác nhận và kiểm tra trùng id.
-- [ ] **Cắt ảnh lịch theo tỉ lệ màn hình** (R10)
-  Mẫu ảnh đã có 4 phong cách (Giấy dó, Hoàng gia, Đông Sơn, Tối giản); còn thiếu chọn tỉ lệ 9:16 / 19.5:9 / 20:9 khi xuất ảnh.
+- [x] **Cắt ảnh lịch theo tỉ lệ màn hình** (R10)
+  Đã có bộ chọn tỉ lệ 9:20 (mặc định), 9:16, 19.5:9 và 20:9 ngay trên màn Ảnh lịch kèm kích thước thật; ảnh xem trước, ảnh lưu vào thư viện và ảnh đặt màn hình khóa đều xuất đúng khung, nền và chữ không bị kéo giãn; lựa chọn được lưu lại.
 - [ ] **Nhắc giỗ từ thành viên gia phả** (R5, R7)
   Khi thành viên có ngày mất, tạo nhanh sự kiện giỗ âm lịch và chọn người được nhắc.
 - [ ] **Tìm kiếm và lọc nâng cao** (R6, R7, R9)
-  Đã có lọc thành viên theo giới/đã mất, lọc sự kiện theo trạng thái/loại, lọc văn khấn theo dịp; còn thiếu lọc thành viên theo thế hệ/năm sinh và lọc sự kiện theo tháng.
+  Đã có lọc thành viên theo giới/đã mất, lọc sự kiện theo trạng thái/loại/tháng, lọc văn khấn theo dịp; còn thiếu lọc thành viên theo thế hệ/năm sinh.
 - [x] **Widget lịch âm 4×2** (R1, R2)
   Đã có widget màn hình chính 4×2 (RemoteViews): ngày Dương lớn, thứ, ngày Âm, Can Chi ngày/tháng, lễ/sự kiện gần nhất; chạm mở app; tự cập nhật khi sang ngày mới, đổi giờ/múi giờ, khởi động lại máy, đổi dữ liệu sự kiện.
 - [ ] **Xuất cây gia phả thành ảnh/PDF** (R6)
@@ -40,5 +40,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Widget 4×2**: thêm widget từ trình chọn widget của màn hình chính, thấy ngày Dương lớn, thứ, ngày Âm, Can Chi ngày/tháng và lễ/sự kiện gần nhất; chạm mở app; đổi ngày/giờ/múi giờ hoặc sửa sự kiện thì widget cập nhật; khởi động lại máy widget vẫn đúng.
 - [ ] **Tùy chọn thanh lịch màn hình khóa**: ở mục Lịch trên màn hình khóa của màn Ảnh lịch, xem trước thanh lịch hôm nay; tắt/bật dòng Âm lịch, dòng đếm ngược, dấu (nhuận) thì bản xem trước và thông báo đang hiển thị đổi ngay; ấn đỏ Thứ/ngày Dương luôn còn; tắt app mở lại và qua ngày mới vẫn giữ lựa chọn.
 - [ ] **Lọc Sự kiện theo tháng**: ở màn Sự kiện, chip "Tháng này" chọn nhanh tháng hiện tại, chip "Chọn tháng" mở hộp chọn tháng/năm (mặc định mọi tháng), có nút xóa lọc tháng; danh sách chỉ còn sự kiện có ngày diễn ra tới trong tháng đó (kể cả lặp hằng năm); không có kết quả thì báo rõ tháng đang lọc và có nút xóa lọc; rời màn rồi quay lại thì về mọi tháng, dữ liệu sự kiện không đổi.
+- [ ] **Tỷ lệ ảnh lịch**: ở màn Ảnh lịch, chọn lần lượt 9:16, 19.5:9, 20:9 và trở lại 9:20; ngay dưới bộ chọn hiện đúng "Kích thước thật" (1080 × 1920 px, 2340 × 1080 px, 2400 × 1080 px, 1080 × 2400 px); ảnh xem trước đổi đúng khung ngang/dọc, nền và chữ không bị kéo giãn (khung ngang có nền phủ và thẻ lịch căn giữa viền đỏ); "Lưu ảnh vào thư viện" và "Đặt làm màn hình khóa" xuất đúng kích thước thật đã chọn; đóng mở lại app vẫn giữ tỷ lệ đã chọn.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.

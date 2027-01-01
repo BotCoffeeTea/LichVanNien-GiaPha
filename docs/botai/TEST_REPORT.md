@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53124478440, commit `7f5aac0` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 23s job); wallpaper aspect ratio selector.
 - Run 53121313035, commit `b666c19` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 18s job); event month filter.
 - Run 53115818866, commit `c9d5d9a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 13s job); lock-screen bar options and preview.
 - Run 53114336358, commit `ebc74aa` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 29s job); 4×2 lunar widget.
@@ -31,6 +32,8 @@
   title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest` (solar/lunar/Can Chi lines,
   leap marker, countdown formats, nearest picker, visibility options), `CalendarWidgetTextTest`
   (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker).
+- `data/model`: `WallpaperAspectTest` (default 9:20 frame 1080 × 2400, real dimensions and orientation for
+  9:16 / 19.5:9 / 20:9, size labels, fallback to the default for missing or unknown persisted values).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
   events in leap years matching only the regular month, one-time leap-month events matching that month,
   annual 29/2 events matching 28/2 in other years, annual lunar day-30 events matching the day-29 fallback)
@@ -64,6 +67,9 @@
   unit-checked only; they must be verified on a real device across two days.
 - `ExportUtils` printing/sharing (WebView/PrintManager interaction), SAF import/export and Tranh Phả Đồ
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
+- The wallpaper aspect renderer for non-9:20 frames (9:16 bottom crop, landscape cover backdrop and
+  centered bordered card, real output dimensions written to MediaStore/WallpaperManager) is compile- and
+  enum/unit-checked only; it must be verified on a real device.
 
 ## Next verification step
 Install the APK from run 53121313035 on a real Android 13 device and follow `docs/BACKLOG.md`.

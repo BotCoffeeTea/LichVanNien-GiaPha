@@ -23,6 +23,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Home-screen lunar widget 4×2 | `ebc74aa` | RemoteViews widget with solar/lunar date, Can Chi and nearest holiday/event; automatic refresh |
 | Lock-screen bar content options | `c9d5d9a` | Switches for lunar line, countdown and leap marker with in-app preview; saved and applied to notifications |
 | Events month filter | `b666c19` | Month filter row with picker and clear action, empty-state month message, pure filter helpers |
+| Wallpaper aspect ratio selector | `7f5aac0` | 9:20 default plus 9:16, 19.5:9 and 20:9 frames for preview, gallery save and lock-screen set; uniform artwork scaling, landscape backdrop with bordered card, persisted choice |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53121313035 for `b666c19` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53124478440 for `7f5aac0` (recorded in `TEST_REPORT.md`).
