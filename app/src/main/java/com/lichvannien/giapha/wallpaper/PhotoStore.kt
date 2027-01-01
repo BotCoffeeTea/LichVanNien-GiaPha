@@ -1,11 +1,18 @@
 package com.lichvannien.giapha.wallpaper
 
 import android.content.Context
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import android.util.AtomicFile
-import java.io.*
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.File
 
 data class PhotoLayout(val photo: Bitmap, val styles: Map<WallpaperLine, LineStyle>)
 
