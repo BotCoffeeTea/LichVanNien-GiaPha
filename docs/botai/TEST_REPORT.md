@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53102563320, commit `470800b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 48s job).
+- Run 53102014781, commit `8fb6362` — PASS (4m 19s job).
 - Run 53098422288, commit `4fc10fb` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 22s job); lock-screen bar refresh on giỗ edits.
 - Run 53097867579, commit `d24cdbc` — PASS (4m 32s job); lock-screen calendar bar feature.
 - Run 53085905110, commit `223dac7` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 51s job); daily wallpaper refresh fix.
@@ -49,4 +51,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53098422288 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53102563320 on a real Android 13 device and follow `docs/BACKLOG.md`.
