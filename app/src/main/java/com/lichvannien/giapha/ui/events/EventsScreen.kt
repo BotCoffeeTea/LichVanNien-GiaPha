@@ -320,7 +320,6 @@ private fun EventCard(
     val isPast = occurrence == null
     val badgeDate = occurrence ?: event.solarDate
     val lunarDate = event.lunarDate
-    val isLunar = event.calendarType == CalendarType.LUNAR && lunarDate != null
     val kindColor = when (event.kind) {
         EventKind.PERSONAL -> MaterialTheme.colorScheme.primary
         EventKind.MEMORIAL -> Warning
@@ -348,7 +347,7 @@ private fun EventCard(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         when {
-                            isLunar && lunarDate != null -> {
+                            lunarDate != null && event.calendarType == CalendarType.LUNAR -> {
                                 Text(
                                     text = "${lunarDate.day}/${lunarDate.month}",
                                     style = MaterialTheme.typography.headlineSmall,
