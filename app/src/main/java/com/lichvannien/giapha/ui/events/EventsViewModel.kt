@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lichvannien.giapha.core.calendar.LunarCalendar
 import com.lichvannien.giapha.core.events.EventSchedule
+import com.lichvannien.giapha.data.BirthdayReminderEventBuilder
 import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.GiReminderEventBuilder
 import com.lichvannien.giapha.data.GioBookRepository
@@ -104,6 +105,39 @@ class EventsViewModel(
                 LunarWidgetProvider.updateAll(app)
             }
             onResult(GiReminderEventBuilder.message(result))
+        }
+    }
+
+    /** Creates or updates the annual solar birthday event for a family member and schedules it. */
+    fun saveBirthdayReminder(
+        memberId: String,
+        memberName: String,
+        birthDay: Int,
+        birthMonth: Int,
+        birthYear: Int?,
+        onResult: (String) -> Unit,
+    ) {
+        viewModelScope.launch {
+            eventRepository.refresh()
+            val result = BirthdayReminderEventBuilder.build(
+                memberId = memberId,
+                memberName = memberName,
+                birthDay = birthDay,
+                birthMonth = birthMonth,
+                preferredYear = birthYear ?: LocalDate.now().year,
+                existingEvents = eventRepository.events.value,
+            )
+            if (result == null) {
+                onResult("Không tạo được nhắc sinh nhật: thiếu tên thành viên hoặc ngày/tháng sinh không hợp lệ.")
+                return@launch
+            }
+            val saved = eventRepository.upsert(result.event)
+            reminderScheduler.schedule(saved)
+            withContext(Dispatchers.IO) {
+                LockscreenCalendar.refreshIfEnabled(app)
+                LunarWidgetProvider.updateAll(app)
+            }
+            onResult(BirthdayReminderEventBuilder.message(result))
         }
     }
 }

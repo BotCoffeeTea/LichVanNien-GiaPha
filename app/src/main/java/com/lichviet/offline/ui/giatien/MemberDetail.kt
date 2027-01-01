@@ -54,7 +54,8 @@ fun MemberDetailScreen(
     onEdit: (String) -> Unit,
     onAddMember: (String?, String?) -> Unit,
     onOpenTranh: () -> Unit,
-    onCreateGiReminder: (String, String, Int, Int, (String) -> Unit) -> Unit
+    onCreateGiReminder: (String, String, Int, Int, (String) -> Unit) -> Unit,
+    onCreateBirthdayReminder: (String, String, Int, Int, Int?, (String) -> Unit) -> Unit
 ) {
     val context = LocalContext.current
     val tree = vm.activeTree()
@@ -75,6 +76,8 @@ fun MemberDetailScreen(
     var showCountdown by remember { mutableStateOf<String?>(null) }
     var giReminderMessage by remember { mutableStateOf<String?>(null) }
     var giReminderSaving by remember { mutableStateOf(false) }
+    var birthdayReminderMessage by remember { mutableStateOf<String?>(null) }
+    var birthdayReminderSaving by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         AppHeader(
@@ -208,6 +211,26 @@ fun MemberDetailScreen(
             }
 
             if (!member.isDeceased) {
+                val birthDayValue = member.birthDay
+                val birthMonthValue = member.birthMonth
+                if (birthDayValue != null && birthMonthValue != null) {
+                    OutlineButton("Tạo nhắc sinh nhật", modifier = Modifier.fillMaxWidth()) {
+                        if (!birthdayReminderSaving) {
+                            birthdayReminderSaving = true
+                            onCreateBirthdayReminder(
+                                member.id,
+                                member.fullName,
+                                birthDayValue,
+                                birthMonthValue,
+                                member.birthYear
+                            ) { message ->
+                                birthdayReminderSaving = false
+                                birthdayReminderMessage = message
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     if (!member.phone.isNullOrBlank()) {
                         OutlineButton("📞 Gọi Điện", modifier = Modifier.weight(1f)) {
@@ -266,6 +289,15 @@ fun MemberDetailScreen(
             title = { Text("Nhắc giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
             text = { Text(msg) },
             confirmButton = { TextButton(onClick = { giReminderMessage = null }) { Text("Đóng") } }
+        )
+    }
+
+    birthdayReminderMessage?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { birthdayReminderMessage = null },
+            title = { Text("Nhắc sinh nhật", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+            text = { Text(msg) },
+            confirmButton = { TextButton(onClick = { birthdayReminderMessage = null }) { Text("Đóng") } }
         )
     }
 

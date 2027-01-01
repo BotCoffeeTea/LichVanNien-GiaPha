@@ -273,6 +273,16 @@ fun AppNavHost(
                                     onResult = onResult,
                                 )
                             },
+                            onCreateBirthdayReminder = { id, name, birthDay, birthMonth, birthYear, onResult ->
+                                eventsVm.saveBirthdayReminder(
+                                    memberId = id,
+                                    memberName = name,
+                                    birthDay = birthDay,
+                                    birthMonth = birthMonth,
+                                    birthYear = birthYear,
+                                    onResult = onResult,
+                                )
+                            },
                         )
                     }
                 }
