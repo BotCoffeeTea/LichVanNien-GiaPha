@@ -21,6 +21,7 @@ class EventsViewModel(
 ) : ViewModel() {
     val events: StateFlow<List<Event>> = eventRepository.events
     val loaded: StateFlow<Boolean> = eventRepository.loaded
+    val backupService: EventBackupService = EventBackupService(eventRepository, app)
 
     fun event(id: String): Event? = eventRepository.find(id)
 

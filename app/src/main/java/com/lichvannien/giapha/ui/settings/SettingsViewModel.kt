@@ -3,12 +3,14 @@ package com.lichvannien.giapha.ui.settings
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.SettingsRepository
 import com.lichvannien.giapha.data.model.AppSettings
 import com.lichvannien.giapha.data.model.ThemeMode
 import com.lichvannien.giapha.data.model.WallpaperStatus
 import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.notification.LockscreenCalendar
+import com.lichvannien.giapha.ui.events.EventBackupService
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,10 +19,12 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val repository: SettingsRepository,
+    eventRepository: EventRepository,
     private val app: Application,
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = repository.settings
     val wallpaperStatus: StateFlow<WallpaperStatus> = repository.wallpaperStatus
+    val backupService: EventBackupService = EventBackupService(eventRepository, app)
     private val _workStatus = MutableStateFlow<String?>(null)
     val workStatus: StateFlow<String?> = _workStatus.asStateFlow()
 

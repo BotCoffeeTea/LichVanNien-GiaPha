@@ -22,7 +22,7 @@ class AppViewModelFactory(
             EventsViewModel(container.eventRepository, container.reminderScheduler, app) as T
 
         modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
-            SettingsViewModel(container.settingsRepository, app) as T
+            SettingsViewModel(container.settingsRepository, container.eventRepository, app) as T
 
         modelClass.isAssignableFrom(WallpaperViewModel::class.java) ->
             WallpaperViewModel(

@@ -24,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +57,7 @@ import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.rememberToday
 import com.lichvannien.giapha.ui.theme.Success
 import com.lichvannien.giapha.ui.theme.Warning
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -74,6 +78,8 @@ fun EventsScreen(
     val events by viewModel.events.collectAsStateWithLifecycle()
     val today = rememberToday()
     var filter by remember { mutableStateOf(EventFilter.UPCOMING) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val pairs = remember(events, today) {
         events.map { it to viewModel.nextOccurrence(it, today) }
@@ -92,6 +98,7 @@ fun EventsScreen(
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             LichTopBar(
                 title = "Sự kiện & Nhắc nhở",
@@ -121,6 +128,11 @@ fun EventsScreen(
                 label = { it.label },
                 onSelect = { filter = it },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            EventBackupButtons(
+                service = viewModel.backupService,
+                onMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
             )
             if (filtered.isEmpty()) {
                 EmptyState(

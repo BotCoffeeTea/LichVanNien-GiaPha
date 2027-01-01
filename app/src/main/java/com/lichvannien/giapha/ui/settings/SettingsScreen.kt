@@ -43,6 +43,7 @@ import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.events.EventBackupButtons
 import com.lichvannien.giapha.ui.theme.DarkSuccess
 import com.lichvannien.giapha.ui.theme.DarkWarning
 import com.lichvannien.giapha.ui.theme.LocalDarkTheme
@@ -288,9 +289,14 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        "Sổ Giỗ và Gia phả xuất/nhập JSON, CSV trong tab Gia phả; Sự kiện lưu cục bộ, chưa có xuất/nhập.",
+                        "Sổ Giỗ và Gia phả xuất/nhập JSON, CSV trong tab Gia phả; Sự kiện có thể xuất/nhập tệp JSON bên dưới.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    EventBackupButtons(
+                        service = viewModel.backupService,
+                        onMessage = { message -> snackMessage = message },
                     )
                 }
             }

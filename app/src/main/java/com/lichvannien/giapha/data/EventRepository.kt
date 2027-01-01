@@ -1,11 +1,7 @@
 package com.lichvannien.giapha.data
 
 import android.content.Context
-import com.lichvannien.giapha.core.calendar.LunarDate
-import com.lichvannien.giapha.data.model.CalendarType
 import com.lichvannien.giapha.data.model.Event
-import com.lichvannien.giapha.data.model.EventKind
-import com.lichvannien.giapha.data.model.RepeatRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +11,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.LocalDate
 import java.util.UUID
 
 class EventRepository(
@@ -58,6 +53,25 @@ class EventRepository(
         persist(_events.value.map { if (it.id == id) it.copy(enabled = enabled) else it })
     }
 
+    suspend fun backupPayload(): EventBackupPayload = writeMutex.withLock {
+        ensureLoadedLocked()
+        EventBackupPayload(_events.value.size, EventBackup.encode(_events.value))
+    }
+
+    suspend fun importBackup(events: List<Event>, skippedInvalid: Int): EventBackupMergeResult = writeMutex.withLock {
+        ensureLoadedLocked()
+        val result = EventBackup.merge(_events.value, events, skippedInvalid)
+        if (result.added > 0 || result.updated > 0) persist(result.events)
+        result
+    }
+
+    private suspend fun ensureLoadedLocked() {
+        if (!_loaded.value) {
+            _events.value = store.readArray().toEvents()
+            _loaded.value = true
+        }
+    }
+
     private suspend fun persist(events: List<Event>) {
         _events.value = events
         store.writeArray(JSONArray().apply { events.forEach { put(it.toJson()) } })
@@ -69,54 +83,7 @@ class EventRepository(
         }
     }
 
-    private fun Event.toJson(): JSONObject = JSONObject().apply {
-        put("id", id)
-        put("title", title)
-        put("note", note)
-        put("kind", kind.name)
-        put("calendarType", calendarType.name)
-        put("solarDate", solarDate?.toString() ?: JSONObject.NULL)
-        put("lunarDay", lunarDate?.day ?: 0)
-        put("lunarMonth", lunarDate?.month ?: 0)
-        put("lunarYear", lunarDate?.year ?: 0)
-        put("lunarLeap", lunarDate?.isLeapMonth ?: false)
-        put("repeatRule", repeatRule.name)
-        put("leadDays", leadDays)
-        put("reminderHour", reminderHour)
-        put("reminderMinute", reminderMinute)
-        put("enabled", enabled)
-    }
+    private fun Event.toJson(): JSONObject = EventBackup.eventToJson(this)
 
-    private fun JSONObject.toEvent(): Event? {
-        val id = nullableString("id") ?: return null
-        val title = nullableString("title") ?: return null
-        val lunarDay = optInt("lunarDay", 0)
-        val lunarMonth = optInt("lunarMonth", 0)
-        val lunarYear = optInt("lunarYear", 0)
-        return Event(
-            id = id,
-            title = title,
-            note = optString("note"),
-            kind = runCatching { EventKind.valueOf(optString("kind")) }.getOrDefault(EventKind.PERSONAL),
-            calendarType = runCatching { CalendarType.valueOf(optString("calendarType")) }
-                .getOrDefault(CalendarType.SOLAR),
-            solarDate = nullableString("solarDate")?.let {
-                runCatching { LocalDate.parse(it) }.getOrNull()
-            },
-            lunarDate = if (lunarDay > 0 && lunarMonth > 0 && lunarYear > 0) {
-                LunarDate(lunarYear, lunarMonth, lunarDay, optBoolean("lunarLeap", false))
-            } else {
-                null
-            },
-            repeatRule = runCatching { RepeatRule.valueOf(optString("repeatRule")) }
-                .getOrDefault(RepeatRule.ANNUAL),
-            leadDays = optInt("leadDays", 0).coerceIn(0, 365),
-            reminderHour = optInt("reminderHour", 8).coerceIn(0, 23),
-            reminderMinute = optInt("reminderMinute", 0).coerceIn(0, 59),
-            enabled = optBoolean("enabled", true),
-        )
-    }
-
-    private fun JSONObject.nullableString(key: String): String? =
-        if (!has(key) || isNull(key)) null else optString(key).takeIf { it.isNotBlank() }
+    private fun JSONObject.toEvent(): Event? = EventBackup.eventFromJson(this, strict = false)
 }
