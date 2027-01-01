@@ -127,6 +127,23 @@ class ModernPrayerRendererTest {
     }
 
     @Test
+    fun render_everyKnownPrayerProducesAFullTextWithoutRawPlaceholders() {
+        val ids = listOf(
+            "khan-dong-tho", "khan-cat-noc", "khan-nhap-trach", "khan-cuoi-hoi",
+            "khan-khai-truong", "khan-ram-mung-1", "khan-giao-thua-tet", "khan-cung-gio",
+            "khan-tien-thuong", "khan-mua-xe", "khan-ta-dat-mua-nha", "khan-xuat-hanh-nham-chuc",
+            "khan-tao-mo-ta-mo", "khan-gio-dau-dai-tuong", "khan-than-tai-tho-dia",
+            "khan-boc-bat-huong-bao-sai", "khan-cung-mu-day-thang", "khan-tat-nien-hoa-vang",
+            "khan-le-tiet-trong-nam",
+        )
+        ids.forEach { id ->
+            val text = ModernPrayerRenderer.render(prayer(id), params())
+            assertTrue("$id produced a short text", text.length > 40)
+            assertFalse("$id left a raw placeholder", text.contains("\${"))
+        }
+    }
+
+    @Test
     fun honorificName_rewritesByRoleGenderAndAuto() {
         assertEquals("Nguyễn Văn A", ModernPrayerRenderer.honorificName("Nguyễn Văn A", "auto"))
         assertTrue(
