@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53115818866, commit `c9d5d9a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 13s job); lock-screen bar options and preview.
 - Run 53114336358, commit `ebc74aa` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 29s job); 4×2 lunar widget.
 - Run 53112971776, commit `57cd4cd` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 41s job); event backup/restore.
 - Run 53110829387, commit `28c0721` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 10s job).
@@ -26,7 +27,8 @@
 
 ## JVM unit tests currently in `app/src/test`
 - `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
-  title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest`, `CalendarWidgetTextTest`
+  title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest` (solar/lunar/Can Chi lines,
+  leap marker, countdown formats, nearest picker, visibility options), `CalendarWidgetTextTest`
   (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
   events in leap years matching only the regular month, one-time leap-month events matching that month,
@@ -62,4 +64,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53114336358 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53115818866 on a real Android 13 device and follow `docs/BACKLOG.md`.

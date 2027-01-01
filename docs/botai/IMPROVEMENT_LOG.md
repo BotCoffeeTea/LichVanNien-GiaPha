@@ -25,6 +25,7 @@
 | 21 | 2026-12-31 | Corrected the Settings data card: Sổ Giỗ/Gia phả export via JSON/CSV in the Gia phả tab, while host events remain local-only (removed the stale "no backup in current source" wording) | CI green run 53110829387 (`28c0721`) |
 | 22 | 2026-12-31 | Event backup/restore: JSON export of all events (disabled included) and import with validation of ids/calendar/dates, confirmation dialog, id-based merge with added/updated/skipped report, reminder reschedule and lock-screen bar refresh after import; shared EventBackup codec/merge with unit tests | CI green run 53112971776 (`57cd4cd`) |
 | 23 | 2026-12-31 | Home-screen 4×2 lunar widget (RemoteViews only): solar day, weekday, lunar date, day/month Can Chi, nearest holiday/event, tap opens app; refreshes at midnight alarm, boot, time/timezone/date changes, package replace, app start and event edits; pure text helpers + tests | CI green run 53114336358 (`ebc74aa`) |
+| 24 | 2026-12-31 | Lock-screen calendar bar options: switches for lunar line, countdown line and leap marker persisted in settings (all on by default), in-app preview of today's bar on the wallpaper screen, live update of the posted notification, options respected by nightly refreshes; option combinations covered by tests | CI green run 53115818866 (`c9d5d9a`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.
