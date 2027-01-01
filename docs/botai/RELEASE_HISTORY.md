@@ -39,6 +39,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Giỗ reminder from a Sổ Giỗ entry | `7bcabf5` | "Tạo nhắc" on each giỗ card creates or updates the annual lunar "Giỗ <tên>" Sự kiện from the entry's day/month and Sổ Giỗ reminder hour (đúng ngày), schedules the real reminder, refreshes lock-screen bar and widget, reports created vs existing without duplicates, Sổ Giỗ untouched |
 | Calendar giỗ labels and de-duplication | `6c63450` | Memorial events listed as "Ngày giỗ" and counted as giỗ; a Sổ Giỗ giỗ is hidden from "Lễ & Giỗ trong tháng" and "Sắp tới" once its reminder event exists (by stable id) and returns when disabled |
 | Giỗ name matching and reminder lead | `25a6f99` | Shared `GiTitle` key hides a book giỗ also covered by a same-name memorial reminder on that date; re-creating a Sổ Giỗ reminder keeps its existing lead days |
+| Giỗ de-duplication scoped to the date | `0baf125` | A book giỗ is hidden only when its reminder actually falls on that date, so an edited Sổ Giỗ day/month is not hidden behind a stale reminder |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53163079227 for `25a6f99` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53163701439 for `0baf125` (recorded in `TEST_REPORT.md`).

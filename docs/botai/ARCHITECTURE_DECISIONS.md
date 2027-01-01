@@ -37,3 +37,15 @@ reschedules the repeating alarm immediately.
 Status: accepted.
 Decision: the custom/generated walls keep a reserved band for the system clock; QR/date lines, brand
 rule and lotus ornament surround it. Layout per template is measured against each artwork.
+
+## ADR-007 — Calendar shows each giỗ once, scoped to its date
+Status: accepted.
+Context: Sổ Giỗ entries and their host Sự kiện reminders (created from Sổ Giỗ or a member profile) are
+two records of the same giỗ; listing both repeated the giỗ and labelled the reminder "Sự kiện".
+Decision: memorial events (`EventKind.MEMORIAL`) are listed as "Ngày giỗ"; a Sổ Giỗ entry is hidden
+from "Lễ & Giỗ trong tháng" and "Sắp tới" only when an enabled reminder falls on that same date, matched
+by the stable reminder id (`GiReminderEventBuilder.bookReminderEventId`) or by the shared
+`GiTitle.key` name; the book row returns when the reminder is disabled or falls on another date.
+Re-creating a Sổ Giỗ reminder keeps the lead days already set on the event.
+Consequence: moving a giỗ date in Sổ Giỗ leaves the old reminder at its old date until "Tạo nhắc" is
+pressed again; both are shown meanwhile instead of hiding the new date.
