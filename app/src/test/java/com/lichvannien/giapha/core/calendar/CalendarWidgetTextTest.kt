@@ -40,6 +40,38 @@ class CalendarWidgetTextTest {
     }
 
     @Test
+    fun anniversaryCandidates_showSoGioWhenNearerThanEventsAndHolidays() {
+        val today = LocalDate.of(2026, 2, 10)
+        val gioCandidates = CalendarWidgetText.anniversaryCandidates(
+            entries = listOf(AnniversaryEntry("Giỗ Bà", lunarDay = 1, lunarMonth = 1)),
+            from = today,
+        )
+        assertEquals(7, gioCandidates.single().days)
+        assertEquals("Giỗ Bà", gioCandidates.single().title)
+        assertEquals(0, gioCandidates.single().priority)
+
+        val holidayCloser = CalendarWidgetText.nearest(
+            gioCandidates + listOf(
+                UpcomingCandidate(10, 0, "Sự kiện xa"),
+                UpcomingCandidate(5, 1, "Ngày lễ"),
+            ),
+        )
+        assertEquals("Ngày lễ", holidayCloser!!.title)
+
+        val gioCloser = CalendarWidgetText.nearest(
+            gioCandidates + listOf(
+                UpcomingCandidate(10, 0, "Sự kiện xa"),
+                UpcomingCandidate(9, 1, "Ngày lễ"),
+            ),
+        )
+        assertEquals("Giỗ Bà", gioCloser!!.title)
+        assertEquals(
+            "Còn 7 ngày: Giỗ Bà",
+            CalendarWidgetText.build(provider.dayInfo(today), gioCloser).upcomingLine,
+        )
+    }
+
+    @Test
     fun nearest_prefersSoonestThenUserEntryAndIgnoresPast() {
         val picked = CalendarWidgetText.nearest(
             listOf(

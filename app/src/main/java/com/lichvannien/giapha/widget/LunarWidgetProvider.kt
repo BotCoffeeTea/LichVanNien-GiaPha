@@ -12,11 +12,13 @@ import android.view.View
 import android.widget.RemoteViews
 import com.lichvannien.giapha.MainActivity
 import com.lichvannien.giapha.R
+import com.lichvannien.giapha.core.calendar.AnniversaryEntry
 import com.lichvannien.giapha.core.calendar.CalendarWidgetText
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.calendar.UpcomingCandidate
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.EventBackup
+import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.wallpaper.WallpaperRefreshRules
 import org.json.JSONArray
@@ -28,9 +30,9 @@ import java.time.temporal.ChronoUnit
 
 /**
  * 4×2 home-screen widget drawn with RemoteViews (no extra libraries): large solar day with
- * weekday, lunar date with day/month Can Chi and the nearest upcoming holiday or event.
- * Refreshed at the daily midnight alarm, on boot, time/timezone/date changes, package replace
- * and whenever the app's event list changes.
+ * weekday, lunar date with day/month Can Chi and the nearest upcoming holiday, event or Sổ Giỗ
+ * anniversary. Refreshed at the daily midnight alarm, on boot, time/timezone/date changes,
+ * package replace and whenever the app's event or Sổ Giỗ data changes.
  */
 class LunarWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -157,6 +159,12 @@ class LunarWidgetProvider : AppWidgetProvider() {
                 val next = EventSchedule.nextOccurrence(event, today) ?: continue
                 val days = ChronoUnit.DAYS.between(today, next).toInt()
                 if (days >= 0) candidates.add(UpcomingCandidate(days, 0, event.title))
+            }
+            val gioEntries = GioBookRepository.read(context).items.map {
+                AnniversaryEntry(it.title, it.lunarDay, it.lunarMonth)
+            }
+            if (gioEntries.isNotEmpty()) {
+                candidates.addAll(CalendarWidgetText.anniversaryCandidates(gioEntries, today))
             }
             for (occurrence in provider.upcomingHolidays(today, 12)) {
                 val days = ChronoUnit.DAYS.between(today, occurrence.date).toInt()

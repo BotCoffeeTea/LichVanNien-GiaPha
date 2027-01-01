@@ -1,5 +1,8 @@
 package com.lichvannien.giapha.core.calendar
 
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
 /** Pure builders for the 4×2 home-screen calendar widget. */
 data class CalendarWidgetTexts(
     val weekday: String,
@@ -33,4 +36,17 @@ object CalendarWidgetText {
     fun nearest(candidates: List<UpcomingCandidate>): UpcomingCandidate? = candidates
         .filter { it.days >= 0 && it.title.isNotBlank() }
         .minWithOrNull(compareBy({ it.days }, { it.priority }, { it.title }))
+
+    /** Upcoming Sổ Giỗ anniversaries as widget candidates alongside events and holidays. */
+    fun anniversaryCandidates(
+        entries: List<AnniversaryEntry>,
+        from: LocalDate,
+    ): List<UpcomingCandidate> = MonthObservancesBuilder.upcomingAnniversaries(entries, from)
+        .map { anniversary ->
+            UpcomingCandidate(
+                days = ChronoUnit.DAYS.between(from, anniversary.date).toInt(),
+                priority = 0,
+                title = anniversary.title,
+            )
+        }
 }

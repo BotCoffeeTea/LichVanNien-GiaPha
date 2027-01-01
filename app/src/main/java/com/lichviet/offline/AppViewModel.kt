@@ -93,6 +93,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (app is com.lichvannien.giapha.LichGiaApp) {
             app.container.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                 com.lichvannien.giapha.notification.LockscreenCalendar.refreshIfEnabled(app)
+                com.lichvannien.giapha.widget.LunarWidgetProvider.updateAll(app)
             }
         }
     }
