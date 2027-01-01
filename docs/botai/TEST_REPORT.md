@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53152343568, commit `2be0d96` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 07s job); reminder lead choice when creating a giỗ reminder.
+- Run 53151624491, docs commit `c577325` — PASS (2m 51s job); docs for monthly observances text sharing.
 - Run 53151088626, commit `68887bc` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 26s job); sharing the monthly Lễ & Giỗ list as text.
 - Run 53149923379, docs commit `c826aee` — PASS (3m 31s job); docs for Events and Sổ Giỗ search.
 - Run 53148854863, commit `bdbd93b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 17s job); diacritic-insensitive search for Events and Sổ Giỗ.
@@ -79,9 +81,10 @@
   upcoming picker), and `com.lichvannien.giapha.data.EventBackupTest` (id merge adds, updates, skips
   duplicate ids, keeps disabled events and fields untouched when nothing is imported) and
   `com.lichvannien.giapha.data.GiReminderEventBuilderTest` (annual lunar memorial event with requested
-  time/title/lunar date, existing event update without duplicate preserving note/lead days, stable-id
+  time/title/lunar date, existing event update without duplicate preserving note but taking the newly
+  chosen lead days, lead choices 0/1/3/7 applied with clamping for negative and >365 values, stable-id
   match after rename, valid anchor year for lunar day 30 in a short month, invalid input rejection,
-  reminder time parsing and created/existing messages) and
+  reminder time parsing and created/existing messages including the lead phrase) and
   `com.lichvannien.giapha.data.BirthdayReminderEventBuilderTest` (annual solar personal event with
   default 08:00, existing update preserving note/lead days, stable-id match after rename, leap-day
   anchor year, invalid birth date rejection and created/existing messages).
@@ -133,6 +136,9 @@
 - The "Chia sẻ danh sách" flow on "Lễ & Giỗ trong tháng" (Android chooser opening, receiving app
   handling the text, receiver query on Android 11+ and the no-receiver snackbar) is compile- and
   pure-text-unit-checked only; it must be verified on a real device (T-07).
+- The "Tạo nhắc giỗ" lead-days confirmation dialog (option rows, default selection, updating an
+  existing event's lead and the reminder alarm firing at the chosen lead) is compile- and
+  builder-unit-checked only; it must be verified on a real device (T-07).
 
 ## Next verification step
-Install the APK from run 53151088626 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53152343568 on a real Android 13 device and follow `docs/BACKLOG.md`.

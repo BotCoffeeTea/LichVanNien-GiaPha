@@ -34,6 +34,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Birthday reminder from member profile | `4791af4` | Creates or updates annual solar Sinh nhật Sự kiện from a living member's birth day/month with default 08:00 and existing-event report |
 | Diacritic-insensitive search for Events and Sổ Giỗ | `bdbd93b` | Name/note search combined with existing filters, matched counts and clear-keyword actions |
 | Share monthly Lễ & Giỗ list as text | `68887bc` | "Chia sẻ danh sách" builds plain text for the viewed month (summary, days, items, reminders) and opens Android text share sheet offline with clear no-receiver message |
+| Reminder lead choice for giỗ reminders | `2be0d96` | "Tạo nhắc giỗ" dialog offers đúng ngày / trước 1 / 3 / 7 ngày; chosen lead saved on created or updated event and used for the real reminder |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53151088626 for `68887bc` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53152343568 for `2be0d96` (recorded in `TEST_REPORT.md`).

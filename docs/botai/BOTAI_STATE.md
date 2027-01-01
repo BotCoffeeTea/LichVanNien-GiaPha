@@ -1,7 +1,7 @@
 # BOTAI State — Lịch Vạn Niên & Gia Phả Việt
 
 - Repository: `BotCoffeeTea/LichVanNien-GiaPha`, branch `design/heritage-modern`
-- Last verified code commit: `68887bc` (CI green: run 53151088626, unit tests + debug APK + Android lint). Earlier verified: `bdbd93b` (run 53148854863), `4791af4` (run 53145217961), `9075993` (run 53142679447), `52eed5d` (run 53140836304).
+- Last verified code commit: `2be0d96` (CI green: run 53152343568, unit tests + debug APK + Android lint). Earlier verified: `68887bc` (run 53151088626), `bdbd93b` (run 53148854863), `4791af4` (run 53145217961), `9075993` (run 53142679447), `52eed5d` (run 53140836304).
 - Execution mode: role-based single agent (see `AGENT_REGISTRY.json`); no parallel agents claimed.
 
 ## Current capability map
@@ -21,8 +21,8 @@
   (`com.lichviet.offline`), hosted lazily inside the Gia phả and Văn khấn tabs; member filtering now
   supports multi-generation I–XII, birth-year range, combined search/living/deceased/branch filters,
   matched count and clear-all, and member profiles can create/update an annual lunar host giỗ reminder
-  (deceased, with Sổ Giỗ reminder time) or annual solar birthday reminder (living, default 08:00) with
-  real alarm scheduling. The wallpaper screen also shares the current image (current template and
+  (deceased, with Sổ Giỗ reminder time and a chosen lead of 0, 1, 3 or 7 days, default on the day) or
+  annual solar birthday reminder (living, default 08:00) with real alarm scheduling. The wallpaper screen also shares the current image (current template and
   aspect ratio) as PNG through the Android share sheet. Search in Gia phả members, both Văn khấn
   lists, Sự kiện and Sổ Giỗ is diacritic- and case-insensitive, with matched counts and clear-keyword
   actions where applicable. The "Lễ & Giỗ trong tháng" screen also shares the currently viewed month
@@ -37,10 +37,10 @@
 - G4 Performance — PASS by design change (lazy VM; export bitmaps capped to 12 MP / 12k side); no device measurements (`PERFORMANCE_REPORT.md`).
 - G5 Reliability — daily lock-screen refresh uses a midnight AlarmManager alarm that renders the new wallpaper directly (goAsync) and updates the lock-screen calendar notification, with WorkManager as backup and catch-up on app start/resume, boot, time changes and unlock (receiver registered for the activity lifetime, like upstream); the bar counts down to the nearest event/giỗ/holiday or Mùng 1/Rằm; gi reminder reschedule + file-store read fixed; alarms inexact when exact-alarm permission is denied.
 - G6 Regression — existing unit suites plus new gi/lunar/CSV/bitmap-budget/print/wallpaper-lines/leap-event/daily-refresh-rules/lockscreen-text/month-observances-text tests pass in CI.
-- G7 CI/CD — unit tests, debug APK and Android lint (`:app:lintDebug`, text summary in log, report uploaded) succeeded on run 53151088626; lint remains at version-notice warnings only (TD-10).
+- G7 CI/CD — unit tests, debug APK and Android lint (`:app:lintDebug`, text summary in log, report uploaded) succeeded on run 53152343568; lint remains at version-notice warnings only (TD-10).
 - G8 Independent audit — limited: single-agent self-audit; no second agent exists in this environment.
 
 ## Next actions
-1. Install APK from run 53151088626 on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list, including sharing the monthly "Lễ & Giỗ trong tháng" list as text and its no-receiver message, diacritic-insensitive search on Events and Sổ Giỗ with counts/clear actions, creating/updating a birthday reminder from a living member profile (real event, no duplicate, leap-day birth, actual alarm), the widget showing Sổ Giỗ anniversaries and updating on Sổ Giỗ edits, diacritic-insensitive search in Gia phả and Văn khấn, sharing the wallpaper PNG and its no-receiver message, creating/updating a giỗ reminder from a deceased member profile, Sổ Giỗ anniversaries in "Sắp tới", the Gia phả generation/birth-year filters, the monthly holidays/events/giỗ list, the wallpaper aspect selector, the event month filter, lock-screen bar options and preview, the midnight refresh across two days and event backup/restore.
+1. Install APK from run 53152343568 on a Xiaomi/Redmi/POCO Android 13 device and run `docs/BACKLOG.md` QA list, including choosing the reminder lead (0, 1, 3, 7 days) in the "Tạo nhắc giỗ" dialog and re-creating it with a different lead (updates the same event and its reminder), sharing the monthly "Lễ & Giỗ trong tháng" list as text and its no-receiver message, diacritic-insensitive search on Events and Sổ Giỗ with counts/clear actions, creating/updating a birthday reminder from a living member profile (real event, no duplicate, leap-day birth, actual alarm), the widget showing Sổ Giỗ anniversaries and updating on Sổ Giỗ edits, diacritic-insensitive search in Gia phả and Văn khấn, sharing the wallpaper PNG and its no-receiver message, creating/updating a giỗ reminder from a deceased member profile, Sổ Giỗ anniversaries in "Sắp tới", the Gia phả generation/birth-year filters, the monthly holidays/events/giỗ list, the wallpaper aspect selector, the event month filter, lock-screen bar options and preview, the midnight refresh across two days and event backup/restore.
 2. Decide whether imported suites keep their gold/red look or are restyled to VHM.
 3. Plan a dedicated dependency/compileSdk upgrade cycle (AGP, Kotlin, Compose BOM, targetSdk 36; TD-10) and add emulator-based UI smoke tests to CI.
