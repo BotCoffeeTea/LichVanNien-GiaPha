@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53151088626, commit `68887bc` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 26s job); sharing the monthly Lễ & Giỗ list as text.
+- Run 53149923379, docs commit `c826aee` — PASS (3m 31s job); docs for Events and Sổ Giỗ search.
 - Run 53148854863, commit `bdbd93b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (4m 17s job); diacritic-insensitive search for Events and Sổ Giỗ.
 - Run 53145217961, commit `4791af4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 04s job); birthday reminder creation from member profile.
 - Run 53142679447, commit `9075993` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 50s job); Sổ Giỗ anniversaries in 4×2 widget.
@@ -47,6 +49,10 @@
   event reminder text, disabled events skipped, annual lunar event matching, empty month counts and
   giỗ day-30 fallback to day 29 in a short lunar month, upcoming Sổ Giỗ occurrences sorted with invalid
   entries skipped, today included, past occurrence rolling to next year and day-30 fallback).
+- `core/calendar`: `MonthObservancesTextTest` (shared text includes header, month title, summary
+  counts, ascending day lines with solar date/weekday/lunar date/Can Chi, item titles with type labels
+  and reminder times; empty month prints zero counts and its message with no bullet lines; leap lunar
+  month marked "nhuận" and missing reminders omitted; title format).
 - `data/model`: `WallpaperAspectTest` (default 9:20 frame 1080 × 2400, real dimensions and orientation for
   9:16 / 19.5:9 / 20:9, size labels, fallback to the default for missing or unknown persisted values).
 - `core/events`: `EventScheduleTest` (recurrence, leap/lunar rollover, reminder instants, annual lunar
@@ -124,6 +130,9 @@
 - The Events and Sổ Giỗ search fields, matched count lines and clear-keyword actions are compile- and
   helper-unit-checked only; their UI behavior and combined filters must be verified on a real device
   (T-07).
+- The "Chia sẻ danh sách" flow on "Lễ & Giỗ trong tháng" (Android chooser opening, receiving app
+  handling the text, receiver query on Android 11+ and the no-receiver snackbar) is compile- and
+  pure-text-unit-checked only; it must be verified on a real device (T-07).
 
 ## Next verification step
-Install the APK from run 53148854863 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53151088626 on a real Android 13 device and follow `docs/BACKLOG.md`.

@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "bdbd93b",
+  "updated_from_commit": "68887bc",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -42,6 +42,7 @@
     {"id": "T-36", "objective": "Make Gia phả member and Văn khấn search diacritic- and case-insensitive without changing data or filters", "agent": "11 UI/UX Designer", "status": "done", "evidence": "cd2a792; test fix ff533c2/52eed5d; VietnameseSearchTest and GiaPhaHelpersTest; CI run 53140836304"},
     {"id": "T-37", "objective": "Read Sổ Giỗ in the 4×2 widget and show the nearest giỗ with days remaining, refreshing on Sổ Giỗ changes", "agent": "11 UI/UX Designer", "status": "done", "evidence": "9075993; CalendarWidgetTextTest; GioBookRepository shared read; CI run 53142679447"},
     {"id": "T-38", "objective": "Create or update an annual solar birthday reminder event from a living member profile with default 08:00 time and duplicate reporting", "agent": "09 Integration Engineer", "status": "done", "evidence": "4791af4; BirthdayReminderEventBuilderTest; CI run 53145217961"},
-    {"id": "T-39", "objective": "Add diacritic-insensitive name/note search to Events and Sổ Giỗ with matched counts and clear-keyword actions", "agent": "11 UI/UX Designer", "status": "done", "evidence": "bdbd93b; VietnameseSearchTest matchesAny; CI run 53148854863"}
+    {"id": "T-39", "objective": "Add diacritic-insensitive name/note search to Events and Sổ Giỗ with matched counts and clear-keyword actions", "agent": "11 UI/UX Designer", "status": "done", "evidence": "bdbd93b; VietnameseSearchTest matchesAny; CI run 53148854863"},
+    {"id": "T-40", "objective": "Share the currently viewed monthly Lễ & Giỗ list as plain text through the Android share sheet with clear no-receiver feedback", "agent": "11 UI/UX Designer", "status": "done", "evidence": "68887bc; MonthObservancesTextTest; MonthObservancesShare pre-checks SEND text/plain receivers; CI run 53151088626"}
   ]
 }
