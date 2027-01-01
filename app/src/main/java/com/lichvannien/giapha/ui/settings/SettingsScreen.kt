@@ -288,7 +288,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        "Chưa có sao lưu/khôi phục trong mã nguồn hiện tại.",
+                        "Sổ Giỗ và Gia phả xuất/nhập JSON, CSV trong tab Gia phả; Sự kiện lưu cục bộ, chưa có xuất/nhập.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
