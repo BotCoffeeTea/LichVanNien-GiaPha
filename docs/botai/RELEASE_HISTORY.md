@@ -19,6 +19,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Lock-screen hardening | `8fb6362`, `470800b` | Unlock receiver lives for the activity lifetime; permission-grant refresh; Mùng 1/Rằm countdown fallback |
 | Day-rollover UI fixes | `ee2987e`, `84e578a` | `rememberToday` refresh on calendar/events, wallpaper preview by date, Chủ Nhật capitalization |
 | Event edge cases and settings copy | `da80897`, `28c0721` | occursOn aligned with clamped 29/2 and lunar day-30 fallback; accurate storage/backup text |
+| Event JSON backup and restore | `57cd4cd` | Export/import from Settings and Events with validation, confirmation and id merge |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53110829387 for `28c0721` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53112971776 for `57cd4cd` (recorded in `TEST_REPORT.md`).

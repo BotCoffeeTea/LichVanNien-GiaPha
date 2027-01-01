@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "28c0721",
+  "updated_from_commit": "57cd4cd",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -28,6 +28,7 @@
     {"id": "T-22", "objective": "Count down to the nearest Mùng 1 or Rằm when no event, giỗ or holiday is nearer", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "470800b; CI run 53102563320"},
     {"id": "T-23", "objective": "Refresh date-dependent UI (calendar, events, wallpaper preview) when the app resumes on a new day", "agent": "11 UI/UX Designer", "status": "done", "evidence": "ee2987e (rememberToday, calendar/events, Chủ Nhật formatting; run 53107849677) and 84e578a (wallpaper preview re-render; run 53108374055)"},
     {"id": "T-24", "objective": "Align occursOn with the clamped/fallback dates used by nextOccurrence for 29/2 and lunar day-30 annual events", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "da80897; EventScheduleTest edge cases; CI run 53110225609"},
-    {"id": "T-25", "objective": "Correct the Settings storage/backup description to match the app's real export capabilities", "agent": "10 Product Strategist", "status": "done", "evidence": "28c0721; CI run 53110829387"}
+    {"id": "T-25", "objective": "Correct the Settings storage/backup description to match the app's real export capabilities", "agent": "10 Product Strategist", "status": "done", "evidence": "28c0721; CI run 53110829387"},
+    {"id": "T-26", "objective": "Back up and restore events via JSON export/import with confirmation, validation and id merge", "agent": "08 Data Engineer", "status": "done", "evidence": "57cd4cd; EventBackupTest; CI run 53112971776"}
   ]
 }

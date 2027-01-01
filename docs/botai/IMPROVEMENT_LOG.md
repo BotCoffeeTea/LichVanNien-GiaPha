@@ -23,6 +23,7 @@
 | 19 | 2026-12-31 | Wallpaper preview now tracks the rendered date and re-renders when the day changes (`rememberToday` + `renderedDate` check) | CI green run 53108374055 (`84e578a`) |
 | 20 | 2026-12-31 | Event matching consistency fix: `occursOn` now uses the same clamped 29/2 date and lunar day-30→29 fallback as `nextOccurrence`, so annual events are marked in the calendar on the day their reminders fire; new tests for both edge cases | CI green run 53110225609 (`da80897`) |
 | 21 | 2026-12-31 | Corrected the Settings data card: Sổ Giỗ/Gia phả export via JSON/CSV in the Gia phả tab, while host events remain local-only (removed the stale "no backup in current source" wording) | CI green run 53110829387 (`28c0721`) |
+| 22 | 2026-12-31 | Event backup/restore: JSON export of all events (disabled included) and import with validation of ids/calendar/dates, confirmation dialog, id-based merge with added/updated/skipped report, reminder reschedule and lock-screen bar refresh after import; shared EventBackup codec/merge with unit tests | CI green run 53112971776 (`57cd4cd`) |
 
 Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
 wrong store), never hide failing checks.

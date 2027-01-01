@@ -36,5 +36,6 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Văn khấn gợi ý từ Lịch**: trong Chi tiết ngày bấm thẻ văn khấn gợi ý, xác nhận mở đúng bài sớ khấn tương ứng.
 - [ ] **Giao diện**: đổi Sáng/Tối/Theo hệ thống, khởi động lại app vẫn giữ lựa chọn; nền giấy chỉ ở chế độ Sáng.
 - [ ] **Dữ liệu**: thêm/sửa/xóa thành viên, sự kiện và khởi động lại app vẫn còn nguyên; không có dữ liệu tự bịa thêm.
+- [ ] **Sao lưu Sự kiện**: ở Cài đặt (thẻ Dữ liệu) và màn Sự kiện, Xuất sự kiện tạo tệp JSON qua trình chọn tài liệu (gồm cả sự kiện đã tắt); Nhập sự kiện kiểm tra tệp, hiện hộp xác nhận, báo rõ thêm mới/cập nhật/bỏ qua; tệp sai định dạng báo lỗi và không làm thay đổi dữ liệu hiện có.
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.

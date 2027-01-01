@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53112971776, commit `57cd4cd` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 41s job); event backup/restore.
 - Run 53110829387, commit `28c0721` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 10s job).
 - Run 53110225609, commit `da80897` — PASS (4m 30s job); occursOn edge-case fixes and tests.
 - Run 53108374055, commit `84e578a` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 19s job).
@@ -36,10 +37,11 @@
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
   `util.ExportUtilsTest` (print HTML title escaping), `wallpaper.WallpaperLinesTest` (custom line
-  texts for solar/lunar dates, leap month, hours, three events, Tết countdown and line clamping), and
-  `wallpaper.WallpaperRefreshRulesTest` (next midnight refresh instant around 00:00–00:01 and due check), and
+  texts for solar/lunar dates, leap month, hours, three events, Tết countdown and line clamping),
+  `wallpaper.WallpaperRefreshRulesTest` (next midnight refresh instant around 00:00–00:01 and due check),
   `core.calendar.LockscreenTextTest` (solar/lunar/Can Chi lines, leap month, countdown formats, nearest
-  upcoming picker).
+  upcoming picker), and `com.lichvannien.giapha.data.EventBackupTest` (id merge adds, updates, skips
+  duplicate ids, keeps disabled events and fields untouched when nothing is imported).
 
 ## Static analysis
 - GitHub Actions runs `:app:lintDebug`; errors fail the build, a compact summary (error/warning counts and
@@ -57,4 +59,4 @@
   bitmap rendering are compile-checked and partly unit-tested, not exercised on a device.
 
 ## Next verification step
-Install the APK from run 53110829387 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53112971776 on a real Android 13 device and follow `docs/BACKLOG.md`.
