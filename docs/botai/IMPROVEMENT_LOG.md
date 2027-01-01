@@ -215,3 +215,43 @@ wrong store), never hide failing checks.
 - Decision: keep; TD-10 closed.
 - Lesson: bump wrapper, AGP, Kotlin and SDK together in one dedicated cycle and let two CI jobs
   (build + emulator) verify it; check the lint summary in the log before declaring warnings unchanged.
+
+### AIC-8 — Modern prayer renderer tests and compiler warnings cleanup (testing / code quality)
+- Axis: testing + code quality (raise the low 11.3% coverage and clear build warnings).
+- Discovery: `ModernPrayerRenderer.render` (457 lines, 19 prayer branches) had no tests; the build
+  printed 4 warnings (deprecated `Icons.Outlined.ArrowBack`/`MenuBook` in `Common.kt`,
+  `HolidayDetailDialog.kt`, `DayDetailScreen.kt`, and an always-true condition in `EventsScreen.kt`).
+- Change: added `ModernPrayerRendererTest` (9 JVM tests: owner/address/region lines for đống thổ,
+  borrowing-age branch, cất nóc branch, wedding bride/groom names, giỗ honourific by role, blank
+  fill dots, unknown-id fallback, a smoke pass over all 19 known prayer ids for short text or raw
+  `${` placeholders, and `honorificName` role/gender/auto cases); switched the icons to
+  `Icons.AutoMirrored.Outlined.*` and reordered the lunar badge condition in `EventsScreen`.
+- Metrics before → after (run 53175977498): LINE 11.3% → 13.0% (1662/12804), BRANCH 6.4% → 7.0%
+  (856/12220), METHOD 13.0% → 14.6%, INSTRUCTION 8.0% → 8.9%; M1 137 → 146 tests; compiler warnings
+  4 → 0 in the build log.
+- Adversarial review: "test" — the smoke pass asserts length and absence of raw placeholders, not
+  exact prayer wording, so template wording changes stay allowed while broken interpolation or empty
+  output fails; "new user" — no UI text changes, only icons now use AutoMirrored variants (same
+  glyphs, RTL-aware); "operator" — no build config change.
+- Verification: run 53175977498 (`0b7370e`) build PASS (5m28s) and instrumented PASS (5m37s).
+- Decision: keep; the new tests also cover the largest hotspot (TD-12) before any future split.
+- Lesson: test the biggest pure function first — one file of tests moved line coverage by 1.7 points.
+
+### AIC-9 — Coverage ratchet floor and Dependabot alerts (reliability / supply chain)
+- Axis: CI guardrail + dependency security.
+- Discovery: coverage was reported but not gated, and no dependency monitoring existed (M16).
+- Change: CI `Code coverage (JaCoCo)` step now fails when LINE coverage drops below 11.0% (the
+  ratchet floor under the 13.0% measured in AIC-8) and still prints the numbers to the job summary;
+  added `.github/dependabot.yml` with weekly `gradle` and `github-actions` update checks (max 5 open
+  PRs each).
+- Metrics before → after: coverage gate none → LINE ≥ 11.0%; M16 no scanner → Dependabot configured
+  for Gradle and GitHub Actions.
+- Adversarial review: "operator" — a floor of 11.0% leaves ~2 points of headroom under the current
+  13.0% so unrelated refactors do not fail, while a regression below it breaks the build; the floor
+  should be raised as coverage grows; "security" — Dependabot alerts/PRs come from GitHub, no token or
+  secret is added; "test" — Dependabot YAML is not exercised by the build; a malformed config would
+  show in the repository's Insights → Dependency graph rather than failing CI.
+- Verification: run 53175995928 (`cdc6b49`) build PASS (5m37s, including the coverage floor check) and
+  instrumented PASS (5m18s).
+- Decision: keep.
+- Lesson: put a ratchet floor just under the measured value so coverage can only go up.

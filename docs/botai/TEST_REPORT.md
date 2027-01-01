@@ -1,6 +1,9 @@
 # Test Report
 
 ## Verified in CI
+- Run 53176863465, commit `7ae99eb` — `build` PASS (4m 40s) and `instrumented` PASS (4m 54s): smoke test over all 19 modern prayer templates (short text / raw `${` placeholders).
+- Run 53175995928, commit `cdc6b49` — `build` PASS (5m 37s, including the new LINE ≥ 11.0% coverage floor check) and `instrumented` PASS (5m 18s): coverage ratchet floor and `.github/dependabot.yml`.
+- Run 53175977498, commit `0b7370e` — `build` PASS (5m 28s) and `instrumented` PASS (5m 37s): `ModernPrayerRendererTest` (9 new tests) raises coverage to LINE 13.0% (1662/12804), BRANCH 7.0% (856/12220), METHOD 14.6%; compiler warnings cleared (AutoMirrored icons, redundant lunar condition).
 - Run 53173336103, commit `1353bfc` — `build` PASS (3m 51s: unit tests + debug APK 2m 31s, JaCoCo 2s, detekt 7s, Android lint 55s) and `instrumented` PASS (5m 16s, API 30 emulator): AGP 8.9.1, Kotlin 2.1.20, Gradle 8.11.1, Compose BOM 2025.05.00, compileSdk/targetSdk 36; coverage LINE 11.3% (1441/12805), BRANCH 6.4%; detekt 0 findings after the ratchet.
 - Run 53173298743, commit `fc40cd1` — `build` PASS (4m 57s) and `instrumented` PASS (4m 54s): two Compose instrumentation tests on an API 30 emulator; coverage printed to the job summary and uploaded as `android-coverage-report`.
 - Run 53173274590, commit `e8b8cee` — `build` PASS (5m 11s): detekt 0 findings after ratcheting thresholds to the current code; coverage LINE 11.2%.
@@ -98,6 +101,11 @@
   trip, invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
+  `com.lichviet.offline.data.ModernPrayerRendererTest` (9 tests: đống thổ owner/address/region lines
+  for Bắc/Trung/Nam, borrowing-age branch, cất nóc owner and borrower branches, wedding bride/groom
+  names, giỗ honourific by role, blank fill dots, unknown-id fallback, a smoke pass across all 19
+  modern prayer ids for short text or raw `${` placeholders, and `honorificName` role/gender/auto
+  cases),
   `util.ExportUtilsTest` (print HTML title escaping), `wallpaper.WallpaperLinesTest` (custom line
   texts for solar/lunar dates, leap month, hours, three events, Tết countdown and line clamping),
   `wallpaper.WallpaperShareTest` (PNG file name with date/template/measured size and chooser title
@@ -150,7 +158,8 @@
 - Android instrumentation tests cover only the two header composables (title, back label/callback on
   an API 30 emulator); screen flows, insets, permission dialogs, file pickers and the legacy screens
   are still checked by JVM tests, build/lint and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is low (LINE 11.3%, BRANCH 6.4%) and has no threshold gate yet.
+- JaCoCo coverage is 13.0% LINE / 7.0% BRANCH with a CI ratchet floor at 11.0% LINE; Compose and
+  legacy state code remain mostly covered only by the manual checklist and two header tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
   regressions rather than forcing a refactor; no ktlint formatter gate exists.
 - No dependency vulnerability scanner is configured.
@@ -215,5 +224,5 @@
   list and "Sắp tới" must be verified on a real device with real Sổ Giỗ and event data (T-07).
 
 ## Next verification step
-Install the APK from run 53173336103 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53176863465 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new TalkBack and oversized-backup checks).

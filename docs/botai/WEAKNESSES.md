@@ -14,18 +14,20 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured but low** (M15: LINE 11.3%, BRANCH 6.4%): JaCoCo now runs in CI, but only
-  pure logic has JVM tests; Compose screens and legacy state code are untested and there is no
-  coverage threshold gate yet.
+- **Coverage is measured and gated but still low** (M15: LINE 13.0%, BRANCH 7.0%, floor LINE
+  11.0%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
+  remain mostly untested by JVM tests.
 - **Detekt is a curated gate with ratcheted thresholds**: no ktlint/formatter gate; complexity
   thresholds sit at the current worst functions (TD-12), and style rules such as magic numbers or
   naming are not enabled yet. Android lint remains the only manifest/resource analyzer.
 - **Instrumentation tests are smoke-level**: two Compose tests (host and legacy headers) run on an
   API 30 emulator in CI; screen flows, permissions, pickers, widgets and notifications still rely on
   the manual `docs/BACKLOG.md` checklist.
-- **No dependency vulnerability scan** (M16) and no Dependabot/Security policy file.
-- **Compiler warnings**: `Icons.Outlined.ArrowBack`/`MenuBook` deprecations (AutoMirrored versions
-  exist) and one "Condition is always 'true'" warning in `EventsScreen` remain as warnings only.
+- **Dependency alerts are Dependabot-only** (M16): `.github/dependabot.yml` checks `gradle` and
+  `github-actions` weekly, but no offline vulnerability scanner runs in CI.
+- **Compiler warnings**: cleared in AIC-8 (icons moved to `Icons.AutoMirrored.Outlined.*` and the
+  redundant lunar condition removed); CI build logs still show the Node 20 action-deprecation
+  warnings from actions/checkout, setup-java, upload-artifact and setup-gradle.
 
 ## Accepted trade-offs
 

@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "1353bfc",
+  "updated_from_commit": "7ae99eb",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -56,6 +56,8 @@
     {"id": "T-50", "objective": "Add TalkBack labels and state to the legacy back button and prayer favorite star", "agent": "12 Accessibility Specialist", "status": "done", "evidence": "8938704; M9 2 -> 0; CI run 53169666333 green; TalkBack pass pending on device (T-07)"},
     {"id": "T-51", "objective": "Add JaCoCo coverage report and detekt static analysis gate to Gradle and CI", "agent": "16 DevOps Engineer", "status": "done", "evidence": "4832c09, 297aba8, 8fc3830, e8b8cee; coverage baseline LINE 11.2%, detekt 12 -> 0 findings at ratcheted thresholds; CI run 53173274590 green"},
     {"id": "T-52", "objective": "Add Compose instrumentation tests and an emulator CI job", "agent": "20 QA Engineer", "status": "done", "evidence": "fc40cd1; 2 tests (LichTopBarTest, AppHeaderTest) pass on API 30 emulator; CI run 53173298743 green (build + instrumented)"},
-    {"id": "T-53", "objective": "Upgrade AGP, Gradle, Kotlin, Compose BOM and compileSdk/targetSdk 36 (TD-10)", "agent": "16 DevOps Engineer", "status": "done", "evidence": "1353bfc; AGP 8.9.1, Kotlin 2.1.20, Gradle 8.11.1, Compose BOM 2025.05.00, SDK 36; CI run 53173336103 green (build + instrumented)"}
+    {"id": "T-53", "objective": "Upgrade AGP, Gradle, Kotlin, Compose BOM and compileSdk/targetSdk 36 (TD-10)", "agent": "16 DevOps Engineer", "status": "done", "evidence": "1353bfc; AGP 8.9.1, Kotlin 2.1.20, Gradle 8.11.1, Compose BOM 2025.05.00, SDK 36; CI run 53173336103 green (build + instrumented)"},
+    {"id": "T-54", "objective": "Add JVM tests for ModernPrayerRenderer and clear compiler warnings", "agent": "20 QA Engineer", "status": "done", "evidence": "0b7370e, 7ae99eb; 9 new tests + 19-template smoke, coverage LINE 11.3% -> 13.0%, warnings 4 -> 0; CI runs 53175977498 and 53176863465 green"},
+    {"id": "T-55", "objective": "Guard coverage with a CI ratchet floor and enable Dependabot", "agent": "16 DevOps Engineer", "status": "done", "evidence": "cdc6b49; LINE >= 11.0% floor enforced in CI, .github/dependabot.yml for gradle + github-actions; CI run 53175995928 green"}
   ]
 }

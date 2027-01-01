@@ -9,8 +9,8 @@ emulator or device is available in this environment, so runtime metrics and cove
 
 | # | Indicator | Direction | Baseline | How to reproduce |
 |---|---|---|---|---|
-| M1 | JVM unit test methods (`@Test`) | higher | 137 in 25 files | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
-| M2 | Test Kotlin files | higher | 25 | `find app/src/test -name '*.kt' \| wc -l` |
+| M1 | JVM unit test methods (`@Test`) | higher | 146 in 26 files | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
+| M2 | Test Kotlin files | higher | 26 | `find app/src/test -name '*.kt' \| wc -l` |
 | M3 | Main Kotlin source files | context | 99 | `find app/src/main -name '*.kt' \| wc -l` |
 | M4 | Files over the 800-line convention | lower | 0 (largest `SoGioTab.kt`, 774 lines) | `wc -l $(find app/src/main -name '*.kt') \| sort -n \| tail` |
 | M5 | TODO/FIXME/XXX/HACK markers in Kotlin sources | lower | 0 | `grep -rnE '\b(TODO\|FIXME\|XXX\|HACK)\b' app/src/main --include='*.kt'` |
@@ -25,8 +25,8 @@ emulator or device is available in this environment, so runtime metrics and cove
 | M12 | CI job durations | lower | build job 3m51s (unit 2m31s + coverage 2s + detekt 7s + lint 55s) in run 53173336103; instrumented job 5m16s (emulator API 30); before tooling the build job was 3m26s–4m56s | GitHub Actions run page / checks |
 | M13 | Debug APK size | lower | no baseline yet (artifact uploaded, size not read here) | download `lich-van-nien-debug-apk` artifact from the run page |
 | M14 | Cold start time / memory | lower | no baseline yet (no device) | Android Studio profiler or Macrobenchmark on a device |
-| M15 | Unit test coverage (JaCoCo, debug unit tests) | higher | LINE 11.3% (1441/12805), BRANCH 6.4% (783/12224), METHOD 13.0% (378/2911), CLASS 8.3% — run 53173336103; first baseline before the SDK upgrade was LINE 11.2% (1441/12889) in run 53172500981 | `./gradlew :app:jacocoTestReport`, numbers printed in the CI `Code coverage (JaCoCo)` step and job summary; report artifact `android-coverage-report` |
-| M16 | Dependency vulnerabilities | lower | no baseline yet (no scanner configured) | e.g. OWASP dependency-check or Dependabot alerts on GitHub |
+| M15 | Unit test coverage (JaCoCo, debug unit tests) | higher | LINE 13.0% (1662/12804), BRANCH 7.0% (856/12220), METHOD 14.6% (424/2911), CLASS 8.8% — run 53175977498; **ratchet floor in CI: LINE ≥ 11.0%**; earlier baselines: LINE 11.3% (`1353bfc`), 11.2% (`8fc3830`) | `./gradlew :app:jacocoTestReport`, numbers printed in the CI `Code coverage (JaCoCo)` step and job summary; report artifact `android-coverage-report` |
+| M16 | Dependency vulnerabilities | lower | no offline scanner; Dependabot configured (weekly `gradle` and `github-actions` checks, max 5 PRs each) in `.github/dependabot.yml` | GitHub Insights → Dependency graph / Dependabot alerts |
 | M17 | Runtime dependencies | lower | 15 `implementation` entries (one Compose BOM platform); no dynamic versions; upgraded to AGP 8.9.1, Kotlin 2.1.20, Compose BOM 2025.05.00, compileSdk/targetSdk 36 | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
 | M18 | SDK level | higher | compileSdk/targetSdk 36 (was 35), minSdk 26; Gradle 8.11.1 | `app/build.gradle.kts`, `gradle/wrapper/gradle-wrapper.properties` |
 
@@ -59,3 +59,5 @@ the adversarial review in `IMPROVEMENT_LOG.md`, and carries before/after evidenc
 | AIC-5 | Tooling: coverage + static analysis | M15 baseline measured (LINE 11.2%); M10b detekt 12 → 0; wildcard imports 5 → 0 | commits `4832c09`, `297aba8`, `8fc3830`, `e8b8cee`; builds in runs 53171821862 (failed, config), 53172500981 (failed, findings), 53173274590 PASS |
 | AIC-6 | Testing: instrumentation | M10c 0 → 2 Compose tests passing on emulator API 30 | commit `fc40cd1`, run 53173298743 PASS (build + instrumented) |
 | AIC-7 | Build: TD-10 upgrade | M18 compileSdk/targetSdk 35 → 36; AGP 8.9.1 / Kotlin 2.1.20 / Gradle 8.11.1 / Compose BOM 2025.05.00; M15 LINE 11.3% | commit `1353bfc`, run 53173336103 PASS (build + instrumented) |
+| AIC-8 | Testing: prayer renderer + warnings | M15 LINE 11.3% → 13.0% (BRANCH 6.4% → 7.0%); M1 137 → 146; compiler warnings 4 → 0 | commits `0b7370e`, `7ae99eb`, runs 53175977498 and 53176863465 PASS (build + instrumented) |
+| AIC-9 | CI/security guardrails | coverage ratchet floor LINE ≥ 11.0%; M16 Dependabot configured for Gradle + Actions | commit `cdc6b49`, run 53175995928 PASS (build + instrumented) |
