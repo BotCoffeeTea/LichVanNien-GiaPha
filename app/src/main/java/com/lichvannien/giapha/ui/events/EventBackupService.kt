@@ -9,6 +9,7 @@ import com.lichvannien.giapha.data.EventBackupPayload
 import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.notification.LockscreenCalendar
+import com.lichvannien.giapha.widget.LunarWidgetProvider
 
 /** Shared backup/import logic used from both the Events screen and Settings. */
 class EventBackupService(
@@ -25,6 +26,7 @@ class EventBackupService(
             val host = app as? LichGiaApp ?: return result
             host.container.reminderScheduler.rescheduleAll()
             LockscreenCalendar.refreshIfEnabled(app)
+            LunarWidgetProvider.updateAll(app)
         }
         return result
     }

@@ -4,6 +4,7 @@ import android.app.Application
 import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.notification.NotificationChannels
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
+import com.lichvannien.giapha.widget.LunarWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -16,6 +17,7 @@ class LichGiaApp : Application() {
         container = AppContainer(this)
         NotificationChannels.create(this)
         scheduleDailyIfNeeded()
+        LunarWidgetProvider.refreshAll(this)
     }
 
     private fun scheduleDailyIfNeeded() {

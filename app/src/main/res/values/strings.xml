@@ -5,4 +5,5 @@
     <string name="channel_events_description">Nhắc giỗ, sinh nhật và sự kiện cá nhân</string>
     <string name="channel_wallpaper_name">Ảnh lịch màn hình khóa</string>
     <string name="channel_wallpaper_description">Thông báo khi ảnh lịch được cập nhật</string>
+    <string name="widget_lunar_description">Lịch âm 4×2: ngày Dương, ngày Âm, Can Chi và lễ/sự kiện gần nhất</string>
 </resources>

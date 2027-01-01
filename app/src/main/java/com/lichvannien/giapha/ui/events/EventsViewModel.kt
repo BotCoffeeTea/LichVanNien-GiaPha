@@ -8,6 +8,7 @@ import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.model.Event
 import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.notification.ReminderScheduler
+import com.lichvannien.giapha.widget.LunarWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -32,7 +33,10 @@ class EventsViewModel(
         viewModelScope.launch {
             val saved = eventRepository.upsert(event)
             reminderScheduler.schedule(saved)
-            withContext(Dispatchers.IO) { LockscreenCalendar.refreshIfEnabled(app) }
+            withContext(Dispatchers.IO) {
+                LockscreenCalendar.refreshIfEnabled(app)
+                LunarWidgetProvider.updateAll(app)
+            }
             onDone()
         }
     }
@@ -41,7 +45,10 @@ class EventsViewModel(
         viewModelScope.launch {
             eventRepository.delete(id)
             reminderScheduler.cancel(id)
-            withContext(Dispatchers.IO) { LockscreenCalendar.refreshIfEnabled(app) }
+            withContext(Dispatchers.IO) {
+                LockscreenCalendar.refreshIfEnabled(app)
+                LunarWidgetProvider.updateAll(app)
+            }
             onDone()
         }
     }
@@ -51,7 +58,10 @@ class EventsViewModel(
             eventRepository.setEnabled(event.id, enabled)
             if (enabled) reminderScheduler.schedule(event.copy(enabled = true))
             else reminderScheduler.cancel(event.id)
-            withContext(Dispatchers.IO) { LockscreenCalendar.refreshIfEnabled(app) }
+            withContext(Dispatchers.IO) {
+                LockscreenCalendar.refreshIfEnabled(app)
+                LunarWidgetProvider.updateAll(app)
+            }
         }
     }
 
