@@ -3,6 +3,7 @@ package com.lichvannien.giapha.data
 import android.content.Context
 import com.lichvannien.giapha.data.model.AppSettings
 import com.lichvannien.giapha.data.model.ThemeMode
+import com.lichvannien.giapha.data.model.WallpaperAspect
 import com.lichvannien.giapha.data.model.WallpaperStatus
 import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.wallpaper.DailyWallpaperWorker
@@ -32,6 +33,11 @@ class SettingsRepository(context: Context) {
     fun setWallpaperTemplate(template: WallpaperTemplate) {
         prefs.edit().putString(KEY_TEMPLATE, template.name).apply()
         _settings.value = _settings.value.copy(wallpaperTemplate = template)
+    }
+
+    fun setWallpaperAspect(aspect: WallpaperAspect) {
+        prefs.edit().putString(KEY_ASPECT, aspect.name).apply()
+        _settings.value = _settings.value.copy(wallpaperAspect = aspect)
     }
 
     fun setLockscreenCalendar(enabled: Boolean) {
@@ -64,6 +70,7 @@ class SettingsRepository(context: Context) {
         wallpaperTemplate = runCatching {
             WallpaperTemplate.valueOf(prefs.getString(KEY_TEMPLATE, null).orEmpty())
         }.getOrDefault(WallpaperTemplate.GIAY_DO),
+        wallpaperAspect = WallpaperAspect.fromName(prefs.getString(KEY_ASPECT, null)),
         lockscreenCalendar = prefs.getBoolean(KEY_LOCKSCREEN_CALENDAR, false),
         lockscreenShowLunar = prefs.getBoolean(KEY_LOCKSCREEN_SHOW_LUNAR, true),
         lockscreenShowCountdown = prefs.getBoolean(KEY_LOCKSCREEN_SHOW_COUNTDOWN, true),
@@ -80,6 +87,7 @@ class SettingsRepository(context: Context) {
         const val KEY_AUTO_WALLPAPER = "auto_wallpaper"
         const val KEY_THEME = "theme_mode"
         const val KEY_TEMPLATE = "wallpaper_template"
+        const val KEY_ASPECT = "wallpaper_aspect"
         const val KEY_LOCKSCREEN_CALENDAR = "lockscreen_calendar"
         const val KEY_LOCKSCREEN_SHOW_LUNAR = "lockscreen_show_lunar"
         const val KEY_LOCKSCREEN_SHOW_COUNTDOWN = "lockscreen_show_countdown"

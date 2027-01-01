@@ -8,6 +8,7 @@ import com.lichvannien.giapha.data.EventRepository
 import com.lichvannien.giapha.data.SettingsRepository
 import com.lichvannien.giapha.core.calendar.LockscreenOptions
 import com.lichvannien.giapha.core.calendar.LockscreenTexts
+import com.lichvannien.giapha.data.model.WallpaperAspect
 import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.notification.LockscreenCalendar
 import com.lichvannien.giapha.wallpaper.WallpaperService
@@ -41,6 +42,7 @@ class WallpaperViewModel(
     val settings = settingsRepository.settings
     val wallpaperStatus = settingsRepository.wallpaperStatus
     private var renderedTemplate: WallpaperTemplate? = null
+    private var renderedAspect: WallpaperAspect? = null
     private var renderedDate: LocalDate? = null
 
     fun refreshStatus() {
@@ -52,19 +54,22 @@ class WallpaperViewModel(
     fun usePhoto() {
         selectTemplate(WallpaperTemplate.CUSTOM)
         renderedTemplate = null
+        renderedAspect = null
         renderedDate = null
         _state.value = WallpaperUiState()
     }
 
     fun refreshPreview() {
-        val template = settingsRepository.settings.value.wallpaperTemplate
+        val settings = settingsRepository.settings.value
+        val template = settings.wallpaperTemplate
+        val aspect = settings.wallpaperAspect
         val date = LocalDate.now()
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             val bitmap = try {
                 withContext(Dispatchers.IO) {
                     eventRepository.refresh()
-                    wallpaperService.renderForTemplate(date, template)
+                    wallpaperService.renderForTemplate(date, template, aspect.width, aspect.height)
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -72,15 +77,24 @@ class WallpaperViewModel(
                 return@launch
             }
             renderedTemplate = template
+            renderedAspect = aspect
             renderedDate = date
             _state.value = WallpaperUiState(bitmap = bitmap, isLoading = false)
         }
     }
 
-    /** Renders the preview only when missing, when the template changed or when the day changed. */
+    /** Renders the preview only when missing, when the template, aspect or day changed. */
     fun ensurePreview(template: WallpaperTemplate) {
         val today = LocalDate.now()
-        if (_state.value.bitmap == null || renderedTemplate != template || renderedDate != today) refreshPreview()
+        val aspect = settingsRepository.settings.value.wallpaperAspect
+        if (
+            _state.value.bitmap == null ||
+            renderedTemplate != template ||
+            renderedAspect != aspect ||
+            renderedDate != today
+        ) {
+            refreshPreview()
+        }
     }
 
     fun applyNow() {
@@ -94,6 +108,7 @@ class WallpaperViewModel(
                 return@launch
             }
             renderedTemplate = settingsRepository.settings.value.wallpaperTemplate
+            renderedAspect = settingsRepository.settings.value.wallpaperAspect
             renderedDate = LocalDate.now()
             settingsRepository.refreshWallpaperStatus()
             _state.value = WallpaperUiState(
@@ -168,6 +183,10 @@ class WallpaperViewModel(
 
     fun selectTemplate(template: WallpaperTemplate) {
         settingsRepository.setWallpaperTemplate(template)
+    }
+
+    fun setWallpaperAspect(aspect: WallpaperAspect) {
+        settingsRepository.setWallpaperAspect(aspect)
     }
 
     /** Renders a small preview for the template chooser off the main thread. */

@@ -21,6 +21,7 @@ data class AppSettings(
     val autoWallpaper: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val wallpaperTemplate: WallpaperTemplate = WallpaperTemplate.GIAY_DO,
+    val wallpaperAspect: WallpaperAspect = WallpaperAspect.RATIO_9_20,
     val lockscreenCalendar: Boolean = false,
     val lockscreenShowLunar: Boolean = true,
     val lockscreenShowCountdown: Boolean = true,

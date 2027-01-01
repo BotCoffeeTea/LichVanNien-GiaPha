@@ -48,7 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.core.calendar.CalendarFormat
+import com.lichvannien.giapha.data.model.WallpaperAspect
 import com.lichvannien.giapha.data.model.WallpaperTemplate
+import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.Pill
@@ -82,15 +84,16 @@ fun WallpaperScreen(
     val warnColor = if (dark) DarkWarning else Warning
     val errColor = if (dark) DarkError else MaterialTheme.colorScheme.error
     val templateIndex = WallpaperTemplate.entries.indexOf(settings.wallpaperTemplate) + 1
+    val aspect = settings.wallpaperAspect
 
     val personal = settings.wallpaperTemplate == WallpaperTemplate.CUSTOM
-    val caption = if (personal) "1080 × 2400" else "Mẫu $templateIndex/4 · 1080 × 2400"
+    val caption = if (personal) aspect.sizeLabel else "Mẫu $templateIndex/4 · ${aspect.sizeLabel}"
     var editing by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     if (editing) {
         PhotoEditor(viewModel) { editing = false }
         return
     }
-    LaunchedEffect(settings.wallpaperTemplate, today) {
+    LaunchedEffect(settings.wallpaperTemplate, settings.wallpaperAspect, today) {
         viewModel.ensurePreview(settings.wallpaperTemplate)
     }
     LaunchedEffect(
@@ -177,13 +180,17 @@ fun WallpaperScreen(
                                 LoadingState(label = "Đang tạo ảnh lịch…")
                             } else {
                                 state.bitmap?.let { bitmap ->
+                                    val ratio = aspect.width.toFloat() / aspect.height.toFloat()
+                                    val previewModifier = if (aspect.isLandscape) {
+                                        Modifier.width(320.dp).aspectRatio(ratio)
+                                    } else {
+                                        Modifier.height(400.dp).aspectRatio(ratio)
+                                    }
                                     Image(
                                         bitmap = bitmap.asImageBitmap(),
                                         contentDescription = "Xem trước ảnh lịch hôm nay",
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .height(400.dp)
-                                            .aspectRatio(1080f / 2400f)
+                                        contentScale = ContentScale.Fit,
+                                        modifier = previewModifier
                                             .clip(RoundedCornerShape(20.dp)),
                                     )
                                 }
@@ -222,6 +229,31 @@ fun WallpaperScreen(
                         Text(if (personal) "Chỉnh ảnh và từng dòng" else "Thiết kế với ảnh của tôi")
                     }
                     TextButton(onClick = onOpenTemplates, enabled = !state.isLoading) { Text("Đổi mẫu ảnh →") }
+                }
+            }
+            item {
+                SectionCard {
+                    Text("Tỷ lệ ảnh lịch", style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceChipRow(
+                        options = WallpaperAspect.entries.toList(),
+                        selected = aspect,
+                        label = { it.label },
+                        onSelect = viewModel::setWallpaperAspect,
+                    )
+                    Text(
+                        text = "Kích thước thật: ${aspect.sizeLabel}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    Text(
+                        text = "Ảnh được vẽ đúng khung tỷ lệ đã chọn, giữ nguyên tỷ lệ nền, ấn son và chữ. Lựa chọn được lưu cho lần sau.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
             }
             item {

@@ -161,17 +161,103 @@ object WallpaperRenderer {
         width: Int = 1080,
         height: Int = 2400,
     ): Bitmap {
+        // Same 9:20 family (including the 270 x 600 template previews): draw directly.
+        if (width.toLong() * 2400L == height.toLong() * 1080L) {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.scale(width / 1080f, height / 2400f)
+            drawPortraitComposition(
+                context, canvas, newPaint(), dayInfo, upcomingEvents, template,
+            )
+            return bitmap
+        }
+
+        // Other frames compose from the canonical portrait artwork, scaled uniformly so
+        // the background, seal and every text line keep their proportions.
+        val base = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888)
+        drawPortraitComposition(
+            context, Canvas(base), newPaint(), dayInfo, upcomingEvents, template,
+        )
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        canvas.scale(width / 1080f, height / 2400f)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val paint = newPaint()
+        val scaledHeight = 2400f * width / 1080f
+        val backdrop = if (template == WallpaperTemplate.CUSTOM) WallpaperTemplate.GIAY_DO else template
+        when {
+            width > height -> {
+                drawArtworkCover(context, canvas, paint, backdrop, width, height)
+                val cardWidth = 1080f * height / 2400f
+                val left = (width - cardWidth) / 2f
+                canvas.drawBitmap(
+                    base, null, RectF(left, 0f, left + cardWidth, height.toFloat()), paint,
+                )
+                drawCardBorder(canvas, paint, RectF(left + 2f, 2f, left + cardWidth - 2f, height - 2f))
+            }
+            scaledHeight >= height -> {
+                canvas.drawBitmap(
+                    base, null, RectF(0f, 0f, width.toFloat(), scaledHeight), paint,
+                )
+            }
+            else -> {
+                drawArtworkCover(context, canvas, paint, backdrop, width, height)
+                val top = (height - scaledHeight) / 2f
+                canvas.drawBitmap(
+                    base, null, RectF(0f, top, width.toFloat(), top + scaledHeight), paint,
+                )
+                drawCardBorder(canvas, paint, RectF(2f, top + 2f, width - 2f, top + scaledHeight - 2f))
+            }
+        }
+        base.recycle()
+        return bitmap
+    }
 
+    private fun newPaint() = Paint(
+        Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.FILTER_BITMAP_FLAG,
+    )
+
+    private fun drawCardBorder(canvas: Canvas, paint: Paint, rect: RectF) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 4f
+        paint.color = 0xFFA52624.toInt()
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
+    }
+
+    /** Draws the artwork scaled uniformly to cover an arbitrary frame, centered and cropped. */
+    private fun drawArtworkCover(
+        context: Context,
+        canvas: Canvas,
+        paint: Paint,
+        template: WallpaperTemplate,
+        width: Int,
+        height: Int,
+    ) {
+        val scale = maxOf(width / 1080f, height / 2400f)
+        val save = canvas.save()
+        canvas.translate((width - 1080f * scale) / 2f, (height - 2400f * scale) / 2f)
+        canvas.scale(scale, scale)
+        paint.style = Paint.Style.FILL
+        paint.alpha = 255
+        paint.clearShadowLayer()
+        drawArtwork(context, canvas, paint, template)
+        canvas.restoreToCount(save)
+    }
+
+    /** Draws the full 1080 x 2400 composition in its canonical coordinates. */
+    private fun drawPortraitComposition(
+        context: Context,
+        canvas: Canvas,
+        paint: Paint,
+        dayInfo: DayInfo,
+        upcomingEvents: List<WallpaperEvent>,
+        template: WallpaperTemplate,
+    ) {
         if (template == WallpaperTemplate.CUSTOM) {
             val saved = PhotoStore.load(context)
             if (saved != null) {
                 canvas.drawBitmap(saved.photo, null, RectF(0f, 0f, 1080f, 2400f), paint)
                 drawLines(canvas, paint, lines(dayInfo, upcomingEvents), saved.styles, placeholders = false)
-                return bitmap
+                return
             }
         }
         // A missing or unreadable photo falls back to the Giấy dó theme instead of failing.
@@ -286,7 +372,6 @@ object WallpaperRenderer {
             canvas, tetText(dayInfo), 540f, layout.bannerBaseline, 700f, 38f,
             colors.cream, true, paint, italic = true,
         )
-        return bitmap
     }
 
     private fun tetText(dayInfo: DayInfo): String {

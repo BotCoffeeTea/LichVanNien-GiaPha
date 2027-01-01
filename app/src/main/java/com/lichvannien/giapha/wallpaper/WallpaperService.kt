@@ -32,8 +32,11 @@ class WallpaperService(
     private val settingsRepository: SettingsRepository,
     private val dayInfoProvider: DayInfoProvider = DayInfoProvider(),
 ) {
-    fun renderFor(date: LocalDate = LocalDate.now()): Bitmap =
-        renderForTemplate(date, settingsRepository.settings.value.wallpaperTemplate)
+    fun renderFor(date: LocalDate = LocalDate.now()): Bitmap {
+        val settings = settingsRepository.settings.value
+        val aspect = settings.wallpaperAspect
+        return renderForTemplate(date, settings.wallpaperTemplate, aspect.width, aspect.height)
+    }
 
     fun lines(date: LocalDate = LocalDate.now()) = WallpaperRenderer.lines(dayInfoProvider.dayInfo(date), upcoming(date))
 
@@ -127,8 +130,10 @@ class WallpaperService(
     }
 
     fun generateAndSet(date: LocalDate = LocalDate.now()): WallpaperResult {
-        val template = settingsRepository.settings.value.wallpaperTemplate
-        val bitmap = renderForTemplate(date, template)
+        val settings = settingsRepository.settings.value
+        val template = settings.wallpaperTemplate
+        val aspect = settings.wallpaperAspect
+        val bitmap = renderForTemplate(date, template, aspect.width, aspect.height)
         val lockSet = setLockScreen(bitmap)
         val savedUri = if (template == WallpaperTemplate.CUSTOM) null
             else saveToGallery(bitmap, date)
