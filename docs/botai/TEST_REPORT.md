@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53145217961, commit `4791af4` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 04s job); birthday reminder creation from member profile.
 - Run 53142679447, commit `9075993` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (2m 50s job); Sổ Giỗ anniversaries in 4×2 widget.
 - Run 53140836304, commit `52eed5d` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 32s job); diacritic-insensitive search in Gia phả and Văn khấn (fixes two failed test assertions from run 53140015574 for `cd2a792`).
 - Run 53138196772, commit `8272c1b` — `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:lintDebug` PASS (3m 25s job); wallpaper PNG sharing.
@@ -73,7 +74,10 @@
   `com.lichvannien.giapha.data.GiReminderEventBuilderTest` (annual lunar memorial event with requested
   time/title/lunar date, existing event update without duplicate preserving note/lead days, stable-id
   match after rename, valid anchor year for lunar day 30 in a short month, invalid input rejection,
-  reminder time parsing and created/existing messages).
+  reminder time parsing and created/existing messages) and
+  `com.lichvannien.giapha.data.BirthdayReminderEventBuilderTest` (annual solar personal event with
+  default 08:00, existing update preserving note/lead days, stable-id match after rename, leap-day
+  anchor year, invalid birth date rejection and created/existing messages).
 
 ## Static analysis
 - GitHub Actions runs `:app:lintDebug`; errors fail the build, a compact summary (error/warning counts and
@@ -113,6 +117,9 @@
 - The widget 4×2 reading Sổ Giỗ and refreshing on Sổ Giỗ edits is compile- and helper-unit-checked
   only; RemoteViews rendering, local Sổ Giỗ file reading and launcher updates must be verified on a
   real device (T-07).
+- The living-member "Tạo nhắc sinh nhật" action (button flow, result dialog created vs existing,
+  actual AlarmManager reminder firing and event appearing in the Sự kiện tab) is compile- and
+  builder-unit-checked only; it must be verified on a real device (T-07).
 
 ## Next verification step
-Install the APK from run 53142679447 on a real Android 13 device and follow `docs/BACKLOG.md`.
+Install the APK from run 53145217961 on a real Android 13 device and follow `docs/BACKLOG.md`.
