@@ -9,7 +9,7 @@ build:
   maxIssues: 0
 
 complexity:
-  Active: true
+  active: true
   CyclomaticComplexMethod:
     active: true
     threshold: 40
@@ -29,9 +29,6 @@ complexity:
   NestedBlockDepth:
     active: true
     threshold: 6
-  ReturnCount:
-    active: true
-    max: 12
   TooManyFunctions:
     active: true
     thresholdInFiles: 30
@@ -41,19 +38,19 @@ complexity:
     thresholdInEnums: 15
 
 potential-bugs:
-  Active: true
-  DuplicateCaseInWhenExpression:
-    active: true
+  active: true
   EqualsWithHashCodeExist:
     active: true
   InvalidRange:
-    active: true
-  RedundantElseInWhen:
     active: true
   UnreachableCode:
     active: true
 
 style:
-  Active: true
+  active: true
+  ReturnCount:
+    active: true
+    max: 12
+    excludeGuardClauses: true
   WildcardImport:
     active: true
