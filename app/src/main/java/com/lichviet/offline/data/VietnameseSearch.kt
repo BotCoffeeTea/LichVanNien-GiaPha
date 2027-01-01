@@ -10,7 +10,7 @@ object VietnameseSearch {
     fun normalize(raw: String): String {
         val withAsciiD = raw.replace('đ', 'd').replace('Đ', 'D')
         val decomposed = Normalizer.normalize(withAsciiD, Normalizer.Form.NFD)
-        return COMBINING_MARKS.replace(decomposed, "").lowercase(Locale.ROOT)
+        return COMBINING_MARKS.replace(decomposed, "").lowercase(Locale.ROOT).trim()
     }
 
     fun matches(query: String, text: String): Boolean {
