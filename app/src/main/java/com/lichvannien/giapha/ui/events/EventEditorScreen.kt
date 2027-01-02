@@ -33,6 +33,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +57,15 @@ import com.lichvannien.giapha.ui.components.LoadingState
 import com.lichvannien.giapha.ui.components.SectionCard
 import com.lichvannien.giapha.ui.components.TimeField
 import java.time.LocalDate
+
+private data class LunarEditState(
+    val day: String,
+    val month: String,
+    val year: String,
+    val leap: Boolean,
+    val leapMonth: Int?,
+    val preview: LocalDate?,
+)
 
 @Composable
 fun EventEditorScreen(
@@ -101,16 +112,34 @@ fun EventEditorScreen(
     var showDelete by remember { mutableStateOf(false) }
 
     val solarDate = LocalDate.ofEpochDay(solarEpochDay)
+    val leapMonth = remember(lunarYear) {
+        lunarYear.toIntOrNull()?.let { LunarCalendar.leapMonthOf(it) }
+    }
+    val effectiveLunarLeap = lunarLeap && leapMonth != null &&
+        lunarMonth.toIntOrNull() == leapMonth
     val lunarPreview = remember(lunarDay, lunarMonth, lunarYear, lunarLeap) {
         val d = lunarDay.toIntOrNull()
         val m = lunarMonth.toIntOrNull()
         val y = lunarYear.toIntOrNull()
-        if (d != null && m != null && y != null && LunarCalendar.isValidLunarDate(d, m, y, lunarLeap)) {
-            runCatching { LunarCalendar.lunarToSolar(LunarDate(y, m, d, lunarLeap)) }.getOrNull()
+        if (d != null && m != null && y != null) {
+            val useLeap = lunarLeap && LunarCalendar.leapMonthOf(y) == m
+            if (LunarCalendar.isValidLunarDate(d, m, y, useLeap)) {
+                runCatching { LunarCalendar.lunarToSolar(LunarDate(y, m, d, useLeap)) }.getOrNull()
+            } else {
+                null
+            }
         } else {
             null
         }
     }
+    val lunarEdit = LunarEditState(
+        day = lunarDay,
+        month = lunarMonth,
+        year = lunarYear,
+        leap = effectiveLunarLeap,
+        leapMonth = leapMonth,
+        preview = lunarPreview,
+    )
 
     fun switchCalendar(type: CalendarType) {
         if (type == calendarType) return
@@ -161,7 +190,7 @@ fun EventEditorScreen(
                     errorMessage = "Nhập đầy đủ ngày, tháng, năm âm lịch."
                     return
                 }
-                if (!LunarCalendar.isValidLunarDate(d, m, y, lunarLeap)) {
+                if (!LunarCalendar.isValidLunarDate(d, m, y, lunarLeap && leapMonth == m)) {
                     errorMessage = "Ngày âm lịch không hợp lệ. Kiểm tra lại ngày/tháng/năm."
                     return
                 }
@@ -171,7 +200,7 @@ fun EventEditorScreen(
                     note = note.trim(),
                     kind = kind,
                     calendarType = CalendarType.LUNAR,
-                    lunarDate = LunarDate(y, m, d, lunarLeap),
+                    lunarDate = LunarDate(y, m, d, lunarLeap && leapMonth == m),
                     repeatRule = repeatRule,
                     leadDays = lead,
                     reminderHour = reminderHour,
@@ -224,31 +253,19 @@ fun EventEditorScreen(
                 )
             }
             item {
-                Column {
-                    EventTimeSection(
-                        calendarType = calendarType,
-                        onCalendarType = ::switchCalendar,
-                        solarDate = solarDate,
-                        onSolarDate = { solarEpochDay = it.toEpochDay() },
-                        lunarDay = lunarDay,
-                        onLunarDay = { lunarDay = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
-                        lunarMonth = lunarMonth,
-                        onLunarMonth = { lunarMonth = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
-                        lunarYear = lunarYear,
-                        onLunarYear = { lunarYear = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
-                        lunarPreview = lunarPreview,
-                        repeatRule = repeatRule,
-                        onRepeatRule = { repeatRule = it },
-                    )
-                    if (calendarType == CalendarType.LUNAR && lunarLeap) {
-                        Text(
-                            text = "Tháng nhuận",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = 2.dp),
-                        )
-                    }
-                }
+                EventTimeSection(
+                    calendarType = calendarType,
+                    onCalendarType = ::switchCalendar,
+                    solarDate = solarDate,
+                    onSolarDate = { solarEpochDay = it.toEpochDay() },
+                    lunar = lunarEdit,
+                    onLunarDay = { lunarDay = it.filter(Char::isDigit); errorMessage = null },
+                    onLunarMonth = { lunarMonth = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
+                    onLunarYear = { lunarYear = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
+                    onLunarLeap = { lunarLeap = it; errorMessage = null },
+                    repeatRule = repeatRule,
+                    onRepeatRule = { repeatRule = it },
+                )
             }
             item {
                 EventReminderSection(
@@ -373,6 +390,7 @@ private fun EventDetailsSection(
         HeritageTextField(
             value = title,
             onValueChange = onTitleChange,
+            modifier = Modifier.semantics { contentDescription = "Tên sự kiện" },
             placeholder = "Ví dụ: Giỗ bà nội",
             isError = titleError,
         )
@@ -393,13 +411,11 @@ private fun EventTimeSection(
     onCalendarType: (CalendarType) -> Unit,
     solarDate: LocalDate,
     onSolarDate: (LocalDate) -> Unit,
-    lunarDay: String,
+    lunar: LunarEditState,
     onLunarDay: (String) -> Unit,
-    lunarMonth: String,
     onLunarMonth: (String) -> Unit,
-    lunarYear: String,
     onLunarYear: (String) -> Unit,
-    lunarPreview: LocalDate?,
+    onLunarLeap: (Boolean) -> Unit,
     repeatRule: RepeatRule,
     onRepeatRule: (RepeatRule) -> Unit,
 ) {
@@ -419,14 +435,13 @@ private fun EventTimeSection(
             DateField("Chọn ngày", solarDate, onChange = onSolarDate)
         } else {
             LunarDateInputs(
-                lunarDay = lunarDay,
+                lunar = lunar,
                 onLunarDay = onLunarDay,
-                lunarMonth = lunarMonth,
                 onLunarMonth = onLunarMonth,
-                lunarYear = lunarYear,
                 onLunarYear = onLunarYear,
+                onLunarLeap = onLunarLeap,
             )
-            LunarSolarPreview(lunarPreview)
+            LunarSolarPreview(lunar.preview)
         }
         Spacer(Modifier.height(12.dp))
         FormLabel("Lặp lại")
@@ -441,18 +456,17 @@ private fun EventTimeSection(
 
 @Composable
 private fun LunarDateInputs(
-    lunarDay: String,
+    lunar: LunarEditState,
     onLunarDay: (String) -> Unit,
-    lunarMonth: String,
     onLunarMonth: (String) -> Unit,
-    lunarYear: String,
     onLunarYear: (String) -> Unit,
+    onLunarLeap: (Boolean) -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         HeritageTextField(
-            value = lunarDay,
+            value = lunar.day,
             onValueChange = onLunarDay,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { contentDescription = "Ngày âm lịch" },
             placeholder = "Ngày",
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
@@ -460,9 +474,9 @@ private fun LunarDateInputs(
             ),
         )
         HeritageTextField(
-            value = lunarMonth,
+            value = lunar.month,
             onValueChange = onLunarMonth,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { contentDescription = "Tháng âm lịch" },
             placeholder = "Tháng",
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
@@ -470,15 +484,40 @@ private fun LunarDateInputs(
             ),
         )
         HeritageTextField(
-            value = lunarYear,
+            value = lunar.year,
             onValueChange = onLunarYear,
-            modifier = Modifier.weight(1.25f),
+            modifier = Modifier.weight(1.25f).semantics { contentDescription = "Năm âm lịch" },
             placeholder = "Năm",
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done,
             ),
         )
+    }
+    val leapMonth = lunar.leapMonth
+    if (leapMonth != null) {
+        val matchesLeapMonth = lunar.month.toIntOrNull() == leapMonth
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            Switch(
+                checked = lunar.leap && matchesLeapMonth,
+                onCheckedChange = onLunarLeap,
+                enabled = matchesLeapMonth,
+                modifier = Modifier.semantics { contentDescription = "Chọn tháng nhuận" },
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = if (matchesLeapMonth) {
+                    "Tháng nhuận"
+                } else {
+                    "Tháng nhuận (nhập tháng $leapMonth để bật)"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

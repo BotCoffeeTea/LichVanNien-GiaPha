@@ -63,6 +63,14 @@ class LunarCalendarTest {
     }
 
     @Test
+    fun leapMonthOf_findsOnlyYearsWithLeapMonth() {
+        assertEquals(2, LunarCalendar.leapMonthOf(2023))
+        assertEquals(null, LunarCalendar.leapMonthOf(2024))
+        assertEquals(4, LunarCalendar.leapMonthOf(2020))
+        assertEquals(null, LunarCalendar.leapMonthOf(1700))
+    }
+
+    @Test
     fun solarTerm_isShownOnTheDateContainingItsInstant() {
         assertEquals("Đại hàn", LunarCalendar.solarTerm(LocalDate.of(2024, 2, 3)))
         assertEquals("Lập xuân", LunarCalendar.solarTerm(LocalDate.of(2024, 2, 4)))

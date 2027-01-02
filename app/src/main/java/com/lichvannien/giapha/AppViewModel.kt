@@ -201,9 +201,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun importSoGioBackup(raw: String, merge: Boolean): String {
-        val parsed = GiaPhaHelpers.parseSoGioBackup(raw)
-            ?: return "⚠️ Tệp không đúng định dạng Sổ Gia Tiên (.json)."
+    fun importSoGioBackup(raw: String, merge: Boolean): String =
+        importSoGioBackupParsed(GiaPhaHelpers.parseSoGioBackup(raw), merge)
+
+    fun importSoGioBackupParsed(parsed: GiaPhaHelpers.SoGioBackup?, merge: Boolean): String {
+        if (parsed == null) return "⚠️ Tệp không đúng định dạng Sổ Gia Tiên (.json)."
         return if (merge) {
             val (merged, added) = GiaPhaHelpers.mergeAnniversaryLists(items, parsed.items)
             items.clear()
@@ -418,16 +420,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun importGiaPhaArchive(raw: String): Boolean {
-        val parsed = GiaPhaHelpers.parseArchiveJson(raw) ?: return false
+    fun importGiaPhaArchive(raw: String): Boolean =
+        applyGiaPhaArchive(GiaPhaHelpers.parseArchiveJson(raw))
+
+    fun applyGiaPhaArchive(parsed: GiaPhaStore?): Boolean {
+        if (parsed == null) return false
         val next = parsed.copy(region = parsed.region.ifBlank { giaPhaStore.region })
         giaPhaStore = next
         persistGiaPha()
         return true
     }
 
-    fun importCsv(raw: String): Int {
-        val members = GiaPhaHelpers.parseCsv(raw)
+    fun importCsv(raw: String): Int = importCsvMembers(GiaPhaHelpers.parseCsv(raw))
+
+    fun importCsvMembers(members: List<Member>): Int {
         if (members.isEmpty()) return 0
         updateActiveTree { tree ->
             tree.copy(isSampleDemo = false, members = members.sortedWith(compareBy({ it.generation }, { it.birthYear ?: 9999 }, { it.birthOrder })).toMutableList())

@@ -115,14 +115,15 @@ fun GiaPhaTab(
     val openArchiveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
-                val raw = withContext(Dispatchers.IO) {
+                val parsed = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
-                            TextInputLimit.readLimited(reader, TextInputLimit.GIA_PHA_ARCHIVE)
+                            val raw = TextInputLimit.readLimited(reader, TextInputLimit.GIA_PHA_ARCHIVE)
+                            raw?.takeIf { it.isNotBlank() }?.let { GiaPhaHelpers.parseArchiveJson(it) }
                         }
                     }.getOrNull()
                 }
-                if (raw.isNullOrBlank() || !vm.importGiaPhaArchive(raw)) {
+                if (!vm.applyGiaPhaArchive(parsed)) {
                     vm.showToast(
                         "⚠️ Tệp JSON không đúng định dạng, quá lớn (giới hạn ${TextInputLimit.GIA_PHA_ARCHIVE} ký tự) " +
                             "hoặc không đọc được Sao lưu Gia Phả Lịch Việt.",
@@ -150,19 +151,20 @@ fun GiaPhaTab(
     val openCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
-                val raw = withContext(Dispatchers.IO) {
+                val members = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
-                            TextInputLimit.readLimited(reader, TextInputLimit.GIA_PHA_CSV)
+                            val raw = TextInputLimit.readLimited(reader, TextInputLimit.GIA_PHA_CSV)
+                            raw?.takeIf { it.isNotBlank() }?.let { GiaPhaHelpers.parseCsv(it) }
                         }
                     }.getOrNull()
                 }
-                if (raw.isNullOrBlank()) {
+                if (members == null) {
                     vm.showToast(
                         "⚠️ Không đọc được tệp CSV hoặc tệp quá lớn (giới hạn ${TextInputLimit.GIA_PHA_CSV} ký tự).",
                     )
                 } else {
-                    val count = vm.importCsv(raw)
+                    val count = vm.importCsvMembers(members)
                     if (count == 0) vm.showToast("File CSV chưa đúng cấu trúc hoặc không có dòng thành viên nào.")
                     else vm.showToast("✅ Đã nạp & tự động sắp xếp tôn ti $count thành viên từ Excel (.CSV)!")
                 }

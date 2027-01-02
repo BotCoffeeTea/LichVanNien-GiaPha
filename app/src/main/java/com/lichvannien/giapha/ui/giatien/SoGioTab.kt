@@ -379,12 +379,18 @@ fun SoGioTab(
     pendingBackupRaw?.let { raw ->
         GiImportBackupDialog(
             onMerge = {
-                vm.showToast(vm.importSoGioBackup(raw, merge = true))
                 pendingBackupRaw = null
+                scope.launch {
+                    val parsed = withContext(Dispatchers.IO) { GiaPhaHelpers.parseSoGioBackup(raw) }
+                    vm.showToast(vm.importSoGioBackupParsed(parsed, merge = true))
+                }
             },
             onReplace = {
-                vm.showToast(vm.importSoGioBackup(raw, merge = false))
                 pendingBackupRaw = null
+                scope.launch {
+                    val parsed = withContext(Dispatchers.IO) { GiaPhaHelpers.parseSoGioBackup(raw) }
+                    vm.showToast(vm.importSoGioBackupParsed(parsed, merge = false))
+                }
             },
             onDismiss = { pendingBackupRaw = null },
         )

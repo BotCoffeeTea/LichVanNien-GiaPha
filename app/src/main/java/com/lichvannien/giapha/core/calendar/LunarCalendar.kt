@@ -120,6 +120,15 @@ object LunarCalendar {
         return runCatching { lunarToSolar(LunarDate(year, month, day, isLeap)) }.isSuccess
     }
 
+    /** The leap month of [year] in 1..12, or null when that lunar year has no leap month. */
+    fun leapMonthOf(year: Int): Int? {
+        if (year !in 1800..2300) return null
+        for (month in 1..12) {
+            if (isValidLunarDate(1, month, year, isLeap = true)) return month
+        }
+        return null
+    }
+
     private fun positiveMod(value: Long, modulus: Int): Int {
         val mod = value % modulus
         return (if (mod < 0) mod + modulus else mod).toInt()

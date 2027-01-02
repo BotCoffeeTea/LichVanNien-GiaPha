@@ -2,10 +2,14 @@ package com.lichvannien.giapha.ui.events
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.lichvannien.giapha.LichGiaApp
 import com.lichvannien.giapha.core.calendar.LunarDate
@@ -131,6 +135,40 @@ class EventEditorScreenTest {
             assertEquals(LunarDate(2023, 2, 15, isLeapMonth = true), saved?.lunarDate)
         } finally {
             runBlocking { app.container.eventRepository.delete(eventId) }
+        }
+    }
+
+    @Test
+    fun newLeapMonthEventCanBeCreatedWithToggle() {
+        val (viewModel, app) = viewModelAndApp()
+        val title = "Giỗ tháng nhuận ${System.nanoTime()}"
+        runBlocking { app.container.eventRepository.refresh() }
+        var backs = 0
+        try {
+            composeRule.setContent {
+                MaterialTheme {
+                    EventEditorScreen(
+                        eventId = null,
+                        presetDate = LocalDate.of(2023, 2, 1),
+                        viewModel = viewModel,
+                        onBack = { backs++ },
+                    )
+                }
+            }
+            composeRule.onNodeWithContentDescription("Tên sự kiện").performTextInput(title)
+            composeRule.onNodeWithText("Âm lịch").performClick()
+            composeRule.onNodeWithContentDescription("Ngày âm lịch").performTextReplacement("15")
+            composeRule.onNodeWithContentDescription("Tháng âm lịch").performTextReplacement("2")
+            composeRule.onNodeWithText("Tháng nhuận").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("Chọn tháng nhuận").performScrollTo().assertIsEnabled().performClick()
+            composeRule.onNodeWithText("Lưu sự kiện").performClick()
+            composeRule.waitUntil(5_000) { backs == 1 }
+            val saved = viewModel.events.value.firstOrNull { it.title == title }
+            assertEquals(LunarDate(2023, 2, 15, isLeapMonth = true), saved?.lunarDate)
+        } finally {
+            runBlocking {
+                viewModel.events.value.filter { it.title == title }.forEach { app.container.eventRepository.delete(it.id) }
+            }
         }
     }
 
