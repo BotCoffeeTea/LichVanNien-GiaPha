@@ -26,6 +26,10 @@ Scope: app module `com.lichvannien.giapha` (including the imported Văn Khấn /
   title, shown on the lock screen by explicit user switch; the `ACTION_USER_PRESENT` receiver is registered
   with `RECEIVER_NOT_EXPORTED`.
 - Reminder/file data is written through temp-file rename inside `filesDir`/`noBackupFilesDir`.
+- User-picked import documents are read through the shared bounded reader: event backups, Sổ Giỗ
+  backups and Gia phả CSV stop at 2,000,000 characters, Gia phả archive JSON at 10,000,000 characters;
+  all are read on `Dispatchers.IO`, and oversized or unreadable files produce a clear message without
+  changing stored data.
 - Notification and widget tap extras (`eventId`, `openWallpaper`, `openFamily`, `openCalendar`,
   `openDate`, `openMonth`) are consumed from the intent so stale extras cannot retrigger navigation.
 

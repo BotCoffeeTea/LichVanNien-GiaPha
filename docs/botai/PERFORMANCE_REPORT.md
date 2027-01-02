@@ -35,6 +35,16 @@
   widget is visible, updates immediately when visible and follows system time/timezone changes; the
   app schedules no clock alarm, wakes no process and sends no partial RemoteViews update per minute.
 
+## Cycle 4: bounded, off-main-thread imports
+- Event backup import was already capped at 2,000,000 characters and read on `Dispatchers.IO`, but
+  Gia phả archive JSON, Gia phả CSV and Sổ Giỗ JSON pickers still used unbounded `readText()` in the
+  main-thread document callback.
+- Fix: shared pure `TextInputLimit.readLimited` caps the picked document as it streams (2,000,000
+  chars for events, Sổ Giỗ and CSV; 10,000,000 chars for Gia phả archive JSON with base64 avatars)
+  and `GiaPhaTab`/`SoGioTab` perform the read on `Dispatchers.IO` through `rememberCoroutineScope`, so
+  picking a huge file cannot block the UI thread or allocate unbounded memory before validation.
+  JSON/CSV parsing of the bounded text still runs on the main dispatcher after the read (TD-15).
+
 ## Already in place
 - Calendar month grid, prayer library, family screens and wallpaper template previews compute content
   inside `remember` keyed on inputs.

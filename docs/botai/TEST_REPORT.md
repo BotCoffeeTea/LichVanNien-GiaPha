@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53310122593, commit `bebfa71` (branch `fix/audit-hardening`, not yet merged to `Main`) — `build` PASS (3m 20s: 175 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 45s, total 3m 48s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17162/172005), BRANCH 8.1% (1086/13475), LINE 14.9% (2039/13645), COMPLEXITY 9.2% (912/9897), METHOD 16.1% (504/3124), CLASS 10.2% (89/869). This run verifies the shared bounded `TextInputLimit` reader and background document reads for Gia phả archive/CSV and Sổ Giỗ backups, after the solar-term correction below; real SAF picker flows on a device remain QA (T-07).
+- Run 53309670863, commit `c1664d4` (branch `fix/audit-hardening`) — `build` PASS (2m 50s: 173 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 6s, total 3m 10s): 30 emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17147/171755), BRANCH 8.0% (1084/13467), LINE 15.0% (2037/13623), COMPLEXITY 9.2% (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862). This run verifies solar terms are shown on the local date containing the term instant (all 366 days of 2024 match the imported prayer calendar).
 - Run 53306069061, commit `47b0c7f` (branch `fix/audit-hardening`, not yet merged to `Main`) — `build` PASS (3m 29s: 171 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 32s, total 3m 35s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17147/171755), BRANCH 8.0% (1084/13467), LINE 15.0% (2037/13623), COMPLEXITY 9.2% (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862). This run verifies the widget clock moved to the framework `TextClock` (all four layouts inflate `TextClock` with `HH:mm` in both modes) and the removal of the app alarm/partial-update ticker; real launcher ticking across screen off/on remains device QA (T-07).
 - Run 53294350625, commit `d89d09d` — `build` PASS (2m 20s: 173 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 36s, total 3m 40s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17210/172037), BRANCH 8.0% (1084/13471), LINE 14.9% (2041/13680), COMPLEXITY 9.2% (913/9894), METHOD 16.2% (506/3125), CLASS 10.3% (89/864). This run verifies the widget clock updating from system local time every minute through a pure schedule/formatter, an inexact non-wakeup alarm and partial RemoteViews clock update; real per-minute delivery on a launcher remains device QA (T-07).
 - Run 53291325517, commit `a017b1e` — `build` PASS (3m12s: 171 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m56s, total 3m56s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17184/171816), BRANCH 8.0% (1084/13467), LINE 15.0% (2039/13629), COMPLEXITY 9.2% (911/9887), METHOD 16.2% (504/3118), CLASS 10.2% (88/862). This run verifies widget idle-load skipping and full RemoteViews renderer action application; first attempt `5d99af9` build PASS and instrumented failed one new renderer fixture assertion (holiday data still present in the “empty” fixture), fixed in `a017b1e`.
@@ -81,7 +83,10 @@
 - Previous verified code commit: 39435d6 (run 53017152706) — PASS after the Văn Khấn/Gia Tiên import.
 
 ## JVM unit tests currently in `app/src/test`
-- `core/calendar`: `LunarCalendarTest`, `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
+- `core/calendar`: `LunarCalendarTest` (Tết 2024 conversion, pre-Tết year rollover, leap month 2023,
+  round trips, impossible lunar days, Can Chi stability, solar terms on their start date including
+  Lập xuân/Xuân phân/Hạ chí/Thu phân/Đông chí 2024, and exhaustive agreement with the imported prayer
+  calendar's `tietKhiForDate` for all 366 days of 2024), `HolidayCatalogTest`, `CalendarFormatTest` (lunar names, weekday
   title case and solarLong), `PrayerSuggestionTest`, `LockscreenTextTest` (solar/lunar/Can Chi lines,
   leap marker, countdown formats, nearest picker, visibility options), `CalendarWidgetTextTest`
   (solar day, weekday, lunar line with leap marker, day/month Can Chi, countdown formats, nearest picker,
@@ -135,7 +140,8 @@
   trigger, passed/now moves to tomorrow, spring-forward keeps 06:30 local as 10:30 UTC) — added in
   AIC-17…AIC-20.
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
-  long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
+  long-side cap, invalid sizes), `data.TextInputLimitTest` (exact limit accepted, limit + 1 rejected,
+  empty input and negative limit), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
   `com.lichvannien.giapha.data.ModernPrayerRendererTest` (9 tests: đống thổ owner/address/region lines
   for Bắc/Trung/Nam, borrowing-age branch, cất nóc owner and borrower branches, wedding bride/groom
   names, giỗ honourific by role, blank fill dots, unknown-id fallback, a smoke pass across all 19
@@ -184,9 +190,9 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD, COMPLEXITY and CLASS percentages to the log and job summary and uploads the
-  report as `android-coverage-report`. Latest measured baseline (run 53306069061): LINE 15.0%
-  (2037/13623), BRANCH 8.0% (1084/13467), INSTRUCTION 10.0% (17147/171755), COMPLEXITY 9.2%
-  (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862) — low because only pure logic has unit
+  report as `android-coverage-report`. Latest measured baseline (run 53310122593): LINE 14.9%
+  (2039/13645), BRANCH 8.1% (1086/13475), INSTRUCTION 10.0% (17162/172005), COMPLEXITY 9.2%
+  (912/9897), METHOD 16.1% (504/3124), CLASS 10.2% (89/869) — low because only pure logic has unit
   tests; Compose and legacy state code are untested by JVM tests. The CI ratchet floor was raised
   from LINE 11.0% to 12.5% in AIC-18.
 
@@ -257,7 +263,7 @@
   content descriptions and click listeners after dynamic colour/background actions.
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
   KVM enabled) and uploads `android-instrumented-test-report`. All 30 tests in 18 files pass in
-  run 53306069061 (see the top of this report).
+  run 53310122593 (see the top of this report).
 
 ## Not covered (evidence-based limitations)
 - Android instrumentation tests now cover the two header composables, the prayer flows, event
@@ -267,7 +273,7 @@
   emulator; permission dialogs, SAF pickers, print/WebView, photo picking and cropping gestures,
   real launcher widget placement/resize/tap navigation and legacy screens are still checked by JVM
   tests, build/lint and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is 15.0% LINE / 8.0% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
+- JaCoCo coverage is 14.9% LINE / 8.1% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
   legacy state code remain mostly covered only by the manual checklist and the instrumented tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
   regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15,
@@ -321,6 +327,10 @@
   this is compile/layout/RemoteViews-inflation checked; actual launcher ticking every minute, refresh
   when returning to the home screen after screen off, and time/timezone change behavior must be
   verified on a device (T-07).
+- The bounded, background reads for Gia phả archive/CSV and Sổ Giỗ backups are unit-tested through
+  `TextInputLimit`/`EventBackup` and compile-checked in the Compose screens; real SAF document
+  pickers, cancellation and a multi-megabyte archive on a device must be verified (T-07). JSON/CSV
+  parsing of a bounded Gia phả document still runs after the IO read on the main dispatcher.
 - The living-member "Tạo nhắc sinh nhật" action (button flow, result dialog created vs existing,
   actual AlarmManager reminder firing and event appearing in the Sự kiện tab) is compile- and
   builder-unit-checked only; it must be verified on a real device (T-07).
@@ -351,7 +361,7 @@
   (T-07).
 
 ## Next verification step
-Install the APK from run 53306069061 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53310122593 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the four widget variants, their launcher placement/resize/dark-mode/tap checks and the clock advancing
-each minute and following manual time/timezone changes, plus the classical prayer fill/restore, kinship
-in-law terms and giỗ reminder checks).
+each minute and following manual time/timezone changes, oversized Gia phả/Sổ Giỗ imports, plus the
+classical prayer fill/restore, kinship in-law terms and giỗ reminder checks).

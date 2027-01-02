@@ -14,7 +14,7 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 15.0%, BRANCH 8.0%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 14.9%, BRANCH 8.1%, floor LINE
   12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
@@ -73,5 +73,9 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   table and product decision.
 - **Imported suite data uses two lunar calendars** (host `core.calendar.LunarCalendar` and
   `com.lichvannien.giapha.data.LunarCalendar`): kept to preserve upstream behaviour (same package root
-  now, different implementations); consistency on the same dates is covered by tests for the paths
-  that merge them.
+  now, different implementations); solar terms and the dates merged across engines are locked together
+  by tests (`solarTerm` now matches the imported prayer calendar for all of 2024).
+- **Bounded import reads still parse on the main thread**: Gia phả archive JSON/CSV and Sổ Giỗ JSON
+  reads are capped (10M/2M/2M chars) and done on `Dispatchers.IO`, but JSON/CSV parsing after the read
+  runs on the main dispatcher; a multi-megabyte Gia phả archive can still pause briefly before its
+  data is applied. SAF picker flows themselves remain device QA (T-07).
