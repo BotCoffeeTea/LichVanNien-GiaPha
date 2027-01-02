@@ -25,10 +25,11 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   remaining screen sections into helpers, but the thresholds were not tightened again because no
   local static run is available; style rules such as magic numbers or naming are not enabled yet in
   detekt. Android lint remains the only manifest/resource analyzer.
-- **Instrumentation tests are still thin**: 30 Compose/bitmap/RemoteViews tests in 18 files (headers, prayer
+- **Instrumentation tests are still thin**: 31 Compose/bitmap/RemoteViews tests in 18 files (headers, prayer
   favorites/fill flows, event detail, holiday dialog, monthly observances, day detail, tree bitmap,
-  settings screens ×4, wallpaper preview/photo editor ×3, event editor ×3, member form ×2, widget
-  RemoteViews layout inflation ×3 and renderer action application ×2) run on an API 30 emulator in CI;
+  settings screens ×4, wallpaper preview/photo editor ×3, event editor ×4 (including lunar leap-month
+  round trip), member form ×2, widget RemoteViews layout inflation ×3 and renderer action application
+  ×2) run on an API 30 emulator in CI;
   SAF pickers, permission dialogs, print/WebView, photo cropping gestures, real launcher widget
   placement/resize/dark-mode checks, notifications and legacy screens still rely on the manual
   `docs/BACKLOG.md` checklist.
@@ -79,3 +80,7 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   reads are capped (10M/2M/2M chars) and done on `Dispatchers.IO`, but JSON/CSV parsing after the read
   runs on the main dispatcher; a multi-megabyte Gia phả archive can still pause briefly before its
   data is applied. SAF picker flows themselves remain device QA (T-07).
+- **Lunar leap-month picker missing**: the event editor preserves an existing event's leap-month flag
+  and takes it from a solar date in a leap month when switching calendar type, but has no control to
+  choose the leap month for a brand-new lunar event (TD-16). Annual lunar events match the regular
+  month by design; one-time leap events round-trip correctly.

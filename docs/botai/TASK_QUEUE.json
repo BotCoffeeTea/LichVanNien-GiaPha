@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "Main",
-  "updated_from_commit": "bebfa71",
+  "updated_from_commit": "d1e229a",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -79,6 +79,7 @@
     {"id": "T-73", "objective": "Refresh the widget clock every minute from system time with an inexact non-wakeup alarm and partial RemoteViews update, and commit the widget design specification", "agent": "17 Reliability Engineer", "status": "done", "evidence": "d89d09d; WidgetClockSchedule (next minute +500 ms, 24h HH:mm) + WidgetClockTicker (setWindow RTC 5 s, non-wakeup, cancels with no widgets) + WidgetUpdateManager.updateClock partial update; WidgetClockScheduleTest (2 tests); docs/WIDGET_DESIGN_SPEC.md committed; CI run 53294350625 green (173 JVM + 30 emulator tests, LINE 14.9%)"},
     {"id": "T-74", "objective": "Replace the app-owned widget clock alarm ticker with the framework TextClock in all four widget layouts and verify via emulator layout and renderer tests", "agent": "17 Reliability Engineer", "status": "done", "evidence": "47b0c7f on branch fix/audit-hardening; TextClock HH:mm in both modes in compact/A/B/full layouts; removed WidgetClockSchedule, WidgetClockTicker, tick action and 2 JVM tests; WidgetLayoutTest and WidgetRenderingTest assert TextClock inflation and formats; CI run 53306069061 green (171 JVM + 30 emulator tests, LINE 15.0%)"},
     {"id": "T-75", "objective": "Show solar terms on the local date containing the term instant and lock core and imported prayer calendars together with tests", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "c1664d4; LunarCalendar.solarTerm samples end of local day; LunarCalendarTest known 2024 term dates and exhaustive 366-day match with data.LunarCalendar.tietKhiForDate; CI run 53309670863 green (173 JVM + 30 emulator tests, LINE 15.0%)"},
-    {"id": "T-76", "objective": "Bound and offload Gia phả archive/CSV and Sổ Giỗ JSON imports through a shared limited reader on Dispatchers.IO", "agent": "17 Reliability Engineer", "status": "done", "evidence": "bebfa71; TextInputLimit (2M/10M/2M caps) shared with EventBackup; GiaPhaTab/SoGioTab read on Dispatchers.IO with limit-aware messages; TextInputLimitTest (2 tests); CI run 53310122593 green (175 JVM + 30 emulator tests, LINE 14.9%, BRANCH 8.1%)"}
+    {"id": "T-76", "objective": "Bound and offload Gia phả archive/CSV and Sổ Giỗ JSON imports through a shared limited reader on Dispatchers.IO", "agent": "17 Reliability Engineer", "status": "done", "evidence": "bebfa71; TextInputLimit (2M/10M/2M caps) shared with EventBackup; GiaPhaTab/SoGioTab read on Dispatchers.IO with limit-aware messages; TextInputLimitTest (2 tests); CI run 53310122593 green (175 JVM + 30 emulator tests, LINE 14.9%, BRANCH 8.1%)"},
+    {"id": "T-77", "objective": "Preserve the lunar leap-month flag when editing an existing event and cover it with an emulator round-trip test", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "46db8ab, d1e229a; EventEditorScreen lunarLeap state used by preview/validation/save, switch shows leap label, emulator test asserts LunarDate(2023,2,15,true) persists; intermediate detekt LongParameterList 14/14 fixed; CI run 53315637531 green (175 JVM + 31 emulator tests in 18 files, LINE 14.9%)"}
   ]
 }

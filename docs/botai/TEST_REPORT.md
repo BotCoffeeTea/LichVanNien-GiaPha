@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53315637531, commit `d1e229a` (branch `fix/audit-hardening`, not yet merged to `Main`) — `build` PASS (2m 48s: 175 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (4m 14s, total 4m 18s): 31 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17162/172199), BRANCH 8.1% (1086/13483), LINE 14.9% (2039/13656), COMPLEXITY 9.2% (912/9904), METHOD 16.1% (504/3127), CLASS 10.2% (89/869). This run verifies the lunar leap-month flag is preserved when editing an existing event; preceding commit `46db8ab` passed instrumented but failed build at detekt (`LongParameterList 14/14` on `EventTimeSection`), fixed in `d1e229a`.
 - Run 53310122593, commit `bebfa71` (branch `fix/audit-hardening`, not yet merged to `Main`) — `build` PASS (3m 20s: 175 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 45s, total 3m 48s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17162/172005), BRANCH 8.1% (1086/13475), LINE 14.9% (2039/13645), COMPLEXITY 9.2% (912/9897), METHOD 16.1% (504/3124), CLASS 10.2% (89/869). This run verifies the shared bounded `TextInputLimit` reader and background document reads for Gia phả archive/CSV and Sổ Giỗ backups, after the solar-term correction below; real SAF picker flows on a device remain QA (T-07).
 - Run 53309670863, commit `c1664d4` (branch `fix/audit-hardening`) — `build` PASS (2m 50s: 173 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 6s, total 3m 10s): 30 emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17147/171755), BRANCH 8.0% (1084/13467), LINE 15.0% (2037/13623), COMPLEXITY 9.2% (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862). This run verifies solar terms are shown on the local date containing the term instant (all 366 days of 2024 match the imported prayer calendar).
 - Run 53306069061, commit `47b0c7f` (branch `fix/audit-hardening`, not yet merged to `Main`) — `build` PASS (3m 29s: 171 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 32s, total 3m 35s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17147/171755), BRANCH 8.0% (1084/13467), LINE 15.0% (2037/13623), COMPLEXITY 9.2% (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862). This run verifies the widget clock moved to the framework `TextClock` (all four layouts inflate `TextClock` with `HH:mm` in both modes) and the removal of the app alarm/partial-update ticker; real launcher ticking across screen off/on remains device QA (T-07).
@@ -190,9 +191,9 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD, COMPLEXITY and CLASS percentages to the log and job summary and uploads the
-  report as `android-coverage-report`. Latest measured baseline (run 53310122593): LINE 14.9%
-  (2039/13645), BRANCH 8.1% (1086/13475), INSTRUCTION 10.0% (17162/172005), COMPLEXITY 9.2%
-  (912/9897), METHOD 16.1% (504/3124), CLASS 10.2% (89/869) — low because only pure logic has unit
+  report as `android-coverage-report`. Latest measured baseline (run 53315637531): LINE 14.9%
+  (2039/13656), BRANCH 8.1% (1086/13483), INSTRUCTION 10.0% (17162/172199), COMPLEXITY 9.2%
+  (912/9904), METHOD 16.1% (504/3127), CLASS 10.2% (89/869) — low because only pure logic has unit
   tests; Compose and legacy state code are untested by JVM tests. The CI ratchet floor was raised
   from LINE 11.0% to 12.5% in AIC-18.
 
@@ -243,10 +244,12 @@
   back; entering `PhotoEditor` with no saved photo shows the empty prompt after loading and opens
   the line list sheet; a seeded `PhotoStore` layout loads in the editor, "Lưu bố cục" saves it,
   switches the template to `CUSTOM` and closes the editor (photo files and template restored).
-- `app/src/androidTest/java/com/lichvannien/giapha/ui/events/EventEditorScreenTest.kt` (3 tests):
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/events/EventEditorScreenTest.kt` (4 tests):
   a new event shows "Thêm sự kiện", saving with an empty title shows "Nhập tên sự kiện.", and
   cancel invokes back; an existing event shows "Sửa sự kiện" and "Lưu thay đổi" and cancels; a
-  missing event id shows "Không tìm thấy sự kiện này." and its back action.
+  missing event id shows "Không tìm thấy sự kiện này." and its back action; editing a saved leap-month
+  lunar event (`LunarDate(2023, 2, 15, isLeapMonth = true)`) and saving keeps the leap flag and exact
+  lunar date in the repository.
 - `app/src/androidTest/java/com/lichvannien/giapha/ui/giatien/MemberFormScreenTest.kt` (2 tests):
   the add-child form shows "Thêm Con" and the generation subtitle and its scrolled cancel button
   invokes back; editing the sample member shows the existing name and the scrolled save button
@@ -262,8 +265,8 @@
   Can Chi, Spannable solar+lunar cell text, event title/category/countdown, empty-state visibility,
   content descriptions and click listeners after dynamic colour/background actions.
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
-  KVM enabled) and uploads `android-instrumented-test-report`. All 30 tests in 18 files pass in
-  run 53310122593 (see the top of this report).
+  KVM enabled) and uploads `android-instrumented-test-report`. All 31 tests in 18 files pass in
+  run 53315637531 (see the top of this report).
 
 ## Not covered (evidence-based limitations)
 - Android instrumentation tests now cover the two header composables, the prayer flows, event
@@ -331,6 +334,9 @@
   `TextInputLimit`/`EventBackup` and compile-checked in the Compose screens; real SAF document
   pickers, cancellation and a multi-megabyte archive on a device must be verified (T-07). JSON/CSV
   parsing of a bounded Gia phả document still runs after the IO read on the main dispatcher.
+- The event editor preserves an existing lunar leap-month flag (emulator round-trip test); creating a
+  new leap-month event still needs switching from a solar date inside that leap month, because the
+  editor has no leap-month selector yet (TD-16).
 - The living-member "Tạo nhắc sinh nhật" action (button flow, result dialog created vs existing,
   actual AlarmManager reminder firing and event appearing in the Sự kiện tab) is compile- and
   builder-unit-checked only; it must be verified on a real device (T-07).
@@ -361,7 +367,8 @@
   (T-07).
 
 ## Next verification step
-Install the APK from run 53310122593 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53315637531 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the four widget variants, their launcher placement/resize/dark-mode/tap checks and the clock advancing
-each minute and following manual time/timezone changes, oversized Gia phả/Sổ Giỗ imports, plus the
-classical prayer fill/restore, kinship in-law terms and giỗ reminder checks).
+each minute and following manual time/timezone changes, lunar leap-month event editing, oversized
+Gia phả/Sổ Giỗ imports, plus the classical prayer fill/restore, kinship in-law terms and giỗ reminder
+checks).
