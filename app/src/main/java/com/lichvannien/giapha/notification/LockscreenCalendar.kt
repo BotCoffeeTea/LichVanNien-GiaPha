@@ -26,7 +26,7 @@ import com.lichvannien.giapha.core.calendar.UpcomingCandidate
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.GioBookRepository
 import com.lichvannien.giapha.data.SettingsRepository
-import com.lichviet.offline.data.GiaPhaHelpers
+import com.lichvannien.giapha.data.GiaPhaHelpers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate

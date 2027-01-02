@@ -64,7 +64,7 @@ import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.rememberToday
 import com.lichvannien.giapha.ui.theme.Success
 import com.lichvannien.giapha.ui.theme.Warning
-import com.lichviet.offline.data.VietnameseSearch
+import com.lichvannien.giapha.data.VietnameseSearch
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth

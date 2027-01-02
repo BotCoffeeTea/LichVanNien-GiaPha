@@ -28,11 +28,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lichviet.offline.AppViewModel
-import com.lichviet.offline.ui.AppHeader
-import com.lichviet.offline.ui.LvColors
-import com.lichviet.offline.ui.giatien.GiaTienScreen
-import com.lichviet.offline.ui.vankhan.VanKhanScreen
+import com.lichvannien.giapha.AppViewModel
+import com.lichvannien.giapha.ui.AppHeader
+import com.lichvannien.giapha.ui.LvColors
+import com.lichvannien.giapha.ui.giatien.GiaTienScreen
+import com.lichvannien.giapha.ui.vankhan.VanKhanScreen
 
 /**
  * Bridges the Văn Khấn and Gia Tiên suites imported from the Lịch Việt Offline sources into this

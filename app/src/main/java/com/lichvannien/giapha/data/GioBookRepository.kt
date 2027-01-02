@@ -1,9 +1,9 @@
 package com.lichvannien.giapha.data
 
 import android.content.Context
-import com.lichviet.offline.data.AnniversaryItem
-import com.lichviet.offline.data.GiaPhaHelpers
-import com.lichviet.offline.data.JsonFileStore
+import com.lichvannien.giapha.data.AnniversaryItem
+import com.lichvannien.giapha.data.GiaPhaHelpers
+import com.lichvannien.giapha.data.JsonFileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

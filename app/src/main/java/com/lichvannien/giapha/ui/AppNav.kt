@@ -78,15 +78,15 @@ import com.lichvannien.giapha.ui.upstream.UpstreamVanKhanTab
 import com.lichvannien.giapha.ui.wallpaper.WallpaperScreen
 import com.lichvannien.giapha.ui.wallpaper.WallpaperTemplatesScreen
 import com.lichvannien.giapha.ui.wallpaper.WallpaperViewModel
-import com.lichviet.offline.AppViewModel
-import com.lichviet.offline.data.ContentRepository
-import com.lichviet.offline.ui.ProfileScreen
-import com.lichviet.offline.ui.giatien.MemberDetailScreen
-import com.lichviet.offline.ui.giatien.MemberFormScreen
-import com.lichviet.offline.ui.giatien.TranhPhaDoScreen
-import com.lichviet.offline.ui.vankhan.ClassicalDetailScreen
-import com.lichviet.offline.ui.vankhan.GuideDetailScreen
-import com.lichviet.offline.ui.vankhan.ModernPrayerScreen
+import com.lichvannien.giapha.AppViewModel
+import com.lichvannien.giapha.data.ContentRepository
+import com.lichvannien.giapha.ui.ProfileScreen
+import com.lichvannien.giapha.ui.giatien.MemberDetailScreen
+import com.lichvannien.giapha.ui.giatien.MemberFormScreen
+import com.lichvannien.giapha.ui.giatien.TranhPhaDoScreen
+import com.lichvannien.giapha.ui.vankhan.ClassicalDetailScreen
+import com.lichvannien.giapha.ui.vankhan.GuideDetailScreen
+import com.lichvannien.giapha.ui.vankhan.ModernPrayerScreen
 import java.time.LocalDate
 import java.time.YearMonth
 

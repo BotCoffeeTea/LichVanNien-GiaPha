@@ -80,11 +80,11 @@
         </receiver>
 
         <receiver
-            android:name="com.lichviet.offline.reminder.GiReminderReceiver"
+            android:name="com.lichvannien.giapha.reminder.GiReminderReceiver"
             android:exported="false" />
 
         <receiver
-            android:name="com.lichviet.offline.reminder.BootReceiver"
+            android:name="com.lichvannien.giapha.reminder.BootReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
