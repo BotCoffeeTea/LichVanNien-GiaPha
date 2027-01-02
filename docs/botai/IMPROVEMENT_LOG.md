@@ -383,3 +383,32 @@ wrong store), never hide failing checks.
 - Lesson: split a large `when` into expression-body helpers and keep branch bodies untouched so
   behavior stays identical and diff review stays small; run a compile check before pushing a pure
   refactor.
+
+### AIC-16 — Single package root `com.lichvannien.giapha` on Main (structure / maintainability)
+- Axis: code structure / package hygiene after merging `design/heritage-modern` into `Main`.
+- Discovery: the design branch had kept the imported Văn Khấn & Gia Tiên suites in
+  `com.lichviet.offline`, so `Main` carried two package roots while the app id is
+  `com.lichvannien.giapha`; future branches merging to `Main` must use the Main package root.
+- Change: moved all 25 imported source files into `com.lichvannien.giapha` subpackages
+  (`AppViewModel.kt`, `data/`, `reminder/`, `ui/ProfileScreen.kt`, `ui/Theme.kt`, `ui/giatien/`,
+  `ui/vankhan/`, `util/`), moved the 8 JVM tests and 3 instrumentation tests to matching paths under
+  `app/src/test/java/com/lichvannien/giapha/` and `app/src/androidTest/java/com/lichvannien/giapha/`,
+  rewrote every package/import reference in moved files and host callers (`AppNav`, `EventsScreen`,
+  `UpstreamHosts`, `LockscreenCalendar`, `GioBookRepository`), and updated the two manifest receivers
+  to `com.lichvannien.giapha.reminder.*`; removed the old `com/lichviet/offline` folders. Storage
+  names (`events.json`, `lv_anniversary_book_v1.json`, `lv_family_genealogy_v1.json`,
+  `lichviet_offline_prefs`) and user data formats are unchanged (P4).
+- Metrics before → after: roots on `Main` 2 → 1; `com.lichviet.offline` references in `app/` 179 → 0
+  (only the upstream credit `com.lichviet.nhantuongai` inside `assets/vankhan.json` remains); files
+  moved 36 (25 main, 8 unit tests, 3 androidTests).
+- Adversarial review: "architect" — packages mirror the app's existing `data`/`ui/<feature>` layout
+  and ADR-008 records the rule; "test" — every moved test stays in the package of its target and
+  imports were mechanically rewritten, verified by unit tests + instrumentation on CI; "operator" —
+  manifest receivers and SharedPreferences/JSON file names preserved so existing installs still read
+  their data; "new contributor" — AGENTS.md and README now state the single-root rule and structure.
+- Verification: run 53247857997 (`b911785`) build PASS and instrumented PASS (total 3m36s; coverage
+  INSTRUCTION 9.2%, BRANCH 7.5%, LINE 13.7%, COMPLEXITY 8.5%, METHOD 14.6%) — all 146 JVM tests and
+  5 emulator tests pass from the new package paths.
+- Decision: keep; TD-5 closed.
+- Lesson: convert packages as part of any branch that will merge to `Main`, not after; check data
+  store keys separately from class package names so a rename never orphans user data.

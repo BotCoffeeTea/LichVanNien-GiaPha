@@ -1,7 +1,7 @@
 # Architecture Decisions (BOTAI)
 
 ## ADR-001 — Keep imported Văn Khấn & Gia Tiên code in `com.lichviet.offline`
-Status: accepted.
+Status: superseded by ADR-008 (package consolidated into `com.lichvannien.giapha`; code and assets otherwise kept).
 Context: the features were taken verbatim from `BotCoffeeTea/Debug-rea-lichviet` (`lichviet-kotlin`).
 Decision: keep original packages/files so imports, assets (`vankhan.json`, `modern_prayers.json`,
 `offline_guides.json`) and data models stay intact; only fix host-specific references
@@ -49,3 +49,18 @@ by the stable reminder id (`GiReminderEventBuilder.bookReminderEventId`) or by t
 Re-creating a Sổ Giỗ reminder keeps the lead days already set on the event.
 Consequence: moving a giỗ date in Sổ Giỗ leaves the old reminder at its old date until "Tạo nhắc" is
 pressed again; both are shown meanwhile instead of hiding the new date.
+
+## ADR-008 — Single package root `com.lichvannien.giapha` on Main
+Status: accepted.
+Context: `design/heritage-modern` kept the imported Văn Khấn & Gia Tiên suites in `com.lichviet.offline`,
+so after merging to `Main` the app had two package roots even though the application id is
+`com.lichvannien.giapha`.
+Decision: `Main` uses only `com.lichvannien.giapha`; the imported files were moved into
+`com.lichvannien.giapha` subpackages (`AppViewModel`, `data`, `reminder`, `ui/giatien`, `ui/vankhan`,
+`ui/ProfileScreen.kt`, `ui/Theme.kt`, `util`), with tests under the matching `app/src/test` and
+`app/src/androidTest` paths and the manifest receiver names updated. Storage formats and preference
+files (`events.json`, `lv_anniversary_book_v1.json`, `lv_family_genealogy_v1.json`,
+`lichviet_offline_prefs`) were left unchanged so existing user data stays readable. Every future
+feature branch must use `com.lichvannien.giapha` for all code before it is pushed/merged to `Main`.
+Consequence: no `com.lichviet.offline` imports remain on `Main`; historical log entries and the
+upstream credit in `vankhan.json` still mention the original source.

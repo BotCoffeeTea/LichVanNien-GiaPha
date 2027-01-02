@@ -32,6 +32,7 @@ See `docs/architecture.md` and `DESIGN.md`.
 - Kotlin 2.0, Compose BOM, no DI framework.
 - Repositories expose `StateFlow` and suspend write methods.
 - New feature: create `ui/<feature>`, its model/repository under `data`, register in `AppContainer`, route in `ui/AppNav.kt`.
+- Main uses a single package root, `com.lichvannien.giapha`. Any branch or experiment merged into `Main` must convert its packages to `com.lichvannien.giapha` first (no `com.lichviet.offline` on `Main`).
 - Dates use `java.time.LocalDate`; store ISO strings in JSON. Lunar dates use `LunarDate`.
 - Keep files under 800 lines; split screen + layout + view model when larger.
 - Vietnamese UI copy; code and comments in English.

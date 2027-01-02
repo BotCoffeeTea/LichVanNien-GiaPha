@@ -57,25 +57,24 @@ kiểm tra trên thiết bị nằm ở `docs/BACKLOG.md`.
 app/src/main/java/com/lichvannien/giapha/
 ├── core/calendar/      lõi lịch âm, can chi, tiết khí, ngày lễ, danh sách tháng
 ├── core/events/        lịch lặp sự kiện, lọc theo tháng
-├── data/               mô hình, JSON store, repository, cài đặt, sao lưu sự kiện
+├── data/               mô hình, JSON store, repository, cài đặt, sao lưu sự kiện, kho nội dung & tìm kiếm
 ├── notification/       AlarmManager, receiver, thông báo, thanh lịch màn hình khóa
+├── reminder/           nhắc giỗ của Sổ Giỗ
+├── util/               giới hạn bitmap xuất ảnh, in/chia sẻ HTML
 ├── wallpaper/          vẽ ảnh lịch, đặt màn hình khóa, WorkManager
 ├── widget/             widget lịch âm 4×2
-├── ui/                 theme VHM, components, navigation
+├── ui/                 theme VHM, components, navigation, hồ sơ cá nhân
 │   ├── calendar/       lịch tháng, chi tiết ngày, lễ & giỗ trong tháng
 │   ├── events/         sự kiện, biểu mẫu, sao lưu
+│   ├── giatien/        sổ giỗ, gia phả, thành viên, tranh phả đồ (nhập từ Lịch Việt Offline)
+│   ├── vankhan/        sớ khấn, văn khấn cổ, tài liệu hướng dẫn (nhập từ Lịch Việt Offline)
 │   ├── settings/       cài đặt và quyền
 │   ├── wallpaper/      ảnh lịch, mẫu, trình sửa ảnh
 │   └── upstream/       vỏ nhúng bộ Văn Khấn & Gia Tiên
 ├── AppContainer.kt     lắp ráp repository/service
+├── AppViewModel.kt     view model của bộ Văn Khấn & Gia Tiên
 ├── LichGiaApp.kt       Application
 └── MainActivity.kt
-
-app/src/main/java/com/lichviet/offline/   (bộ Văn Khấn & Gia Tiên nhập từ Lịch Việt Offline)
-├── data/               kho nội dung, tìm kiếm không dấu, yêu thích văn khấn, lưu trữ
-├── ui/vankhan/         sớ khấn, văn khấn cổ, tài liệu hướng dẫn
-├── ui/giatien/         sổ giỗ, gia phả, thành viên, tranh phả đồ
-└── reminder/           nhắc giỗ của Sổ Giỗ
 
 app/src/test/            unit test JVM (lịch, sự kiện, sổ giỗ, gia phả, văn khấn, ảnh lịch, sao lưu)
 ```

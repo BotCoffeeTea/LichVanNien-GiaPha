@@ -10,7 +10,7 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
 - `minSdk 26`, `compileSdk 35`, `targetSdk 35` (`app/build.gradle.kts`), `versionName 1.0.0`.
 - UI: Jetpack Compose (BOM `2024.12.01`, Material 3, `material-icons-extended`),
   Navigation Compose `2.8.5`; two shared UI systems coexist: host VHM (`com.lichvannien.giapha.ui`,
-  theme `ui/theme`) and the imported legacy Compose screens (`com.lichviet.offline.ui`, `ui/Theme.kt`).
+  theme `ui/theme`) and the imported legacy Compose screens (`com.lichvannien.giapha.ui`, `ui/Theme.kt`).
 - Libraries (`gradle/libs.versions.toml`): core-ktx `1.15.0`, activity-compose `1.9.3`,
   lifecycle `2.8.7`, WorkManager `2.10.0`, coroutines `1.9.0`, androidsvg `1.4`, JUnit `4.13.2`.
   No DI framework, no dynamic versions.
@@ -21,9 +21,10 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
   AGP `8.7.3`, JDK 17 (`temurin` in CI).
 - Entry points: `MainActivity` (edge-to-edge, notification permission), `LichGiaApp` (owns
   `AppContainer`), `ui/AppNav.kt` (routes), `ui/upstream/UpstreamHosts.kt` (legacy suite hosts).
-- Source packages: `core/calendar`, `core/events`, `data` (+`data/model`), `notification`, `wallpaper`,
-  `widget`, `ui/*` (calendar, events, settings, wallpaper, components, theme, upstream), and the
-  imported suites in `com.lichviet.offline` (`data`, `reminder`, `ui/giatien`, `ui/vankhan`, `util`).
+- Source packages: `core/calendar`, `core/events`, `data` (+`data/model`), `notification`, `reminder`,
+  `wallpaper`, `widget`, `util`, `ui/*` (calendar, events, settings, wallpaper, components, theme,
+  upstream, giatien, vankhan, profile) and the imported suite code now under the same
+  `com.lichvannien.giapha` package root (`data`, `reminder`, `ui/giatien`, `ui/vankhan`, `util`).
 - Data: local JSON files in app private storage and SharedPreferences; no network, no accounts, no
   secrets. `AndroidManifest.xml` declares notification, wallpaper, exact-alarm and boot permissions,
   FileProvider narrowed to `cache/exports/`, and `<queries>` for SEND image/png and text/plain.

@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53247857997, commit `b911785` — `build` PASS and `instrumented` PASS (3m 36s total; coverage LINE 13.7% / BRANCH 7.5%, detekt/ktlint/lint pass): imported suites, tests and manifest receivers moved to `com.lichvannien.giapha`; all 146 JVM tests and 5 emulator tests pass.
 - Run 53239690047, commit `be88450` — `build` PASS (6m 03s, including the ktlint, detekt and lint steps) and `instrumented` PASS (5m 29s): the renderer split compiles and the prayer tests/19-template smoke test pass; coverage INSTRUCTION 9.2% (14987/163770), BRANCH 7.5% (915/12225), LINE 13.7% (1749/12811), COMPLEXITY 8.5%.
 - Run 53238334081, commit `76002fb` — `build` PASS (5m 06s, including the ktlint, detekt and lint steps) and `instrumented` PASS (4m 27s): `ClassicalPrayerFillTest` fills a classical prayer from the saved profile and restores the original text on the API 30 emulator.
 - Run 53238311790, commit `9eae953` — `build` PASS (4m 31s, `Kotlin style (ktlint)` step PASS 12s) and `instrumented` PASS (4m 40s): ktlint plugin 15.0.1 with curated `.editorconfig` rules.
@@ -95,20 +96,20 @@
   annual 29/2 events matching 28/2 in other years, annual lunar day-30 events matching the day-29 fallback)
   and `EventMonthFilterTest` (no month keeps all, chosen month matches only that month, label format).
 - `core/family`: removed with the old Gia Phả feature.
-- Imported suites: `com.lichviet.offline.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
+- Imported suites (all under the single `com.lichvannien.giapha` package root since the merge): `com.lichvannien.giapha.GiaPhaHelpersTest` (days-in-month, age text, gi milestones,
   honorific names, member ordering, sample tree, anniversary sanitizing, next gi occurrence, generation
   Roman labels I–XII, member filtering by generation and birth-year range combined with query,
   living/deceased, branch and null birth-year cases, diacritic-insensitive member query, CSV round trip
-  with quotes/newlines/separators/BOM), `com.lichviet.offline.data.VietnameseSearchTest` (diacritic and
+  with quotes/newlines/separators/BOM), `com.lichvannien.giapha.data.VietnameseSearchTest` (diacritic and
   đ/Đ removal, case folding, trim, decomposed input, matching, real mismatches and title/note multi-field
-  matching) and `com.lichviet.offline.data.PrayerFavoritesTest` (modern and classical favorite keys,
+  matching) and `com.lichvannien.giapha.data.PrayerFavoritesTest` (modern and classical favorite keys,
   toggle add/remove, encode/parse round trip with blank lines, empty/null input, favorites chip combined
   with diacritic-insensitive search in both lists and with the classical category filter, unfavoriting
-  removes from results) and `com.lichviet.offline.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round
+  removes from results) and `com.lichvannien.giapha.LichVietLunarCalendarTest` (Tết 2024 round trip, full-moon round
   trip, invalid lunar day rejection).
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
-  `com.lichviet.offline.data.ModernPrayerRendererTest` (9 tests: đống thổ owner/address/region lines
+  `com.lichvannien.giapha.data.ModernPrayerRendererTest` (9 tests: đống thổ owner/address/region lines
   for Bắc/Trung/Nam, borrowing-age branch, cất nóc owner and borrower branches, wedding bride/groom
   names, giỗ honourific by role, blank fill dots, unknown-id fallback, a smoke pass across all 19
   modern prayer ids for short text or raw `${` placeholders, and `honorificName` role/gender/auto
@@ -163,13 +164,13 @@
 - `app/src/androidTest/java/com/lichvannien/giapha/ui/components/LichTopBarTest.kt`: the host top bar
   shows its title, exposes a back button labelled "Quay lại" that invokes the callback, and has no back
   button when `onBack` is null.
-- `app/src/androidTest/java/com/lichviet/offline/ui/AppHeaderTest.kt`: the legacy header shows its
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/AppHeaderTest.kt`: the legacy header shows its
   title and its back control is labelled "Quay lại" and clickable.
-- `app/src/androidTest/java/com/lichviet/offline/ui/vankhan/VanKhanFavoritesTest.kt`: with a real
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/vankhan/VanKhanFavoritesTest.kt`: with a real
   `AppViewModel` and `VanKhanScreen` (window `subTab = 0`): tapping a "Yêu thích" star stores exactly
   one favorite for that prayer, the star becomes "Bỏ yêu thích", and the "Yêu thích (1)" chip filters
   the list to the favorited prayer while another prayer disappears.
-- `app/src/androidTest/java/com/lichviet/offline/ui/vankhan/ClassicalPrayerFillTest.kt`: with a real
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/vankhan/ClassicalPrayerFillTest.kt`: with a real
   `AppViewModel` holding a saved profile (Nguyễn Văn A, Hà Nội) and `ClassicalDetailScreen` showing a
   synthetic prayer (id 9001) with "……" placeholders: "✨ Điền theo Hồ sơ" fills the owner name and
   address, then "↩️ Xem nguyên bản" removes the name and restores the original dots.
@@ -252,5 +253,5 @@
   list and "Sắp tới" must be verified on a real device with real Sổ Giỗ and event data (T-07).
 
 ## Next verification step
-Install the APK from run 53239690047 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53247857997 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new classical prayer fill/restore and oversized-backup checks).

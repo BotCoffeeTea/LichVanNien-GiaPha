@@ -55,5 +55,6 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   warning count after the upgrade was not read from the log (lint passed with 0 errors; baseline
   before the upgrade was 25 version notices).
 - **Imported suite data uses two lunar calendars** (host `core.calendar.LunarCalendar` and
-  `com.lichviet.offline.data.LunarCalendar`): kept to preserve upstream behaviour; consistency on
-  the same dates is covered by tests for the paths that merge them.
+  `com.lichvannien.giapha.data.LunarCalendar`): kept to preserve upstream behaviour (same package root
+  now, different implementations); consistency on the same dates is covered by tests for the paths
+  that merge them.

@@ -6,7 +6,7 @@
 MainActivity
   └─ LichGiaTheme + AppNavHost
        ├─ ui/calendar ── CalendarViewModel ── core/calendar
-       ├─ per-tab hosts ui/upstream ── com.lichviet.offline.AppViewModel
+       ├─ per-tab hosts ui/upstream ── com.lichvannien.giapha.AppViewModel
        │       ├─ Văn Khấn: sớ khấn, 88 văn khấn cổ, phong tục (assets JSON)
        │       └─ Gia Tiên: Sổ Giỗ, Cây Gia Phả, Tranh Phả Đồ (filesDir JSON)
        ├─ ui/events   ── EventsViewModel   ── data/EventRepository ── JSON file
@@ -28,7 +28,7 @@ BootReceiver ── ReminderScheduler + DailyWallpaperWorker
 - **Một module**: app nhỏ, tách package theo feature; có thể tách module khi thêm đồng bộ hoặc widget.
 - **AlarmManager**: nhắc theo giờ người dùng chọn; WorkManager chỉ dùng cho ảnh nền hằng ngày vì không cần chính xác đến giây.
 - **Canvas cho ảnh khóa**: worker không cần dựng Compose, ảnh ổn định và nhanh.
-- **Gia phả & Văn khấn nhập từ Lịch Việt Offline**: mã nguồn, dữ liệu và giao diện hai bộ tính năng được lấy từ `BotCoffeeTea/Debug-rea-lichviet` (`lichviet-kotlin`) và giữ nguyên trong package `com.lichviet.offline`, chạy trong hai tab Gia phả / Văn khấn qua `ui/upstream/UpstreamHosts.kt`; dữ liệu sổ giỗ và gia phả lưu trong `filesDir`, có receiver nhắc giỗ và FileProvider riêng.
+- **Gia phả & Văn khấn nhập từ Lịch Việt Offline**: mã nguồn, dữ liệu và giao diện hai bộ tính năng được lấy từ `BotCoffeeTea/Debug-rea-lichviet` (`lichviet-kotlin`) và đặt trong cùng package gốc `com.lichvannien.giapha` (`data`, `reminder`, `ui/giatien`, `ui/vankhan`, `util`), chạy trong hai tab Gia phả / Văn khấn qua `ui/upstream/UpstreamHosts.kt`; dữ liệu sổ giỗ và gia phả lưu trong `filesDir`, có receiver nhắc giỗ và FileProvider riêng. Mọi nhánh phát triển phải đổi package về `com.lichvannien.giapha` trước khi gộp lên `Main`.
 - **Thông báo mở thẳng màn hình liên quan**: intent của thông báo mang `eventId` (mở chi tiết sự kiện) hoặc `openWallpaper` (mở ảnh lịch); `MainActivity` đọc cả khi khởi động lẫn trong `onNewIntent`, rồi xóa extra để xoay màn hình không mở lại.
 
 ## Rủi ro

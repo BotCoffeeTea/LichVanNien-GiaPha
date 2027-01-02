@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "be88450",
+  "updated_from_commit": "b911785",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -64,6 +64,7 @@
     {"id": "T-58", "objective": "Upgrade Gradle wrapper to 8.14.3 after checking AGP 8.9.1 compatibility", "agent": "16 DevOps Engineer", "status": "done", "evidence": "b783ca2; wrapper 8.11.1 -> 8.14.3 only; CI run 53238289745 green (build + instrumented)"},
     {"id": "T-59", "objective": "Add ktlint formatter and a curated style gate to CI", "agent": "16 DevOps Engineer", "status": "done", "evidence": "9eae953; ktlint plugin 15.0.1, .editorconfig with no-wildcard-imports + no-trailing-spaces, ktlintCheck step in CI, ktlintFormat available; TD-13 opened for remaining rules; CI run 53238311790 green (build + instrumented)"},
     {"id": "T-60", "objective": "Add an emulator flow test for classical prayer profile filling and restoring", "agent": "20 QA Engineer", "status": "done", "evidence": "76002fb; ClassicalPrayerFillTest drives Điền theo Hồ sơ and Xem nguyên bản through ClassicalDetailScreen; CI run 53238334081 green (build + instrumented)"},
-    {"id": "T-61", "objective": "Split ModernPrayerRenderer.render into grouped template helpers (TD-12)", "agent": "22 Technical Debt Specialist", "status": "done", "evidence": "d2ff9f8, be88450; render delegates to mainPrayerText and familyOccasionText with unchanged templates; LongParameterList 12 -> 14; CI run 53239690047 green (build + instrumented)"}
+    {"id": "T-61", "objective": "Split ModernPrayerRenderer.render into grouped template helpers (TD-12)", "agent": "22 Technical Debt Specialist", "status": "done", "evidence": "d2ff9f8, be88450; render delegates to mainPrayerText and familyOccasionText with unchanged templates; LongParameterList 12 -> 14; CI run 53239690047 green (build + instrumented)"},
+    {"id": "T-62", "objective": "Move imported Văn Khấn / Gia Tiên suites into the com.lichvannien.giapha package root on Main", "agent": "09 Integration Engineer", "status": "done", "evidence": "b911785; all Kotlin sources, tests, manifest receivers and imports migrated from com.lichviet.offline to com.lichvannien.giapha; storage file/prefs names unchanged; TD-5 closed; CI run 53247857997 green (build + instrumented)"}
   ]
 }

@@ -1,6 +1,6 @@
 # Security Report (BOTAI audit)
 
-Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.offline`.
+Scope: app module `com.lichvannien.giapha` (including the imported Văn Khấn / Gia Tiên suites, now under the same package root).
 
 ## Findings verified in code
 - No network permission, no accounts, no secrets in repository. All data stays on device.
