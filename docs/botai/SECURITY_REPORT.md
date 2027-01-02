@@ -12,13 +12,12 @@ Scope: app module `com.lichvannien.giapha` (including the imported Văn Khấn /
   `canScheduleExactAlarms()` with an inexact while-idle fallback.
 - The four widget receivers (`CompactWidgetProvider`, `LunarWidgetProvider`, `MonthWidgetProvider`,
   `FullWidgetProvider`) are exported as the App Widget framework requires; they only handle
-  `APPWIDGET_UPDATE`, protected boot/time/date/package broadcasts and the app's own
-  `com.lichvannien.giapha.action.WIDGET_CLOCK_TICK` action (sent by an explicit PendingIntent to its
-  own provider, updating only the clock text with current system time), ignore intent extras, and
-  render local read-only calendar, event and Sổ Giỗ data through RemoteViews without executing
-  intent data. Widget taps carry fixed navigation extras (`openCalendar`, `openDate`, `openMonth`,
-  `eventId`) that `MainActivity` validates with `LocalDate`/`YearMonth` parsing and consumes
-  immediately.
+  `APPWIDGET_UPDATE` and protected boot/time/date/package broadcasts, ignore intent extras, and render
+  local read-only calendar, event and Sổ Giỗ data through RemoteViews without executing intent data.
+  Widget taps carry fixed navigation extras (`openCalendar`, `openDate`, `openMonth`, `eventId`) that
+  `MainActivity` validates with `LocalDate`/`YearMonth` parsing and consumes immediately. The clock is
+  a framework `TextClock` rendered by the launcher from local system time; the app exposes no tick
+  action or clock alarm.
 - Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`; the document title is
   HTML-escaped and the view reference is dropped once the print adapter is created.
 - Notification calls check `POST_NOTIFICATIONS` (and notification-enabled state) directly before

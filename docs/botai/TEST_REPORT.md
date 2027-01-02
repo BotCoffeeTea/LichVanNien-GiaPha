@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53306069061, commit `47b0c7f` (branch `fix/audit-hardening`, not yet merged to `Main`) — `build` PASS (3m 29s: 171 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 32s, total 3m 35s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17147/171755), BRANCH 8.0% (1084/13467), LINE 15.0% (2037/13623), COMPLEXITY 9.2% (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862). This run verifies the widget clock moved to the framework `TextClock` (all four layouts inflate `TextClock` with `HH:mm` in both modes) and the removal of the app alarm/partial-update ticker; real launcher ticking across screen off/on remains device QA (T-07).
 - Run 53294350625, commit `d89d09d` — `build` PASS (2m 20s: 173 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m 36s, total 3m 40s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17210/172037), BRANCH 8.0% (1084/13471), LINE 14.9% (2041/13680), COMPLEXITY 9.2% (913/9894), METHOD 16.2% (506/3125), CLASS 10.3% (89/864). This run verifies the widget clock updating from system local time every minute through a pure schedule/formatter, an inexact non-wakeup alarm and partial RemoteViews clock update; real per-minute delivery on a launcher remains device QA (T-07).
 - Run 53291325517, commit `a017b1e` — `build` PASS (3m12s: 171 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m56s, total 3m56s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17184/171816), BRANCH 8.0% (1084/13467), LINE 15.0% (2039/13629), COMPLEXITY 9.2% (911/9887), METHOD 16.2% (504/3118), CLASS 10.2% (88/862). This run verifies widget idle-load skipping and full RemoteViews renderer action application; first attempt `5d99af9` build PASS and instrumented failed one new renderer fixture assertion (holiday data still present in the “empty” fixture), fixed in `a017b1e`.
 - Run 53279920042, commit `9729c5e` — `build` PASS (3m55s: unit tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m36s, total 3m55s): 28 Compose/bitmap/RemoteViews emulator tests in 17 files and 171 JVM tests pass; coverage INSTRUCTION 10.0% (17184/171794), BRANCH 8.1% (1084/13461), LINE 15.0% (2039/13625), COMPLEXITY 9.2% (911/9884), METHOD 16.2% (504/3118), CLASS 10.2% (88/862). This run delivers the four-shared-data widget suite from `docs/WIDGET_DESIGN_SPEC.md`; the first attempt `c699c8a` failed three new resolver assertions (wrong expected Can Chi and test dates near holidays), fixed in `8b7992f`; `4aca3e6` passed build but its new `WidgetLayoutTest` failed on the emulator because a plain `View` divider is rejected by RemoteViews and the test asserted on the parent instead of the returned inflated view, fixed in `9729c5e`.
@@ -101,9 +102,6 @@
   candidates merge with "Việt Nam"/"Gia đình"/"Cá nhân" categories and date-first sorting; the list
   caps at three while keeping a lunar day-30 giỗ on the core day-29 fallback; a Sổ Giỗ entry whose
   reminder event exists is not repeated).
-- `core/widget`: `WidgetClockScheduleTest` (2 tests: next trigger rounds up to the next minute plus
-  500 ms including 10:05:30, exact minute 10:05:00 and 23:59:59 rolling to the next day; clock output
-  is local 24-hour `HH:mm`).
 - `core/calendar`: `MonthObservancesTextTest` (shared text includes header, month title, summary
   counts, ascending day lines with solar date/weekday/lunar date/Can Chi, item titles with type labels
   and reminder times; empty month prints zero counts and its message with no bullet lines; leap lunar
@@ -186,9 +184,9 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD, COMPLEXITY and CLASS percentages to the log and job summary and uploads the
-  report as `android-coverage-report`. Latest measured baseline (run 53294350625): LINE 14.9%
-  (2041/13680), BRANCH 8.0% (1084/13471), INSTRUCTION 10.0% (17210/172037), COMPLEXITY 9.2%
-  (913/9894), METHOD 16.2% (506/3125), CLASS 10.3% (89/864) — low because only pure logic has unit
+  report as `android-coverage-report`. Latest measured baseline (run 53306069061): LINE 15.0%
+  (2037/13623), BRANCH 8.0% (1084/13467), INSTRUCTION 10.0% (17147/171755), COMPLEXITY 9.2%
+  (910/9886), METHOD 16.1% (503/3117), CLASS 10.2% (88/862) — low because only pure logic has unit
   tests; Compose and legacy state code are untested by JVM tests. The CI ratchet floor was raised
   from LINE 11.0% to 12.5% in AIC-18.
 
@@ -259,7 +257,7 @@
   content descriptions and click listeners after dynamic colour/background actions.
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
   KVM enabled) and uploads `android-instrumented-test-report`. All 30 tests in 18 files pass in
-  run 53294350625 (see the top of this report).
+  run 53306069061 (see the top of this report).
 
 ## Not covered (evidence-based limitations)
 - Android instrumentation tests now cover the two header composables, the prayer flows, event
@@ -269,7 +267,7 @@
   emulator; permission dialogs, SAF pickers, print/WebView, photo picking and cropping gestures,
   real launcher widget placement/resize/tap navigation and legacy screens are still checked by JVM
   tests, build/lint and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is 14.9% LINE / 8.0% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
+- JaCoCo coverage is 15.0% LINE / 8.0% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
   legacy state code remain mostly covered only by the manual checklist and the instrumented tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
   regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15,
@@ -318,10 +316,11 @@
   their launcher picker entries, real cell sizes, dark theme, resize threshold fallback (4×2 A/B
   lunar day shown only at ≥150dp/≥185dp) and per-instance tap navigation still require device QA
   (T-07).
-- The widget per-minute clock tick (inexact non-wakeup `setWindow` alarm, partial RemoteViews clock
-  update, cancellation when the last widget is removed, clock matching system time after a manual
-  time or timezone change, and screen-off deferral) is unit-checked for the schedule/formatter and
-  compile-checked on Android; real launcher delivery must be verified on a device (T-07).
+- The widget clock now uses the framework `TextClock`; the emulator tests assert every layout inflates
+  the clock with `HH:mm` in both 12/24-hour modes and the renderer leaves it to update itself, and
+  this is compile/layout/RemoteViews-inflation checked; actual launcher ticking every minute, refresh
+  when returning to the home screen after screen off, and time/timezone change behavior must be
+  verified on a device (T-07).
 - The living-member "Tạo nhắc sinh nhật" action (button flow, result dialog created vs existing,
   actual AlarmManager reminder firing and event appearing in the Sự kiện tab) is compile- and
   builder-unit-checked only; it must be verified on a real device (T-07).
@@ -352,7 +351,7 @@
   (T-07).
 
 ## Next verification step
-Install the APK from run 53294350625 on a real Android 13 device and follow `docs/BACKLOG.md` (including
-the four widget variants, their launcher placement/resize/dark-mode/tap checks and the clock matching
-system time each minute, plus the classical prayer fill/restore, kinship in-law terms and giỗ reminder
-checks).
+Install the APK from run 53306069061 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+the four widget variants, their launcher placement/resize/dark-mode/tap checks and the clock advancing
+each minute and following manual time/timezone changes, plus the classical prayer fill/restore, kinship
+in-law terms and giỗ reminder checks).

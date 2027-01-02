@@ -79,11 +79,11 @@ Sổ Giỗ through `GioBookRepository.read`; four RemoteViews providers (`Compac
 share one midnight scheduler and unique per-instance PendingIntents. 4×2 A/B calendar cells show the
 lunar day when the widget has enough height and fall back to solar day only when resized smaller;
 4×4 always shows both. Widget white/cream/red/navy colours live in `values/colors.xml` with
-`values-night` dark tokens. The clock text is refreshed every minute from system local time through
-pure `WidgetClockSchedule` (next minute + 500 ms, 24-hour `HH:mm`), `widget/WidgetClockTicker`
-(one inexact non-wakeup `setWindow` RTC alarm, cancelled when no widget remains) and
-`WidgetUpdateManager.updateClock` (partial RemoteViews update of only `R.id.widget_clock`, no event
-or Sổ Giỗ read), alongside the midnight/30-minute refresh of the full model.
+`values-night` dark tokens. The clock view is the framework-supported `TextClock` with `HH:mm` in
+both 12/24-hour modes (from `@string/widget_clock_format`), so the launcher updates it every minute
+while visible, refreshes it immediately when visible and follows system time/timezone changes without
+any app alarm, wakeup or partial RemoteViews update; the application keeps only the midnight/30-minute
+refresh of the full model.
 Consequence: event/Sổ Giỗ edits update every widget through `LunarWidgetProvider.updateAll`, and
 the widget layer contains no lunar arithmetic, recurrence logic or direct JSON parsing.
 

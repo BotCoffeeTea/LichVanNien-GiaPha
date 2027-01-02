@@ -30,12 +30,10 @@
 - Refresh policy avoids exact alarms: `updatePeriodMillis` (30 minutes) and system triggers refresh
   the full model, a single inexact midnight `setAndAllowWhileIdle` alarm (shared across widget types)
   refreshes the date, and boot/time/timezone/date/package broadcasts plus app event/Sổ Giỗ edits
-  update immediately. For the clock, `WidgetClockTicker` schedules one inexact, non-wakeup
-  `AlarmManager.setWindow` RTC alarm per minute at the next minute + 500 ms; `updateClock` builds a
-  partial RemoteViews containing only `R.id.widget_clock` and calls `partiallyUpdateAppWidget`
-  without reading events or Sổ Giỗ, then reschedules (or cancels when the last widget is removed).
-  The clock follows the device's local system time within a minute while widgets exist, with no exact
-  alarm permission and no wake while the screen is off (the OS/OEM may defer ticks while dozing).
+  update immediately. For the clock, every widget layout uses the framework `TextClock` (`HH:mm` in
+  both 12/24-hour modes), which keeps its own minute ticker in the launcher process only while the
+  widget is visible, updates immediately when visible and follows system time/timezone changes; the
+  app schedules no clock alarm, wakes no process and sends no partial RemoteViews update per minute.
 
 ## Already in place
 - Calendar month grid, prayer library, family screens and wallpaper template previews compute content

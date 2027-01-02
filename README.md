@@ -21,8 +21,8 @@ màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, 
 - **Ảnh lịch**: 4 mẫu và ảnh riêng, tỷ lệ 9:20 (mặc định), 9:16, 19.5:9, 20:9; lưu vào thư viện,
   đặt làm màn hình khóa, chia sẻ PNG và tự động đổi mỗi ngày bằng WorkManager.
 - **Màn hình khóa & widget**: thanh lịch màn hình khóa (ngày Dương/Âm, Can Chi, đếm ngược lễ/giỗ, có
-  tùy chọn nội dung) và bốn widget lịch âm dùng chung dữ liệu: 2×2 (giờ cập nhật mỗi phút theo giờ
-  hệ thống, ngày Dương/Âm, tối đa 2 sự kiện), 4×2 A (ngày, Can Chi, Tiết khí, lịch tháng, tối đa 3 sự
+  tùy chọn nội dung) và bốn widget lịch âm dùng chung dữ liệu: 2×2 (giờ hệ thống tự cập nhật mỗi
+  phút, ngày Dương/Âm, tối đa 2 sự kiện), 4×2 A (ngày, Can Chi, Tiết khí, lịch tháng, tối đa 3 sự
   kiện), 4×2 B (lịch tháng là trọng tâm) và 4×4 (đầy đủ ngày, Can Chi, Tiết khí, lịch tháng có ngày
   Âm/Dương và sự kiện có nhãn loại).
 - **Giao diện** Material 3 sáng/tối, tiếng Việt, bố cục tối ưu cho điện thoại.
