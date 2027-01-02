@@ -165,8 +165,25 @@ object ModernPrayerRenderer {
         val borrower = if (n.borrowedPersonBirthYear != null) s(n.borrowedPersonBirthYear) else null
         val role = x(n.worshipperRole)
         val spouseName = n.spouseOrPartnerName.trim()
+        return mainPrayerText(prayer, n, h, owner, address, yearCanChi, dayCanChi, monthCanChi, tietKhi, borrower, role, spouseName)
+            ?: familyOccasionText(prayer, n, h, owner, address, yearCanChi, dayCanChi, monthCanChi, tietKhi, borrower, role, spouseName)
+            ?: prayer.subtitle
+    }
 
-        return when (prayer.id) {
+    private fun mainPrayerText(
+        prayer: ModernPrayer,
+        n: PrayerParams,
+        h: BirthInfo,
+        owner: String,
+        address: String,
+        yearCanChi: String,
+        dayCanChi: String,
+        monthCanChi: String,
+        tietKhi: String,
+        borrower: BirthInfo?,
+        role: HonorificRole,
+        spouseName: String,
+    ): String? = when (prayer.id) {
             "khan-dong-tho" -> {
                 val e = if (n.isBorrowingAge && n.borrowedPersonName.isNotBlank()) {
                     "Tín chủ đứng lễ đại diện (Mượn tuổi) là: ${n.borrowedPersonName}, sinh năm ${n.borrowedPersonBirthYear ?: ""} (${borrower?.full ?: ""} – mệnh ${borrower?.napAm ?: ""}), thay mặt làm lễ khởi công cho gia chủ là ${n.ownerName} (sinh năm ${n.ownerBirthYear} – ${h.full})."
@@ -533,6 +550,23 @@ Cúi xin Chư vị Tôn thần và Liệt vị Gia tiên hoan hỷ chứng giám
 Con lễ bạc tâm thành, trước án kính lễ.
 
 Nam mô A Di Đà Phật! (3 lần, 3 vái)"""
+            else -> null
+        }
+
+    private fun familyOccasionText(
+        prayer: ModernPrayer,
+        n: PrayerParams,
+        h: BirthInfo,
+        owner: String,
+        address: String,
+        yearCanChi: String,
+        dayCanChi: String,
+        monthCanChi: String,
+        tietKhi: String,
+        borrower: BirthInfo?,
+        role: HonorificRole,
+        spouseName: String,
+    ): String? = when (prayer.id) {
             "khan-cung-mu-day-thang" -> {
                 val spouse = if (spouseName.isNotEmpty()) " cùng phối ngẫu là $spouseName" else ""
                 """Nam mô A Di Đà Phật! (3 lần, 3 vái)
@@ -609,7 +643,7 @@ Chúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được ph
 
 Nam mô A Di Đà Phật! (3 lần, 3 lạy)"""
             }
-            else -> prayer.subtitle
+            else -> null
         }
     }
 
