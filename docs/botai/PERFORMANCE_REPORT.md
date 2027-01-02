@@ -27,11 +27,15 @@
   `DayInfoProvider`, `EventSchedule` and `MonthObservancesBuilder` with no second lunar/conversion engine.
 - RemoteViews layouts use shape drawables and text only (no bitmaps or large backgrounds); the month
   grid is 42 text cells with `values-night` colour resources for system dark mode.
-- Refresh policy avoids exact alarms: `updatePeriodMillis` (30 minutes) keeps the clock reasonably fresh,
-  a single inexact midnight `setAndAllowWhileIdle` alarm (shared across widget types) refreshes the date,
-  and boot/time/timezone/date/package broadcasts plus app event/Sổ Giỗ edits update immediately.
-  Limitation: the clock can be up to 30 minutes old between system-triggered updates; this is the
-  framework/battery trade-off and is listed in the device QA checklist.
+- Refresh policy avoids exact alarms: `updatePeriodMillis` (30 minutes) and system triggers refresh
+  the full model, a single inexact midnight `setAndAllowWhileIdle` alarm (shared across widget types)
+  refreshes the date, and boot/time/timezone/date/package broadcasts plus app event/Sổ Giỗ edits
+  update immediately. For the clock, `WidgetClockTicker` schedules one inexact, non-wakeup
+  `AlarmManager.setWindow` RTC alarm per minute at the next minute + 500 ms; `updateClock` builds a
+  partial RemoteViews containing only `R.id.widget_clock` and calls `partiallyUpdateAppWidget`
+  without reading events or Sổ Giỗ, then reschedules (or cancels when the last widget is removed).
+  The clock follows the device's local system time within a minute while widgets exist, with no exact
+  alarm permission and no wake while the screen is off (the OS/OEM may defer ticks while dozing).
 
 ## Already in place
 - Calendar month grid, prayer library, family screens and wallpaper template previews compute content

@@ -14,7 +14,7 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 15.0%, BRANCH 8.0%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 14.9%, BRANCH 8.0%, floor LINE
   12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
@@ -48,13 +48,15 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 - **Lock-screen bar and widgets read Sổ Giỗ/events from shared local readers** (ADR-005, ADR-009)
   instead of the in-memory repository: required because they run outside the activity; shared
   `GioBookRepository.read` and `EventRepository.readStored` are the single sources.
-- **Widget clock freshness and theme are framework-limited**: `updatePeriodMillis` refreshes at most
-  every 30 minutes, with extra updates on system time/timezone/date/boot/package events and app data
-  edits; the clock can be up to 30 minutes old between system triggers, avoiding a per-minute exact
-  alarm. RemoteViews colours follow the system `values-night` uiMode, not the app's forced Sáng/Tối
-  setting; 4×2 A/B calendar cells show lunar days only when the widget is tall enough and fall back to
-  solar days when resized smaller (4×4 always shows both). Real launcher cell sizes, resize, dark mode
-  and TalkBack still need the device QA pass (T-07).
+- **Widget clock is minute-fresh via an inexact non-wakeup tick; widget theme is framework-limited**:
+  the clock updates from system local time every minute through an inexact `setWindow` RTC alarm
+  (no exact-alarm permission, no wake while the screen is off, so the OS/OEM may defer a tick while
+  dozing) and a partial RemoteViews update of only the clock view, alongside the 30-minute
+  `updatePeriodMillis` and system time/timezone/date/boot/package triggers. RemoteViews colours follow
+  the system `values-night` uiMode, not the app's forced Sáng/Tối setting; 4×2 A/B calendar cells show
+  lunar days only when the widget is tall enough and fall back to solar days when resized smaller
+  (4×4 always shows both). Real launcher cell sizes, resize, dark mode, clock delivery and TalkBack
+  still need the device QA pass (T-07).
 - **Giỗ de-duplication is date-scoped** (ADR-007): moving a giỗ date in Sổ Giỗ leaves the old
   reminder event at its old date until "Tạo nhắc" is pressed again; both rows show meanwhile by
   design, instead of hiding the new date.
