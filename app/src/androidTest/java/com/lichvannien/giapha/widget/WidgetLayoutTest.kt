@@ -24,9 +24,10 @@ class WidgetLayoutTest {
         )
         layouts.forEach { layout ->
             val parent = FrameLayout(context)
-            RemoteViews(context.packageName, layout).apply(context, parent)
-            assertNotNull(parent.findViewById(R.id.widget_root))
-            assertNotNull(parent.findViewById(R.id.widget_events_panel))
+            val inflated = RemoteViews(context.packageName, layout).apply(context, parent)
+            val layoutName = context.resources.getResourceEntryName(layout)
+            assertNotNull("Missing root in $layoutName", inflated.findViewById(R.id.widget_root))
+            assertNotNull("Missing events panel in $layoutName", inflated.findViewById(R.id.widget_events_panel))
         }
     }
 
@@ -54,10 +55,11 @@ class WidgetLayoutTest {
         )
         layouts.forEach { layout ->
             val parent = FrameLayout(context)
-            RemoteViews(context.packageName, layout).apply(context, parent)
+            val inflated = RemoteViews(context.packageName, layout).apply(context, parent)
+            val layoutName = context.resources.getResourceEntryName(layout)
             calendarIds.forEach { id ->
                 val name = context.resources.getResourceEntryName(id)
-                assertNotNull("Missing $name in layout $layout", parent.findViewById(id))
+                assertNotNull("Missing $name in layout $layoutName", inflated.findViewById(id))
             }
         }
     }
@@ -65,7 +67,7 @@ class WidgetLayoutTest {
     @Test
     fun fullLayoutHasCategorizedEventRowsAndTapTargets() {
         val parent = FrameLayout(context)
-        RemoteViews(context.packageName, R.layout.widget_lunar_full).apply(context, parent)
+        val inflated = RemoteViews(context.packageName, R.layout.widget_lunar_full).apply(context, parent)
         val ids = intArrayOf(
             R.id.widget_day_panel,
             R.id.widget_can_chi_panel,
@@ -79,7 +81,7 @@ class WidgetLayoutTest {
         )
         ids.forEach { id ->
             val name = context.resources.getResourceEntryName(id)
-            assertNotNull("Missing $name in full widget", parent.findViewById(id))
+            assertNotNull("Missing $name in full widget", inflated.findViewById(id))
         }
     }
 }

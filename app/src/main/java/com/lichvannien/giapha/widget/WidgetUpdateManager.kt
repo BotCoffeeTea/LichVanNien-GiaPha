@@ -10,11 +10,12 @@ import com.lichvannien.giapha.core.widget.WidgetUiModel
 enum class WidgetKind(
     val layoutId: Int,
     val providerClass: Class<out BaseLunarWidgetProvider>,
+    val lunarCellMinHeightDp: Int,
 ) {
-    COMPACT(R.layout.widget_lunar_compact, CompactWidgetProvider::class.java),
-    A4X2(R.layout.widget_lunar_calendar, LunarWidgetProvider::class.java),
-    B4X2(R.layout.widget_lunar_month, MonthWidgetProvider::class.java),
-    FULL(R.layout.widget_lunar_full, FullWidgetProvider::class.java),
+    COMPACT(R.layout.widget_lunar_compact, CompactWidgetProvider::class.java, Int.MAX_VALUE),
+    A4X2(R.layout.widget_lunar_calendar, LunarWidgetProvider::class.java, 150),
+    B4X2(R.layout.widget_lunar_month, MonthWidgetProvider::class.java, 185),
+    FULL(R.layout.widget_lunar_full, FullWidgetProvider::class.java, 0),
 }
 
 /** Updates every widget variant from the same model and keeps the daily refresh scheduled. */
@@ -62,10 +63,13 @@ internal object WidgetUpdateManager {
         model: WidgetUiModel,
     ) {
         val views = RemoteViews(context.packageName, kind.layoutId)
+        val options = manager.getAppWidgetOptions(widgetId)
+        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        val showLunar = heightDp <= 0 || heightDp >= kind.lunarCellMinHeightDp
         when (kind) {
             WidgetKind.COMPACT -> WidgetRenderers.renderCompact(context, views, model, widgetId)
-            WidgetKind.A4X2 -> WidgetRenderers.renderA4x2(context, views, model, widgetId)
-            WidgetKind.B4X2 -> WidgetRenderers.renderB4x2(context, views, model, widgetId)
+            WidgetKind.A4X2 -> WidgetRenderers.renderA4x2(context, views, model, widgetId, showLunar)
+            WidgetKind.B4X2 -> WidgetRenderers.renderB4x2(context, views, model, widgetId, showLunar)
             WidgetKind.FULL -> WidgetRenderers.renderFull(context, views, model, widgetId)
         }
         manager.updateAppWidget(widgetId, views)

@@ -126,12 +126,13 @@
         </LinearLayout>
     </LinearLayout>
 
-    <View
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="2dp"
         android:layout_marginBottom="1dp"
-        android:background="@color/widget_outline" />
+        android:background="@color/widget_outline"
+        android:includeFontPadding="false" />
 
     <LinearLayout
         android:id="@+id/widget_events_panel"

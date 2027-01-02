@@ -91,6 +91,7 @@ internal object WidgetRenderers {
         views: RemoteViews,
         model: WidgetUiModel,
         widgetId: Int,
+        showLunarInCells: Boolean,
     ) {
         views.setTextViewText(R.id.widget_clock, model.clock)
         views.setTextViewText(R.id.widget_weekday, model.weekday)
@@ -103,7 +104,7 @@ internal object WidgetRenderers {
         views.setTextViewText(R.id.widget_day_can_chi, model.dayCanChi)
         views.setTextViewText(R.id.widget_month_can_chi, model.monthCanChi)
         views.setTextViewText(R.id.widget_solar_term_line, model.solarTermLine)
-        bindCalendar(context, views, model, widgetId, showLunarInCells = false)
+        bindCalendar(context, views, model, widgetId, showLunarInCells)
         bindSimpleEvents(context, views, model, widgetId, model.events.take(3), simpleEventIds)
         bindRootAndDay(context, views, model, widgetId, eventLimit = 3)
         bindCanChiPanel(context, views, model, widgetId)
@@ -114,6 +115,7 @@ internal object WidgetRenderers {
         views: RemoteViews,
         model: WidgetUiModel,
         widgetId: Int,
+        showLunarInCells: Boolean,
     ) {
         views.setTextViewText(R.id.widget_clock, model.clock)
         views.setTextViewText(R.id.widget_weekday, model.weekday)
@@ -121,7 +123,7 @@ internal object WidgetRenderers {
         views.setTextViewText(R.id.widget_lunar_date, model.lunarDateLine)
         views.setTextViewText(R.id.widget_can_chi_line, model.canChiLine)
         views.setTextViewText(R.id.widget_solar_term_line, model.solarTermLine)
-        bindCalendar(context, views, model, widgetId, showLunarInCells = false)
+        bindCalendar(context, views, model, widgetId, showLunarInCells)
         bindSimpleEvents(context, views, model, widgetId, model.events.take(3), simpleEventIds)
         bindRootAndDay(context, views, model, widgetId, eventLimit = 3)
         bindCanChiPanel(context, views, model, widgetId)
