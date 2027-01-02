@@ -106,6 +106,7 @@ internal object WidgetRenderers {
         bindCalendar(context, views, model, widgetId, showLunarInCells = false)
         bindSimpleEvents(context, views, model, widgetId, model.events.take(3), simpleEventIds)
         bindRootAndDay(context, views, model, widgetId, eventLimit = 3)
+        bindCanChiPanel(context, views, model, widgetId)
     }
 
     fun renderB4x2(
@@ -123,6 +124,7 @@ internal object WidgetRenderers {
         bindCalendar(context, views, model, widgetId, showLunarInCells = false)
         bindSimpleEvents(context, views, model, widgetId, model.events.take(3), simpleEventIds)
         bindRootAndDay(context, views, model, widgetId, eventLimit = 3)
+        bindCanChiPanel(context, views, model, widgetId)
     }
 
     fun renderFull(
@@ -142,6 +144,23 @@ internal object WidgetRenderers {
         bindCalendar(context, views, model, widgetId, showLunarInCells = true)
         bindFullEvents(context, views, model, widgetId)
         bindRootAndDay(context, views, model, widgetId, eventLimit = 3)
+        bindCanChiPanel(context, views, model, widgetId)
+    }
+
+    private fun bindCanChiPanel(
+        context: Context,
+        views: RemoteViews,
+        model: WidgetUiModel,
+        widgetId: Int,
+    ) {
+        views.setOnClickPendingIntent(
+            R.id.widget_can_chi_panel,
+            WidgetIntents.day(context, widgetId, model.today),
+        )
+        views.setContentDescription(
+            R.id.widget_can_chi_panel,
+            "Can Chi và tiết khí, mở chi tiết ngày ${model.solarFull}",
+        )
     }
 
     private fun bindRootAndDay(

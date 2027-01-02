@@ -31,7 +31,7 @@ class WidgetDataResolverTest {
         assertEquals("Tháng 01", model.lunarMonthLabel)
         assertEquals("Bính Ngọ", model.lunarYearLabel)
         assertEquals("Âm lịch: 01/01 · Bính Ngọ", model.lunarDateLine)
-        assertEquals("Ngày Giáp Tý, Tháng Canh Dần", model.canChiLine)
+        assertEquals("Ngày Nhâm Tuất, Tháng Canh Dần", model.canChiLine)
         assertTrue(model.solarTermLine.startsWith("Tiết khí: "))
         assertEquals("THÁNG 02/2026", model.monthGrid.title)
         assertEquals(listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN"), model.monthGrid.weekdays)
@@ -60,7 +60,7 @@ class WidgetDataResolverTest {
 
     @Test
     fun events_mergeHolidayPersonalAndMemorialWithCategoriesAndSorting() {
-        val today = LocalDate.of(2026, 2, 10)
+        val today = LocalDate.of(2026, 2, 11)
         val events = listOf(
             Event(
                 id = "personal",
@@ -91,7 +91,7 @@ class WidgetDataResolverTest {
             ),
         )
         val model = WidgetDataResolver.build(
-            LocalDateTime.of(2026, 2, 10, 9, 30),
+            today.atTime(9, 30),
             events,
             emptyList(),
         )
@@ -106,7 +106,7 @@ class WidgetDataResolverTest {
 
     @Test
     fun events_capAtThreeAndIgnoreLunarDay30FallbackIsHandledByCore() {
-        val today = LocalDate.of(2024, 2, 1)
+        val today = LocalDate.of(2024, 2, 20)
         val events = (1..5).map { index ->
             Event(
                 id = "e$index",
@@ -118,7 +118,7 @@ class WidgetDataResolverTest {
         val fallbackDay = LunarCalendar.lunarToSolar(LunarDate(2024, 1, 29))
         val anniversary = AnniversaryEntry("Giỗ ngày 30", lunarDay = 30, lunarMonth = 1)
         val model = WidgetDataResolver.build(
-            LocalDateTime.of(2024, 2, 1, 10, 0),
+            today.atTime(10, 0),
             events,
             listOf(anniversary),
         )
