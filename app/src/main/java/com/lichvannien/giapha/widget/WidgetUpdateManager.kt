@@ -25,9 +25,16 @@ internal object WidgetUpdateManager {
     fun updateAll(context: Context) {
         val appContext = context.applicationContext
         val manager = AppWidgetManager.getInstance(appContext) ?: return
-        val model = provider.load(appContext)
-        WidgetKind.entries.forEach { kind ->
+        val targets = WidgetKind.entries.mapNotNull { kind ->
             val ids = manager.getAppWidgetIds(ComponentName(appContext, kind.providerClass))
+            if (ids.isEmpty()) null else kind to ids
+        }
+        if (targets.isEmpty()) {
+            WidgetMidnightScheduler.scheduleIfNeeded(appContext)
+            return
+        }
+        val model = provider.load(appContext)
+        targets.forEach { (kind, ids) ->
             ids.forEach { widgetId -> updateWidget(appContext, manager, kind, widgetId, model) }
         }
         WidgetMidnightScheduler.scheduleIfNeeded(appContext)
@@ -35,7 +42,6 @@ internal object WidgetUpdateManager {
 
     fun refreshAll(context: Context) {
         updateAll(context)
-        WidgetMidnightScheduler.scheduleIfNeeded(context.applicationContext)
     }
 
     fun updateIds(

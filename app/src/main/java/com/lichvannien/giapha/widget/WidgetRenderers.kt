@@ -14,7 +14,7 @@ import com.lichvannien.giapha.core.widget.WidgetUiModel
 import java.time.YearMonth
 
 /** Presentation-only RemoteViews bindings for the four widget layouts. */
-internal object WidgetRenderers {
+object WidgetRenderers {
     private val calendarRows = intArrayOf(
         R.id.widget_cal_row_0,
         R.id.widget_cal_row_1,
