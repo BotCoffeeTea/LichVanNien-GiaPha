@@ -528,3 +528,45 @@ wrong store), never hide failing checks.
 - Lesson: a repeating `INTERVAL_DAY` alarm is not a local-time appointment; one-shot scheduling +
   reschedule on fire and on time/timezone/boot/package changes is both more accurate and allows
   exact alarms when permitted.
+
+### AIC-21 — Compose screen tests and remaining complex UI functions (testing / code quality)
+- Axis: Compose instrumentation coverage + TD-12 complexity hotspots.
+- Discovery: instrumentation covered only two headers and two prayer flows; the calendar,
+  observances and event-detail screens plus the family-tree bitmap had no emulator tests. The
+  largest detekt hotspots were single Composables: `MemberFormScreen` (complexity 102) with its
+  duplicate existing/new save branches and inline avatar decoding, `GiaPhaTab` (complexity 78,
+  554 lines) containing four dialogs inline, and `buildTreeBitmap` (complexity 52).
+- Change: added 5 instrumentation test files / 8 test methods covering `EventDetailScreen`
+  (existing event with edit/back callbacks and missing event empty state), `HolidayDetailDialog`
+  (info, Thêm, dismiss), `MonthObservancesScreen` (summary labels, month navigation, back),
+  `DayDetailScreen` (hero + back, opening the holiday dialog from the holiday card) and
+  `TreeBitmapTest` (sample tree and empty tree render an opaque bitmap). Refactored
+  `MemberFormScreen` to build one draft `Member` and reuse `mergeMemberUpdate`,
+  `resolveSpouseOrder`, bounded parsers and `encodeAvatarData` (image decode moved out of the
+  click lambda); extracted the four `GiaPhaTab` dialogs into `ClanMetaDialog`,
+  `CustomizeDialog`, `DelegateDialog` and `DeleteMemberDialog`; split `buildTreeBitmap` into
+  `drawTreeBackground`, `drawTreeHeader`, `drawGenerationHeaders`, `layoutTreePositions`,
+  `drawTreeConnections`, `drawMemberCards` and `drawTreeFooter`. Ratcheted detekt thresholds
+  CyclomaticComplexMethod 105 → 95 and LongMethod 560 → 500.
+- Metrics before → after: M10c instrumentation tests 5 → 13 methods in 9 files; M10b detekt 0
+  findings at the tighter thresholds (run 53259197303); M4 no file ≥ 800 lines (GiaPhaTab 714 with
+  helpers, GiaPhaTab main Composable 457 lines); M12 build 3m36s / instrumented 3m44s (total 3m48s);
+  M15 LINE 14.6% (1887/12926), BRANCH 8.7% (1065/12293), INSTRUCTION 9.8% (16056/164160),
+  COMPLEXITY 9.3% (853/9128), METHOD 15.4% (454/2947), CLASS 9.6% (81/848).
+- Adversarial review: "test" — first emulator run (`b5cae3d`, run 53258501044) built cleanly but
+  failed two of the new tests: the DayDetail dialog left two "Quay lại" nodes and the Holiday
+  dialog bottom buttons were outside the scroll viewport; fixed in `e998c5f` by splitting the day
+  detail test and using `performScrollTo()` for dialog buttons; "operator" — MemberForm save
+  semantics preserved field-for-field (spouse order rules, deceased-only fields, autoSync,
+  identity/order fields untouched on update); GiaPhaTab dialogs keep the same labels, callbacks
+  and toast texts; Tranh Phả Đồ drawing calls and paint values are unchanged; "architect" — the
+  remaining hotspots are MemberDetailScreen, SoGioTab, EventEditorScreen and PhotoEditor, and
+  GiaPhaTab/MemberForm still contain inline filter/form sections that can be split next.
+- Verification: run 53259197303 (`e998c5f`) build PASS (3m36s: unit tests, debug APK, JaCoCo floor
+  12.5%, detekt at new thresholds, ktlint, lint) and instrumented PASS (3m44s; total 3m48s), 13
+  emulator tests and 165 JVM tests pass. First attempt run 53258501044 (`b5cae3d`): build PASS,
+  instrumented failed 2 new tests, fixed in `e998c5f`.
+- Decision: keep; TD-12 and TD-2 updated.
+- Lesson: Compose tests must scroll inside scrollable dialogs and avoid glyph/description
+  ambiguity; for large single-file Composables, extracting dialogs and the save branches gives
+  safer, measurable complexity reduction than rewriting UI logic.

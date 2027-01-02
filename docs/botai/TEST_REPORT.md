@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53259197303, commit `e998c5f` — `build` PASS (3m 36s: unit tests, debug APK, JaCoCo floor 12.5%, detekt at tightened thresholds, ktlint, lint) and `instrumented` PASS (3m 44s, total 3m 48s): 13 Compose/bitmap emulator tests and 165 JVM tests pass; coverage INSTRUCTION 9.8% (16056/164160), BRANCH 8.7% (1065/12293), LINE 14.6% (1887/12926), COMPLEXITY 9.3% (853/9128), METHOD 15.4% (454/2947), CLASS 9.6% (81/848).
+- Run 53258501044, commit `b5cae3d` — `build` PASS (3m 48s) and `instrumented` FAILED: two of the new tests failed (DayDetail dialog had two "Quay lại" nodes after dismissal; Holiday dialog "Thêm"/"Quay lại lịch" buttons were below the scroll viewport). Fixed in `e998c5f` by splitting the day detail test and using `performScrollTo()` on dialog buttons.
 - Run 53255032414, commit `4eb66e8` — `build` PASS (2m 53s) and `instrumented` PASS (3m 42s, total 3m 46s): giỗ reminder alarm uses one-shot exact/inexact scheduling with reschedule on fire and on boot/time/timezone/date/package changes; `GiReminderSchedule` unit-tested (4 tests); coverage INSTRUCTION 9.8% (16056/164161), BRANCH 8.7% (1065/12263), LINE 14.7% (1887/12862), COMPLEXITY 9.4% (853/9098), METHOD 15.5% (454/2932); 165 JVM tests and 5 emulator tests pass.
 - Run 53253049133, commit `be60ed1` — `build` PASS (2m 51s: unit tests, debug APK, JaCoCo floor 12.5%, detekt, ktlint, lint) and `instrumented` PASS (3m 38s, total 3m 42s): `GiaPhaHelpers.resolveOccurrence` now counts calendar days across DST; coverage INSTRUCTION 9.7% (15931/163981), BRANCH 8.6% (1055/12251), LINE 14.6% (1876/12848), COMPLEXITY 9.3% (844/9084), METHOD 15.4% (449/2924), CLASS 9.3% (79/845); 161 JVM tests and 5 emulator tests pass.
 - Run 53251831468, commit `5e315be` — `build` PASS (3m 44s) and `instrumented` PASS (3m 25s): kinship terms fixed with 9 tests and giỗ reminder planning extracted to `GiReminderPlanner` with 5 tests (Cáo Giỗ notice on the day before when default `[7,3,1,0]` led days are selected, stable notification id per giỗ); coverage LINE 14.7% (1885/12857), BRANCH 8.6% (1055/12251); CI coverage floor raised to LINE 12.5%.
@@ -169,8 +171,8 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD and CLASS percentages to the log and job summary and uploads the report as
-  `android-coverage-report`. Latest measured baseline (run 53255032414): LINE 14.7% (1887/12862),
-  BRANCH 8.7% (1065/12263), INSTRUCTION 9.8% (16056/164161), COMPLEXITY 9.4% (853/9098) — low
+  `android-coverage-report`. Latest measured baseline (run 53259197303): LINE 14.6% (1887/12926),
+  BRANCH 8.7% (1065/12293), INSTRUCTION 9.8% (16056/164160), COMPLEXITY 9.3% (853/9128) — low
   because only pure logic has unit tests; Compose and legacy state code are untested by JVM tests.
   The CI ratchet floor was raised from LINE 11.0% to 12.5% in AIC-18.
 
@@ -188,17 +190,33 @@
   `AppViewModel` holding a saved profile (Nguyễn Văn A, Hà Nội) and `ClassicalDetailScreen` showing a
   synthetic prayer (id 9001) with "……" placeholders: "✨ Điền theo Hồ sơ" fills the owner name and
   address, then "↩️ Xem nguyên bản" removes the name and restores the original dots.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/events/EventDetailScreenTest.kt` (2 tests):
+  with a real `LichGiaApp` container and `EventsViewModel`, an inserted event shows its title in
+  `EventDetailScreen`, the "Sửa sự kiện" icon and back button invoke their callbacks; an unknown id
+  shows the empty state and its "Quay lại" action.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/calendar/HolidayDetailDialogTest.kt`:
+  `HolidayDetailDialog` shows the holiday name, major-holiday pill and info section; "Thêm",
+  "Quay lại" and "Quay lại lịch" invoke add/dismiss callbacks (scroll-aware inside the dialog).
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/calendar/MonthObservancesScreenTest.kt`:
+  `MonthObservancesScreen` shows its title, month label, share button and summary labels; the
+  next/previous month buttons change the month label and back invokes its callback.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/calendar/DayDetailScreenTest.kt` (2 tests):
+  `DayDetailScreen` renders the day hero and back button for 2026-01-01, and tapping the holiday
+  card opens `HolidayDetailDialog` with its info section.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/giatien/TreeBitmapTest.kt` (2 tests):
+  `buildTreeBitmap` renders an opaque ARGB_8888 bitmap for the sample tree and still renders for
+  an empty tree.
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
-  KVM enabled) and uploads `android-instrumented-test-report`. All five tests pass in runs 53232535070,
-  53232566831, 53238311790 and 53238334081.
+  KVM enabled) and uploads `android-instrumented-test-report`. All 13 tests pass in run 53259197303.
 
 ## Not covered (evidence-based limitations)
-- Android instrumentation tests cover the two header composables, the prayer favorites flow and the
-  classical prayer profile fill/restore flow on an API 30 emulator; other screen flows, insets,
-  permission dialogs, file pickers and the legacy screens are still checked by JVM tests, build/lint
-  and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is 14.7% LINE / 8.7% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
-  legacy state code remain mostly covered only by the manual checklist and the header tests.
+- Android instrumentation tests now cover the two header composables, the two prayer flows, the
+  event detail screen, holiday dialog, monthly observances screen, day detail/holiday dialog and
+  the family-tree bitmap on an API 30 emulator; other screen flows, insets, permission dialogs,
+  file pickers, settings/wallpaper/event editor/family forms and legacy screens are still checked
+  by JVM tests, build/lint and the manual `docs/BACKLOG.md` checklist.
+- JaCoCo coverage is 14.6% LINE / 8.7% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
+  legacy state code remain mostly covered only by the manual checklist and the instrumented tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
   regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15 and
   the remaining hotspots (MemberFormScreen, GiaPhaTab, kinship, SoGioTab, MemberDetailScreen,
@@ -271,5 +289,5 @@
   (T-07).
 
 ## Next verification step
-Install the APK from run 53255032414 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53259197303 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new classical prayer fill/restore, kinship in-law terms and giỗ reminder checks).

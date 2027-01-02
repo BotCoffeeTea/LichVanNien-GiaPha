@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "4eb66e8",
+  "updated_from_commit": "e998c5f",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -70,6 +70,8 @@
     {"id": "T-64", "objective": "Extract giỗ reminder notification planning and fix Cáo Giỗ day-before precedence with stable notification ids", "agent": "17 Reliability Engineer", "status": "done", "evidence": "5e315be; GiReminderPlanner.kt + GiReminderPlannerTest (5 tests); receiver uses planner; CI run 53251831468 green (build + instrumented)"},
     {"id": "T-65", "objective": "Count giỗ occurrence days with calendar-day arithmetic across DST and add a timezone regression test", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "be60ed1; resolveOccurrence uses LocalDate/ChronoUnit; GiOccurrenceTimeZoneTest with America/New_York spring-forward; CI run 53253049133 green (build + instrumented)"},
     {"id": "T-66", "objective": "Raise CI coverage ratchet floor after new tests", "agent": "16 DevOps Engineer", "status": "done", "evidence": "5e315be; LINE floor 11.0% -> 12.5%; measured LINE 14.6% in run 53253049133"},
-    {"id": "T-67", "objective": "Keep giỗ reminder alarm on local time with one-shot exact/inexact scheduling and reschedule on fire, boot, clock, timezone and package changes", "agent": "17 Reliability Engineer", "status": "done", "evidence": "4eb66e8; GiReminderSchedule.kt + GiReminderScheduleTest (4 tests); BootReceiver actions + manifest filter; TD-6 closed; CI run 53255032414 green (build + instrumented)"}
+    {"id": "T-67", "objective": "Keep giỗ reminder alarm on local time with one-shot exact/inexact scheduling and reschedule on fire, boot, clock, timezone and package changes", "agent": "17 Reliability Engineer", "status": "done", "evidence": "4eb66e8; GiReminderSchedule.kt + GiReminderScheduleTest (4 tests); BootReceiver actions + manifest filter; TD-6 closed; CI run 53255032414 green (build + instrumented)"},
+    {"id": "T-68", "objective": "Add Compose instrumentation tests for event detail, holiday dialog, monthly observances, day detail and tree bitmap rendering", "agent": "20 QA Engineer", "status": "done", "evidence": "b5cae3d, e998c5f; 5 new test files / 8 tests; first run failed 2 tests (dialog scroll/ambiguous back), fixed with performScrollTo and split day detail test; CI run 53259197303 green (13 instrumented tests)"},
+    {"id": "T-69", "objective": "Split MemberFormScreen save/copy paths, GiaPhaTab dialogs and buildTreeBitmap into helpers and ratchet detekt thresholds", "agent": "22 Technical Debt Specialist", "status": "done", "evidence": "ad7b9b5; extraction of merge/update/draft helpers, ClanMetaDialog/CustomizeDialog/DelegateDialog/DeleteMemberDialog and tree drawing helpers; Cyclomatic 105 -> 95, LongMethod 560 -> 500; detekt 0 findings in run 53259197303"}
   ]
 }
