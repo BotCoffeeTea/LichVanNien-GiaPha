@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+max_line_length = off
+ktlint_code_style = ktlint_official
+
+# Curated starting gate for the existing Kotlin codebase (same idea as config/detekt/detekt.yml):
+# every standard rule is disabled until the code is formatted with `./gradlew ktlintFormat`.
+# Enable rules here one at a time as the formatting debt is paid; new code must satisfy the
+# enabled set.
+ktlint_standard = disabled
+ktlint_standard_no-wildcard-imports = enabled
+ktlint_standard_no-trailing-spaces = enabled
+
+[*.{kt,kts}]
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
