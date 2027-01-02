@@ -645,7 +645,6 @@ Nam mô A Di Đà Phật! (3 lần, 3 lạy)"""
             }
             else -> null
         }
-    }
 
     private fun dayOf(n: PrayerParams): Int {
         return LunarCalendar.lunarToSolar(n.lunarDay, n.lunarMonth, n.lunarYear, n.lunarLeap)?.day ?: 1
