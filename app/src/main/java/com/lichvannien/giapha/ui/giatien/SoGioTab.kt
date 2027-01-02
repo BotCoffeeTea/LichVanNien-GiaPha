@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import com.lichvannien.giapha.AppViewModel
 import com.lichvannien.giapha.data.AnniversaryItem
 import com.lichvannien.giapha.data.GiaPhaHelpers
 import com.lichvannien.giapha.data.LunarCalendar
+import com.lichvannien.giapha.data.TextInputLimit
 import com.lichvannien.giapha.data.VietnameseSearch
 import com.lichvannien.giapha.reminder.ReminderScheduler
 import com.lichvannien.giapha.ui.Badge
@@ -55,6 +57,9 @@ import com.lichvannien.giapha.ui.PrimaryButton
 import com.lichvannien.giapha.ui.SectionCard
 import com.lichvannien.giapha.ui.SerifFont
 import com.lichvannien.giapha.util.ExportUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 data class LabelStyle(val icon: String, val bg: Color, val fg: Color, val border: Color, val subDesc: String)
@@ -75,6 +80,7 @@ fun SoGioTab(
     onRequestNotificationPermission: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var activeLabel by remember { mutableStateOf("all") }
     var query by remember { mutableStateOf("") }
     var showForm by remember { mutableStateOf(false) }
@@ -105,13 +111,21 @@ fun SoGioTab(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            val raw = runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-            }.getOrNull()
-            if (raw.isNullOrBlank()) {
-                vm.showToast("⚠️ Không đọc được tệp đã chọn.")
-            } else {
-                pendingBackupRaw = raw
+            scope.launch {
+                val raw = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                            TextInputLimit.readLimited(reader, TextInputLimit.SO_GIO_BACKUP)
+                        }
+                    }.getOrNull()
+                }
+                if (raw.isNullOrBlank()) {
+                    vm.showToast(
+                        "⚠️ Không đọc được tệp đã chọn hoặc tệp quá lớn (giới hạn ${TextInputLimit.SO_GIO_BACKUP} ký tự).",
+                    )
+                } else {
+                    pendingBackupRaw = raw
+                }
             }
         }
     }

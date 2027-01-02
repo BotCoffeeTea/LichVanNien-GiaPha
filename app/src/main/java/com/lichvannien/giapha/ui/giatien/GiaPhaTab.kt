@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import com.lichvannien.giapha.data.BranchDelegate
 import com.lichvannien.giapha.data.FamilyTree
 import com.lichvannien.giapha.data.GiaPhaHelpers
 import com.lichvannien.giapha.data.Member
+import com.lichvannien.giapha.data.TextInputLimit
 import com.lichvannien.giapha.ui.EmptyState
 import com.lichvannien.giapha.ui.LvColors
 import com.lichvannien.giapha.ui.OutlineButton
@@ -55,6 +57,9 @@ import com.lichvannien.giapha.ui.PrimaryButton
 import com.lichvannien.giapha.ui.RedButton
 import com.lichvannien.giapha.ui.SectionCard
 import com.lichvannien.giapha.ui.SerifFont
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 @Composable
@@ -66,6 +71,7 @@ fun GiaPhaTab(
     onOpenTranh: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val store = vm.giaPhaStore
     val tree = vm.activeTree()
     val members = tree.members
@@ -108,13 +114,22 @@ fun GiaPhaTab(
     }
     val openArchiveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            val raw = runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-            }.getOrNull()
-            if (raw.isNullOrBlank() || !vm.importGiaPhaArchive(raw)) {
-                vm.showToast("⚠️ Tệp JSON không đúng định dạng Sao lưu Gia Phả Lịch Việt.")
-            } else {
-                vm.showToast("✅ Đã khôi phục trọn gói Gia Phả kèm ảnh!")
+            scope.launch {
+                val raw = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                            TextInputLimit.readLimited(reader, TextInputLimit.GIA_PHA_ARCHIVE)
+                        }
+                    }.getOrNull()
+                }
+                if (raw.isNullOrBlank() || !vm.importGiaPhaArchive(raw)) {
+                    vm.showToast(
+                        "⚠️ Tệp JSON không đúng định dạng, quá lớn (giới hạn ${TextInputLimit.GIA_PHA_ARCHIVE} ký tự) " +
+                            "hoặc không đọc được Sao lưu Gia Phả Lịch Việt.",
+                    )
+                } else {
+                    vm.showToast("✅ Đã khôi phục trọn gói Gia Phả kèm ảnh!")
+                }
             }
         }
     }
@@ -134,15 +149,23 @@ fun GiaPhaTab(
     }
     val openCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            val raw = runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-            }.getOrNull()
-            if (raw.isNullOrBlank()) {
-                vm.showToast("⚠️ Không đọc được tệp CSV.")
-            } else {
-                val count = vm.importCsv(raw)
-                if (count == 0) vm.showToast("File CSV chưa đúng cấu trúc hoặc không có dòng thành viên nào.")
-                else vm.showToast("✅ Đã nạp & tự động sắp xếp tôn ti $count thành viên từ Excel (.CSV)!")
+            scope.launch {
+                val raw = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                            TextInputLimit.readLimited(reader, TextInputLimit.GIA_PHA_CSV)
+                        }
+                    }.getOrNull()
+                }
+                if (raw.isNullOrBlank()) {
+                    vm.showToast(
+                        "⚠️ Không đọc được tệp CSV hoặc tệp quá lớn (giới hạn ${TextInputLimit.GIA_PHA_CSV} ký tự).",
+                    )
+                } else {
+                    val count = vm.importCsv(raw)
+                    if (count == 0) vm.showToast("File CSV chưa đúng cấu trúc hoặc không có dòng thành viên nào.")
+                    else vm.showToast("✅ Đã nạp & tự động sắp xếp tôn ti $count thành viên từ Excel (.CSV)!")
+                }
             }
         }
     }

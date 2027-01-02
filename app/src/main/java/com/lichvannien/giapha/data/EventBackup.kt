@@ -39,17 +39,7 @@ object EventBackup {
      * [MAX_IMPORT_CHARS] characters so an arbitrarily large file cannot exhaust memory before
      * validation.
      */
-    fun readLimited(reader: Reader): String? {
-        val buffer = CharArray(8192)
-        val out = StringBuilder()
-        while (true) {
-            val read = reader.read(buffer)
-            if (read < 0) break
-            out.append(buffer, 0, read)
-            if (out.length > MAX_IMPORT_CHARS) return null
-        }
-        return out.toString()
-    }
+    fun readLimited(reader: Reader): String? = TextInputLimit.readLimited(reader, MAX_IMPORT_CHARS)
 
     fun encode(events: List<Event>): String {
         val root = JSONObject()
