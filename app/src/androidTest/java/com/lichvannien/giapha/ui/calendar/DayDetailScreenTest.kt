@@ -20,7 +20,7 @@ class DayDetailScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun showsDayHeroAndOpensHolidayDialog() {
+    fun showsDayHeroAndBackButton() {
         val app = ApplicationProvider.getApplicationContext<LichGiaApp>()
         val vm = CalendarViewModel(
             dayInfoProvider = app.container.dayInfoProvider,
@@ -42,11 +42,31 @@ class DayDetailScreenTest {
         }
         composeRule.onNodeWithText("Chi tiết ngày").assertIsDisplayed()
         assertTrue(composeRule.onAllNodesWithText("Tết Dương lịch").fetchSemanticsNodes().isNotEmpty())
-        composeRule.onNodeWithText("Xem →").performClick()
-        composeRule.onNodeWithText("Thông tin ngày lễ").assertIsDisplayed()
-        composeRule.onNodeWithText("Quay lại lịch").performClick()
-        composeRule.onNodeWithText("Chi tiết ngày").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
         assertEquals(1, backs)
+    }
+
+    @Test
+    fun opensHolidayDialogFromHolidayCard() {
+        val app = ApplicationProvider.getApplicationContext<LichGiaApp>()
+        val vm = CalendarViewModel(
+            dayInfoProvider = app.container.dayInfoProvider,
+            eventRepository = app.container.eventRepository,
+            gioBookRepository = app.container.gioBookRepository,
+        )
+        composeRule.setContent {
+            MaterialTheme {
+                DayDetailScreen(
+                    initialDate = LocalDate.of(2026, 1, 1),
+                    viewModel = vm,
+                    onBack = {},
+                    onAddEvent = {},
+                    onEditEvent = {},
+                    onOpenPrayer = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText("Xem →").performClick()
+        composeRule.onNodeWithText("Thông tin ngày lễ").assertIsDisplayed()
     }
 }

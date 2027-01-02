@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.calendar.Holiday
 import org.junit.Assert.assertEquals
@@ -37,11 +38,11 @@ class HolidayDetailDialogTest {
         composeRule.onNodeWithText("Tết Dương lịch").assertIsDisplayed()
         composeRule.onNodeWithText("Ngày lễ trọng đại").assertIsDisplayed()
         composeRule.onNodeWithText("Thông tin ngày lễ").assertIsDisplayed()
-        composeRule.onNodeWithText("Thêm").performClick()
-        assertEquals(1, added)
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
         assertEquals(1, dismissed)
-        composeRule.onNodeWithText("Quay lại lịch").performClick()
+        composeRule.onNodeWithText("Thêm").performScrollTo().performClick()
+        assertEquals(1, added)
+        composeRule.onNodeWithText("Quay lại lịch").performScrollTo().performClick()
         assertEquals(2, dismissed)
     }
 }
