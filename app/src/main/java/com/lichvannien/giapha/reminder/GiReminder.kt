@@ -23,50 +23,60 @@ object ReminderScheduler {
     private const val REQUEST_CODE = 4201
 
     fun schedule(context: Context, hour: String) {
-        val parts = hour.split(":")
-        val h = parts.getOrNull(0)?.toIntOrNull() ?: 6
-        val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
-        val now = Calendar.getInstance()
-        val target = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, h)
-            set(Calendar.MINUTE, m)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= now.timeInMillis) add(Calendar.DAY_OF_MONTH, 1)
-        }
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, GiReminderReceiver::class.java)
         val pending = PendingIntent.getBroadcast(
             context, REQUEST_CODE, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            target.timeInMillis,
-            AlarmManager.INTERVAL_DAY,
-            pending
-        )
+        // One-shot alarm rescheduled after every firing (and on boot/time changes), so the
+        // reminder keeps its local hour across DST and timezone changes.
+        alarmManager.cancel(pending)
+        val triggerAt = GiReminderSchedule.nextTrigger(hour, java.time.Instant.now()).toEpochMilli()
+        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        if (canExact) {
+            runCatching {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            }.onFailure {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            }
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+        }
     }
 }
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
+        if (intent?.action in TRIGGER_ACTIONS) {
             val prefs = context.getSharedPreferences("lichviet_offline_prefs", Context.MODE_PRIVATE)
             val hour = prefs.getString("lv_notify_days_pref_hour", "06:00") ?: "06:00"
             ReminderScheduler.schedule(context, hour)
         }
     }
+
+    companion object {
+        val TRIGGER_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+        )
+    }
 }
 
 class GiReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
+        val prefs = context.getSharedPreferences("lichviet_offline_prefs", Context.MODE_PRIVATE)
+        // Reschedule before any early return so the one-shot alarm always continues.
+        val hour = prefs.getString("lv_notify_days_pref_hour", "06:00") ?: "06:00"
+        ReminderScheduler.schedule(context, hour)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
             if (!granted) return
         }
-        val prefs = context.getSharedPreferences("lichviet_offline_prefs", Context.MODE_PRIVATE)
         val raw = JsonFileStore(context.filesDir).read("lv_anniversary_book_v1.json")
             ?: prefs.getString("lv_anniversary_book_v1", null) ?: return
         val notifyDays = prefs.getString("lv_notify_days_pref", "[7,3,1,0]")?.let { s ->
