@@ -32,7 +32,7 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
 ## Tests, lint and CI
 
 - Tests: JUnit 4 JVM unit tests in `app/src/test` — 30 files, 165 `@Test` methods (baseline was 25
-  files, 135 methods); 13 Compose/bitmap instrumentation tests in 9 files run on an API 30 emulator in CI,
+  files, 135 methods); 25 Compose/bitmap instrumentation tests in 16 files run on an API 30 emulator in CI,
   and JaCoCo coverage is reported with a LINE ≥ 12.5% floor.
 - Static analysis: Android lint through `:app:lintDebug` (errors fail the build, compact summary
   printed in the log, text/HTML report uploaded as `android-lint-report`), detekt

@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53265002114, commit `1e77d9a` — `build` PASS (3m 46s: unit tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings at CyclomaticComplexMethod 95 / LongMethod 500, ktlint, lint) and `instrumented` PASS (3m 21s, total 3m 50s): 25 Compose/bitmap emulator tests in 16 files and 165 JVM tests pass; coverage INSTRUCTION 9.5% (16056/168953), BRANCH 8.0% (1065/13375), LINE 14.3% (1887/13214), COMPLEXITY 8.8% (853/9735), METHOD 15.1% (454/3013), CLASS 9.6% (81/844).
+- Run 53263762684, commit `63c73a5` — `build` PASS (2m 43s) and `instrumented` PASS (3m 58s, total 4m 2s): the same 25 emulator tests pass before the Gia pha / Sổ Giỗ file split.
 - Run 53259197303, commit `e998c5f` — `build` PASS (3m 36s: unit tests, debug APK, JaCoCo floor 12.5%, detekt at tightened thresholds, ktlint, lint) and `instrumented` PASS (3m 44s, total 3m 48s): 13 Compose/bitmap emulator tests and 165 JVM tests pass; coverage INSTRUCTION 9.8% (16056/164160), BRANCH 8.7% (1065/12293), LINE 14.6% (1887/12926), COMPLEXITY 9.3% (853/9128), METHOD 15.4% (454/2947), CLASS 9.6% (81/848).
 - Run 53258501044, commit `b5cae3d` — `build` PASS (3m 48s) and `instrumented` FAILED: two of the new tests failed (DayDetail dialog had two "Quay lại" nodes after dismissal; Holiday dialog "Thêm"/"Quay lại lịch" buttons were below the scroll viewport). Fixed in `e998c5f` by splitting the day detail test and using `performScrollTo()` on dialog buttons.
 - Run 53255032414, commit `4eb66e8` — `build` PASS (2m 53s) and `instrumented` PASS (3m 42s, total 3m 46s): giỗ reminder alarm uses one-shot exact/inexact scheduling with reschedule on fire and on boot/time/timezone/date/package changes; `GiReminderSchedule` unit-tested (4 tests); coverage INSTRUCTION 9.8% (16056/164161), BRANCH 8.7% (1065/12263), LINE 14.7% (1887/12862), COMPLEXITY 9.4% (853/9098), METHOD 15.5% (454/2932); 165 JVM tests and 5 emulator tests pass.
@@ -158,11 +160,12 @@
   artifact `android-lint-report`. Before the SDK 36 upgrade 25 warnings remained (version notices); the
   warning count after the upgrade was not read from the log (lint passed with 0 errors).
 - `:app:detekt` runs with a curated config (`config/detekt/detekt.yml`): complexity ratchets
-  (CyclomaticComplexMethod 105, LongMethod 560, NestedBlockDepth 7, TooManyFunctions 50, ReturnCount 12,
+  (CyclomaticComplexMethod 95, LongMethod 500, NestedBlockDepth 7, TooManyFunctions 50, ReturnCount 12,
   LongParameterList 14, LargeClass 800, ComplexCondition 6), potential-bugs (EqualsWithHashCodeExist,
   InvalidRange, UnreachableCode) and WildcardImport. It failed first with 12 complexity findings; after
   ratcheting to the current worst code it reports 0 findings and 0 debt and blocks the build on new ones
-  (`LongParameterList` was raised 12 → 14 for the two 12-parameter renderer helpers split in AIC-15).
+  (`LongParameterList` was raised 12 → 14 for the two 12-parameter renderer helpers split in AIC-15;
+  CyclomaticComplexMethod was lowered 105 → 95 and LongMethod 560 → 500 in AIC-21).
 - ktlint: `org.jlleitschuh.gradle.ktlint` 15.0.1 is applied to `:app`; `.editorconfig` sets
   `ktlint_official` style, UTF-8/LF/final newline/4-space indent, trailing commas allowed,
   `ktlint_standard = disabled` and enables only `ktlint_standard_no-wildcard-imports` and
@@ -171,10 +174,11 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD and CLASS percentages to the log and job summary and uploads the report as
-  `android-coverage-report`. Latest measured baseline (run 53259197303): LINE 14.6% (1887/12926),
-  BRANCH 8.7% (1065/12293), INSTRUCTION 9.8% (16056/164160), COMPLEXITY 9.3% (853/9128) — low
-  because only pure logic has unit tests; Compose and legacy state code are untested by JVM tests.
-  The CI ratchet floor was raised from LINE 11.0% to 12.5% in AIC-18.
+  `android-coverage-report`. Latest measured baseline (run 53265002114): LINE 14.3% (1887/13214),
+  BRANCH 8.0% (1065/13375), INSTRUCTION 9.5% (16056/168953), COMPLEXITY 8.8% (853/9735),
+  METHOD 15.1% (454/3013), CLASS 9.6% (81/844) — low because only pure logic has unit tests;
+  Compose and legacy state code are untested by JVM tests. The CI ratchet floor was raised from
+  LINE 11.0% to 12.5% in AIC-18.
 
 ## Instrumented UI tests
 - `app/src/androidTest/java/com/lichvannien/giapha/ui/components/LichTopBarTest.kt`: the host top bar
@@ -206,22 +210,50 @@
 - `app/src/androidTest/java/com/lichvannien/giapha/ui/giatien/TreeBitmapTest.kt` (2 tests):
   `buildTreeBitmap` renders an opaque ARGB_8888 bitmap for the sample tree and still renders for
   an empty tree.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/settings/SettingsScreenTest.kt`: with the
+  real app container and `SettingsViewModel`, `SettingsScreen` shows its header, subtitle and
+  theme section, the appearance link invokes its callback and the back arrow invokes `onBack`.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/settings/AppearanceScreenTest.kt`: the
+  "Sáng", "Tối" and "Theo hệ thống" cards render, tapping "Tối" persists `ThemeMode.DARK` to
+  `SettingsRepository` (restored afterwards) and back invokes its callback.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/settings/PermissionsScreenTest.kt`: the
+  permission screen shows its title, notification and exact-alarm sections, and back invokes its
+  callback.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/settings/AutoWallpaperScreenTest.kt`: the
+  auto-wallpaper screen shows its WorkManager header and daily toggle row, and back invokes its
+  callback.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/wallpaper/WallpaperScreenTest.kt` (3 tests):
+  the wallpaper screen shows its header, waits for the real preview render and opens templates or
+  back; entering `PhotoEditor` with no saved photo shows the empty prompt after loading and opens
+  the line list sheet; a seeded `PhotoStore` layout loads in the editor, "Lưu bố cục" saves it,
+  switches the template to `CUSTOM` and closes the editor (photo files and template restored).
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/events/EventEditorScreenTest.kt` (3 tests):
+  a new event shows "Thêm sự kiện", saving with an empty title shows "Nhập tên sự kiện.", and
+  cancel invokes back; an existing event shows "Sửa sự kiện" and "Lưu thay đổi" and cancels; a
+  missing event id shows "Không tìm thấy sự kiện này." and its back action.
+- `app/src/androidTest/java/com/lichvannien/giapha/ui/giatien/MemberFormScreenTest.kt` (2 tests):
+  the add-child form shows "Thêm Con" and the generation subtitle and its scrolled cancel button
+  invokes back; editing the sample member shows the existing name and the scrolled save button
+  persists and calls back with the record intact (sample tree reset afterwards).
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
-  KVM enabled) and uploads `android-instrumented-test-report`. All 13 tests pass in run 53259197303.
+  KVM enabled) and uploads `android-instrumented-test-report`. All 25 tests in 16 files pass in
+  run 53265002114.
 
 ## Not covered (evidence-based limitations)
-- Android instrumentation tests now cover the two header composables, the two prayer flows, the
-  event detail screen, holiday dialog, monthly observances screen, day detail/holiday dialog and
-  the family-tree bitmap on an API 30 emulator; other screen flows, insets, permission dialogs,
-  file pickers, settings/wallpaper/event editor/family forms and legacy screens are still checked
-  by JVM tests, build/lint and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is 14.6% LINE / 8.7% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
+- Android instrumentation tests now cover the two header composables, the prayer flows, event
+  detail, holiday dialog, monthly observances, day detail, the family-tree bitmap, the four
+  settings screens, the wallpaper preview/photo editor (empty state, line list sheet and saving a
+  seeded layout), the event editor and the member form on an API 30 emulator; permission dialogs,
+  SAF pickers, print/WebView, photo picking and cropping gestures and legacy screens are still
+  checked by JVM tests, build/lint and the manual `docs/BACKLOG.md` checklist.
+- JaCoCo coverage is 14.3% LINE / 8.0% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
   legacy state code remain mostly covered only by the manual checklist and the instrumented tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
-  regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15 and
-  the remaining hotspots (MemberFormScreen, GiaPhaTab, kinship, SoGioTab, MemberDetailScreen,
-  buildTreeBitmap, EventEditorScreen, PhotoEditor) stay for later cycles. ktlint gates only two rules
-  (no wildcard imports, no trailing spaces); the rest of the standard rule set is TD-13.
+  regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15,
+  the family UI/tree functions in AIC-21 and the remaining screen sections in AIC-22; thresholds
+  stay at CyclomaticComplexMethod 95 / LongMethod 500 until the next static run can measure the
+  reduced hotspots. ktlint gates only two rules (no wildcard imports, no trailing spaces); the
+  rest of the standard rule set is TD-13.
 - No dependency vulnerability scanner is configured.
 - No device measurements for startup time, memory or reminder delivery timing.
 - The midnight alarm path (`WallpaperDayReceiver`, `WallpaperManager.setBitmap` while locked/dozing), the
@@ -289,5 +321,5 @@
   (T-07).
 
 ## Next verification step
-Install the APK from run 53259197303 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53265002114 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new classical prayer fill/restore, kinship in-law terms and giỗ reminder checks).

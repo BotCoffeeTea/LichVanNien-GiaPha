@@ -570,3 +570,52 @@ wrong store), never hide failing checks.
 - Lesson: Compose tests must scroll inside scrollable dialogs and avoid glyph/description
   ambiguity; for large single-file Composables, extracting dialogs and the save branches gives
   safer, measurable complexity reduction than rewriting UI logic.
+
+### AIC-22 — Compose tests for settings, wallpaper, event and member forms (testing / code quality)
+- Axis: Compose instrumentation coverage + remaining TD-12 hotspots.
+- Discovery: after AIC-21 the settings screens, wallpaper preview/PhotoEditor, event editor and
+  member form still had no emulator tests, and `MemberDetailScreen` (70), `SoGioTab` (49),
+  `EventEditorScreen` (43), `PhotoEditor` (42), `GiaPhaTab` filters and `MemberFormScreen` inline
+  form sections remained the largest Composables, with `GiaPhaTab` at 714 lines.
+- Change: added 7 instrumentation test files / 12 test methods covering `SettingsScreen` (header,
+  appearance link, back), `AppearanceScreen` (three theme cards, theme switch persists, back),
+  `PermissionsScreen` (permission sections, back), `AutoWallpaperScreen` (schedule header, back),
+  `WallpaperScreen` (preview loads, templates link, back; entering `PhotoEditor` empty state and
+  opening the line list sheet; saving a seeded `PhotoStore` layout switches the template to
+  `CUSTOM` and closes the editor), `EventEditorScreen` (new-event title validation and cancel,
+  existing event edit labels and cancel, missing event message) and `MemberFormScreen` (add-child
+  title and cancel, edit existing sample member save/callback/record integrity). Refactored
+  `EventEditorScreen` into `MissingEventScaffold`, `EventEditorBottomBar`, `EventDetailsSection`,
+  `EventTimeSection`, `LunarDateInputs`, `LunarSolarPreview`, `EventReminderSection`,
+  `EventNoteSection` and `DeleteEventDialog`; `MemberDetailScreen` into `MemberProfileCard`,
+  `KinshipSectionCard`, `DeceasedReminderActions`, `LivingMemberActions`, `MemberAdminActions`,
+  `MemberMessageDialog`, `GiLeadDialog` and `DeleteMemberConfirmDialog`; `SoGioTab` into
+  `GiReminderResultDialog`, `DeleteGiDialog`, `GiLabelPickerDialog`, `GiImportBackupDialog`,
+  `GiNotifyHourDialog`, `GiNotifySettingsCard`, `GiBackupCard` and `buildGiShareText`;
+  `PhotoEditor` into `PhotoCanvas`, `drawSelectionOutline`, `PhotoLineInspector`,
+  `PhotoLinesSheet` and `PhotoLeaveDialog`; `GiaPhaTab` into `ClanSwitchRow`, `ClanHeaderCard`,
+  `ViewerRegionCard`, `GiaPhaActionRow`, `GiaPhaViewModeRow`, `MemberKindBranchFilterRow`,
+  `GenerationFilterRow`, `BirthYearFilterRow`, `FilterSummaryRow`, `BranchHeaderRow` and
+  `GiaPhaShareCard`; `MemberFormScreen` moved its form fields into `MemberFormState` with
+  `BasicInfoCard` and `WorshipAndContactCard`. Gia pha dialogs and Sổ Giỗ dialogs/cards moved to
+  `GiaPhaDialogs.kt` and `SoGioDialogs.kt` so every source stays under 800 lines.
+- Metrics before → after: M10c instrumentation tests 13 → 25 methods in 16 files; M4 largest main
+  source file 714 → 704 lines (`SoGioTab.kt`), 0 files over 800; M15 LINE 14.6% → 14.3%
+  (1887/13214) because helper extraction added uncovered lines, still above the 12.5% floor;
+  M12 build 3m46s / instrumented 3m21s (total 3m50s).
+- Adversarial review: "test" — new tests use the real app container and `PhotoStore` seeding,
+  clean up templates and stored photo files, wait for async previews and editor loads, and avoid
+  ambiguous nodes; "operator" — extracted composables keep identical strings, callbacks and state
+  behaviour; `PhotoCanvas` passes cursor state through a `State` object so gestures still read the
+  latest styles; `MemberFormState` preserves every field mapping and spouse-order rule;
+  "architect" — remaining complexity lives in `MemberDetailScreen`/`PhotoCanvas` logic and legacy
+  Gia Tiên tab functions; detekt thresholds were left unchanged because no local static run is
+  available in this environment.
+- Verification: run 53265002114 (`1e77d9a`) build PASS (3m46s: unit tests, debug APK, JaCoCo floor
+  12.5%, detekt 0 findings, ktlint, lint) and instrumented PASS (3m21s; total 3m50s), 25 emulator
+  tests and 165 JVM tests pass; earlier run 53263762684 (`63c73a5`) PASS with the same tests before
+  the file split.
+- Decision: keep; TD-2 and TD-12 updated.
+- Lesson: extract screen sections into composables with small value/callback groups, and pass
+  mutable cursor state as a `State` object rather than a plain value when a gesture handler needs
+  fresh reads.

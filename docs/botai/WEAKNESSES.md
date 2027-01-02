@@ -14,22 +14,22 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 14.6%, BRANCH 8.7%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 14.3%, BRANCH 8.0%, floor LINE
   12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
   with `ktlintFormat` available, but only two rules (`no-wildcard-imports`, `no-trailing-spaces`) are
   enabled in `.editorconfig`; the rest of the standard rule set is staged as TD-13 so enabling it can
   be done in reviewable batches. Complexity thresholds were lowered in AIC-21 (CyclomaticComplexMethod
-  105 → 95, LongMethod 560 → 500) after splitting family UI/tree functions, but still sit above the
-  remaining hotspots (MemberDetailScreen, SoGioTab, EventEditorScreen, PhotoEditor); style rules such
-  as magic numbers or naming are not enabled yet in detekt. Android lint remains the only
-  manifest/resource analyzer.
-- **Instrumentation tests are still thin**: 13 Compose/bitmap tests in 9 files (headers, prayer
-  favorites/fill flows, event detail, holiday dialog, monthly observances, day detail, tree bitmap)
-  run on an API 30 emulator in CI; settings, wallpaper/photo editor, event editor, family forms,
-  permissions, pickers, widgets and notifications still rely on the manual `docs/BACKLOG.md`
-  checklist.
+  105 → 95, LongMethod 560 → 500) after splitting family UI/tree functions, and AIC-22 split the
+  remaining screen sections into helpers, but the thresholds were not tightened again because no
+  local static run is available; style rules such as magic numbers or naming are not enabled yet in
+  detekt. Android lint remains the only manifest/resource analyzer.
+- **Instrumentation tests are still thin**: 25 Compose/bitmap tests in 16 files (headers, prayer
+  favorites/fill flows, event detail, holiday dialog, monthly observances, day detail, tree bitmap,
+  settings screens ×4, wallpaper preview/photo editor ×3, event editor ×3, member form ×2) run on an
+  API 30 emulator in CI; SAF pickers, permission dialogs, print/WebView, photo cropping gestures,
+  widgets, notifications and legacy screens still rely on the manual `docs/BACKLOG.md` checklist.
 - **Dependency alerts are Dependabot-only** (M16): `.github/dependabot.yml` checks `gradle` and
   `github-actions` weekly, but no offline vulnerability scanner runs in CI.
 - **Compiler warnings**: cleared in AIC-8 (icons moved to `Icons.AutoMirrored.Outlined.*` and the
