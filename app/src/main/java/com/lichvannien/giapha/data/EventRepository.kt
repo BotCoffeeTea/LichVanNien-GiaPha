@@ -17,7 +17,7 @@ class EventRepository(
     context: Context,
     private val scope: CoroutineScope,
 ) {
-    private val store = JsonStore(context, "events.json")
+    private val store = JsonStore(context, FILE_NAME)
     private val writeMutex = Mutex()
     private val _events = MutableStateFlow<List<Event>>(emptyList())
     val events: StateFlow<List<Event>> = _events.asStateFlow()
@@ -86,4 +86,23 @@ class EventRepository(
     private fun Event.toJson(): JSONObject = EventBackup.eventToJson(this)
 
     private fun JSONObject.toEvent(): Event? = EventBackup.eventFromJson(this, strict = false)
+
+    companion object {
+        const val FILE_NAME = "events.json"
+
+        /** Shared local reader for background components such as home-screen widgets. */
+        fun readStored(context: Context): List<Event> {
+            val raw = JsonFileStore(context.applicationContext.filesDir).read(FILE_NAME) ?: return emptyList()
+            return runCatching {
+                val array = JSONArray(raw)
+                buildList {
+                    for (index in 0 until array.length()) {
+                        array.optJSONObject(index)?.let { json ->
+                            EventBackup.eventFromJson(json, strict = false)?.let(::add)
+                        }
+                    }
+                }
+            }.getOrDefault(emptyList())
+        }
+    }
 }

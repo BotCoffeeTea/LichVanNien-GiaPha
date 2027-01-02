@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#A52624</color>
+    <color name="widget_background">#E8D5AE</color>
+    <color name="widget_surface">#F3E7CA</color>
+    <color name="widget_surface_variant">#F8F0DC</color>
+    <color name="widget_primary">#A52624</color>
+    <color name="widget_secondary">#172D49</color>
+    <color name="widget_tertiary">#76502F</color>
+    <color name="widget_on_surface">#102239</color>
+    <color name="widget_on_primary">#FFFDF8</color>
+    <color name="widget_on_secondary">#FFFDF8</color>
+    <color name="widget_meta">#806D53</color>
+    <color name="widget_outline">#BDA77D</color>
+    <color name="widget_today_bg">#A52624</color>
+    <color name="widget_today_text">#FFFDF8</color>
 </resources>

@@ -23,6 +23,8 @@ import com.lichvannien.giapha.ui.theme.LichGiaTheme
 import com.lichvannien.giapha.wallpaper.WallpaperWorkScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.YearMonth
 
 class MainActivity : ComponentActivity() {
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -106,18 +108,29 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Notification taps carry a wallpaper request, an event id or a request to open the Gia Tiên
-     * tab. The extras are consumed so a configuration change does not open the same screen again.
+     * Notification and widget taps carry a request to open the calendar, a day, a month, an event
+     * or the Gia Tiên tab. The extras are consumed so a configuration change does not repeat it.
      */
     private fun routeFromIntent(intent: Intent?): String? {
         if (intent == null) return null
+        val openCalendar = intent.getBooleanExtra(EXTRA_OPEN_CALENDAR, false)
+        val openDate = intent.getStringExtra(EXTRA_OPEN_DATE)
+        val openMonth = intent.getStringExtra(EXTRA_OPEN_MONTH)
         val openWallpaper = intent.getBooleanExtra(EXTRA_OPEN_WALLPAPER, false)
         val openFamily = intent.getBooleanExtra(EXTRA_OPEN_FAMILY, false)
         val eventId = intent.getStringExtra(EXTRA_EVENT_ID)
+        intent.removeExtra(EXTRA_OPEN_CALENDAR)
+        intent.removeExtra(EXTRA_OPEN_DATE)
+        intent.removeExtra(EXTRA_OPEN_MONTH)
         intent.removeExtra(EXTRA_OPEN_WALLPAPER)
         intent.removeExtra(EXTRA_OPEN_FAMILY)
         intent.removeExtra(EXTRA_EVENT_ID)
         return when {
+            openCalendar -> Routes.Calendar
+            !openDate.isNullOrBlank() -> runCatching { Routes.day(LocalDate.parse(openDate)) }
+                .getOrNull() ?: Routes.Calendar
+            !openMonth.isNullOrBlank() -> runCatching { Routes.monthObservances(YearMonth.parse(openMonth)) }
+                .getOrNull() ?: Routes.Calendar
             openWallpaper -> Routes.Wallpaper
             openFamily -> Routes.Family
             !eventId.isNullOrBlank() -> Routes.event(eventId)
@@ -144,6 +157,9 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        const val EXTRA_OPEN_CALENDAR = "openCalendar"
+        const val EXTRA_OPEN_DATE = "openDate"
+        const val EXTRA_OPEN_MONTH = "openMonth"
         const val EXTRA_OPEN_WALLPAPER = "openWallpaper"
         const val EXTRA_OPEN_FAMILY = "openFamily"
         const val EXTRA_EVENT_ID = "eventId"

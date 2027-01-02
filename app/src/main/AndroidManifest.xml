@@ -50,9 +50,21 @@
             android:exported="false" />
 
         <receiver
+            android:name=".widget.CompactWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label_compact">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/compact_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".widget.LunarWidgetProvider"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/widget_label_4x2_a">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -64,6 +76,30 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lunar_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MonthWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label_4x2_b">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/month_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.FullWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label_4x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/full_widget_info" />
         </receiver>
 
         <receiver

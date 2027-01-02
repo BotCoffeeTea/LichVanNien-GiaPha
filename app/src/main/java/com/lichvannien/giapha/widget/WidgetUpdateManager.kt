@@ -1,0 +1,73 @@
+package com.lichvannien.giapha.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.widget.RemoteViews
+import com.lichvannien.giapha.R
+import com.lichvannien.giapha.core.widget.WidgetUiModel
+
+enum class WidgetKind(
+    val layoutId: Int,
+    val providerClass: Class<out BaseLunarWidgetProvider>,
+) {
+    COMPACT(R.layout.widget_lunar_compact, CompactWidgetProvider::class.java),
+    A4X2(R.layout.widget_lunar_calendar, LunarWidgetProvider::class.java),
+    B4X2(R.layout.widget_lunar_month, MonthWidgetProvider::class.java),
+    FULL(R.layout.widget_lunar_full, FullWidgetProvider::class.java),
+}
+
+/** Updates every widget variant from the same model and keeps the daily refresh scheduled. */
+internal object WidgetUpdateManager {
+    private val provider = WidgetDataProvider()
+
+    fun updateAll(context: Context) {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext) ?: return
+        val model = provider.load(appContext)
+        WidgetKind.entries.forEach { kind ->
+            val ids = manager.getAppWidgetIds(ComponentName(appContext, kind.providerClass))
+            ids.forEach { widgetId -> updateWidget(appContext, manager, kind, widgetId, model) }
+        }
+        WidgetMidnightScheduler.scheduleIfNeeded(appContext)
+    }
+
+    fun refreshAll(context: Context) {
+        updateAll(context)
+        WidgetMidnightScheduler.scheduleIfNeeded(context.applicationContext)
+    }
+
+    fun updateIds(
+        context: Context,
+        manager: AppWidgetManager,
+        kind: WidgetKind,
+        widgetIds: IntArray,
+    ) {
+        if (widgetIds.isEmpty()) return
+        val appContext = context.applicationContext
+        val model = provider.load(appContext)
+        widgetIds.forEach { widgetId -> updateWidget(appContext, manager, kind, widgetId, model) }
+        WidgetMidnightScheduler.scheduleIfNeeded(appContext)
+    }
+
+    fun onDisabled(context: Context) {
+        WidgetMidnightScheduler.scheduleIfNeeded(context.applicationContext)
+    }
+
+    private fun updateWidget(
+        context: Context,
+        manager: AppWidgetManager,
+        kind: WidgetKind,
+        widgetId: Int,
+        model: WidgetUiModel,
+    ) {
+        val views = RemoteViews(context.packageName, kind.layoutId)
+        when (kind) {
+            WidgetKind.COMPACT -> WidgetRenderers.renderCompact(context, views, model, widgetId)
+            WidgetKind.A4X2 -> WidgetRenderers.renderA4x2(context, views, model, widgetId)
+            WidgetKind.B4X2 -> WidgetRenderers.renderB4x2(context, views, model, widgetId)
+            WidgetKind.FULL -> WidgetRenderers.renderFull(context, views, model, widgetId)
+        }
+        manager.updateAppWidget(widgetId, views)
+    }
+}

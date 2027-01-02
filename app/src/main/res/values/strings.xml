@@ -5,5 +5,12 @@
     <string name="channel_events_description">Nhắc giỗ, sinh nhật và sự kiện cá nhân</string>
     <string name="channel_wallpaper_name">Ảnh lịch màn hình khóa</string>
     <string name="channel_wallpaper_description">Thông báo khi ảnh lịch được cập nhật</string>
-    <string name="widget_lunar_description">Lịch âm 4×2: ngày Dương, ngày Âm, Can Chi và lễ, sự kiện hoặc ngày giỗ gần nhất</string>
+    <string name="widget_lunar_description">Lịch 4×2 A: ngày Dương, ngày Âm, Can Chi, Tiết khí, lịch tháng và tối đa 3 sự kiện sắp tới</string>
+    <string name="widget_label_compact">Lịch 2×2</string>
+    <string name="widget_label_4x2_a">Lịch 4×2 A</string>
+    <string name="widget_label_4x2_b">Lịch 4×2 B</string>
+    <string name="widget_label_4x4">Lịch 4×4</string>
+    <string name="widget_compact_description">Lịch 2×2: giờ, thứ, ngày Dương, ngày Âm và tối đa 2 sự kiện sắp tới</string>
+    <string name="widget_month_description">Lịch 4×2 B: lịch tháng là trọng tâm, kèm ngày Dương, ngày Âm, Can Chi, Tiết khí và tối đa 3 sự kiện</string>
+    <string name="widget_full_description">Lịch 4×4: đầy đủ ngày Dương, ngày Âm, Can Chi, Tiết khí, lịch tháng và tối đa 3 sự kiện có nhãn loại</string>
 </resources>
