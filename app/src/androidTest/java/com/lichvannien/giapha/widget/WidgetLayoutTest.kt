@@ -3,9 +3,11 @@ package com.lichvannien.giapha.widget
 import android.content.Context
 import android.widget.FrameLayout
 import android.widget.RemoteViews
+import android.widget.TextClock
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.lichvannien.giapha.R
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +30,10 @@ class WidgetLayoutTest {
             val layoutName = context.resources.getResourceEntryName(layout)
             assertNotNull("Missing root in $layoutName", inflated.findViewById(R.id.widget_root))
             assertNotNull("Missing events panel in $layoutName", inflated.findViewById(R.id.widget_events_panel))
+            val clock = inflated.findViewById<TextClock>(R.id.widget_clock)
+            assertNotNull("Missing live TextClock in $layoutName", clock)
+            assertEquals("HH:mm", clock.format12Hour.toString())
+            assertEquals("HH:mm", clock.format24Hour.toString())
         }
     }
 

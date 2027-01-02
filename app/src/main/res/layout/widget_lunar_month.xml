@@ -15,12 +15,14 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <TextClock
             android:id="@+id/widget_clock"
             style="@style/WidgetText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
+            android:format12Hour="@string/widget_clock_format"
+            android:format24Hour="@string/widget_clock_format"
             android:textColor="@color/widget_secondary"
             android:textSize="12sp"
             android:textStyle="bold"

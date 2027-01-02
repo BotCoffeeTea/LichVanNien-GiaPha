@@ -42,7 +42,6 @@ abstract class BaseLunarWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            WidgetClockTicker.ACTION_CLOCK_TICK -> WidgetUpdateManager.updateClock(context)
             LunarWidgetProvider.ACTION_MIDNIGHT,
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,

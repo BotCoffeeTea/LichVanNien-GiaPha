@@ -40,7 +40,6 @@ data class WidgetMonthGrid(
 
 data class WidgetUiModel(
     val today: LocalDate,
-    val clock: String,
     val weekday: String,
     val solarDay: String,
     val solarMonthLabel: String,

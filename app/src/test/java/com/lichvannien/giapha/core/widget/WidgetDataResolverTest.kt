@@ -21,7 +21,6 @@ class WidgetDataResolverTest {
         val now = LocalDateTime.of(2026, 2, 17, 13, 12)
         val model = WidgetDataResolver.build(now, emptyList(), emptyList())
 
-        assertEquals("13:12", model.clock)
         assertEquals("Thứ Ba", model.weekday)
         assertEquals("17", model.solarDay)
         assertEquals("Tháng 02", model.solarMonthLabel)

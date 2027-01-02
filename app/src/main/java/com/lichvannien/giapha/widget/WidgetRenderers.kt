@@ -74,7 +74,6 @@ object WidgetRenderers {
         model: WidgetUiModel,
         widgetId: Int,
     ) {
-        views.setTextViewText(R.id.widget_clock, model.clock)
         views.setTextViewText(R.id.widget_weekday, model.weekday)
         views.setTextViewText(R.id.widget_solar_day, model.solarDay)
         views.setTextViewText(R.id.widget_solar_month, model.solarMonthLabel)
@@ -93,7 +92,6 @@ object WidgetRenderers {
         widgetId: Int,
         showLunarInCells: Boolean,
     ) {
-        views.setTextViewText(R.id.widget_clock, model.clock)
         views.setTextViewText(R.id.widget_weekday, model.weekday)
         views.setTextViewText(R.id.widget_solar_day, model.solarDay)
         views.setTextViewText(R.id.widget_solar_month, model.solarMonthLabel)
@@ -117,7 +115,6 @@ object WidgetRenderers {
         widgetId: Int,
         showLunarInCells: Boolean,
     ) {
-        views.setTextViewText(R.id.widget_clock, model.clock)
         views.setTextViewText(R.id.widget_weekday, model.weekday)
         views.setTextViewText(R.id.widget_solar_date, model.solarFull)
         views.setTextViewText(R.id.widget_lunar_date, model.lunarDateLine)
@@ -135,7 +132,6 @@ object WidgetRenderers {
         model: WidgetUiModel,
         widgetId: Int,
     ) {
-        views.setTextViewText(R.id.widget_clock, model.clock)
         views.setTextViewText(R.id.widget_weekday, model.weekday)
         views.setTextViewText(R.id.widget_solar_date, model.solarFull)
         views.setTextViewText(R.id.widget_lunar_date, model.lunarDateLine)

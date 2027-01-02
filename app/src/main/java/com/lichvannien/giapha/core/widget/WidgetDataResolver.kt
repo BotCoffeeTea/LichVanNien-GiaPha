@@ -49,7 +49,6 @@ object WidgetDataResolver {
         }
         return WidgetUiModel(
             today = today,
-            clock = WidgetClockSchedule.formatClock(now),
             weekday = day.weekday,
             solarDay = "%02d".format(today.dayOfMonth),
             solarMonthLabel = "Tháng $solarMonth",

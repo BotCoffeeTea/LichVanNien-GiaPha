@@ -13,4 +13,5 @@
     <string name="widget_compact_description">Lịch 2×2: giờ, thứ, ngày Dương, ngày Âm và tối đa 2 sự kiện sắp tới</string>
     <string name="widget_month_description">Lịch 4×2 B: lịch tháng là trọng tâm, kèm ngày Dương, ngày Âm, Can Chi, Tiết khí và tối đa 3 sự kiện</string>
     <string name="widget_full_description">Lịch 4×4: đầy đủ ngày Dương, ngày Âm, Can Chi, Tiết khí, lịch tháng và tối đa 3 sự kiện có nhãn loại</string>
+    <string name="widget_clock_format">HH:mm</string>
 </resources>
