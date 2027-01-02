@@ -21,7 +21,9 @@ màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, 
 - **Ảnh lịch**: 4 mẫu và ảnh riêng, tỷ lệ 9:20 (mặc định), 9:16, 19.5:9, 20:9; lưu vào thư viện,
   đặt làm màn hình khóa, chia sẻ PNG và tự động đổi mỗi ngày bằng WorkManager.
 - **Màn hình khóa & widget**: thanh lịch màn hình khóa (ngày Dương/Âm, Can Chi, đếm ngược lễ/giỗ, có
-  tùy chọn nội dung) và widget lịch âm 4×2 hiển thị ngày giỗ/sự kiện gần nhất.
+  tùy chọn nội dung) và bốn widget lịch âm dùng chung dữ liệu: 2×2 (giờ, ngày Dương/Âm, tối đa 2 sự
+  kiện), 4×2 A (ngày, Can Chi, Tiết khí, lịch tháng, tối đa 3 sự kiện), 4×2 B (lịch tháng là trọng
+  tâm) và 4×4 (đầy đủ ngày, Can Chi, Tiết khí, lịch tháng có ngày Âm/Dương và sự kiện có nhãn loại).
 - **Giao diện** Material 3 sáng/tối, tiếng Việt, bố cục tối ưu cho điện thoại.
 
 ## Yêu cầu máy
@@ -57,12 +59,13 @@ kiểm tra trên thiết bị nằm ở `docs/BACKLOG.md`.
 app/src/main/java/com/lichvannien/giapha/
 ├── core/calendar/      lõi lịch âm, can chi, tiết khí, ngày lễ, danh sách tháng
 ├── core/events/        lịch lặp sự kiện, lọc theo tháng
+├── core/widget/        mô hình và bộ phân giải dữ liệu widget dùng chung
 ├── data/               mô hình, JSON store, repository, cài đặt, sao lưu sự kiện, kho nội dung & tìm kiếm
 ├── notification/       AlarmManager, receiver, thông báo, thanh lịch màn hình khóa
 ├── reminder/           nhắc giỗ của Sổ Giỗ
 ├── util/               giới hạn bitmap xuất ảnh, in/chia sẻ HTML
 ├── wallpaper/          vẽ ảnh lịch, đặt màn hình khóa, WorkManager
-├── widget/             widget lịch âm 4×2
+├── widget/             bốn biến thể widget lịch âm dùng chung dữ liệu
 ├── ui/                 theme VHM, components, navigation, hồ sơ cá nhân
 │   ├── calendar/       lịch tháng, chi tiết ngày, lễ & giỗ trong tháng
 │   ├── events/         sự kiện, biểu mẫu, sao lưu

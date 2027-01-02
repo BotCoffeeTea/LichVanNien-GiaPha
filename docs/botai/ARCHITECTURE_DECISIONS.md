@@ -64,3 +64,22 @@ files (`events.json`, `lv_anniversary_book_v1.json`, `lv_family_genealogy_v1.jso
 feature branch must use `com.lichvannien.giapha` for all code before it is pushed/merged to `Main`.
 Consequence: no `com.lichviet.offline` imports remain on `Main`; historical log entries and the
 upstream credit in `vankhan.json` still mention the original source.
+
+## ADR-009 — One shared data resolver and model for all calendar widgets
+Status: accepted.
+Context: the existing 4×2 widget read `events.json` itself and computed a single nearest line; the
+widget design specification adds 2×2, 4×2 B and 4×4 variants that must show the same calendar, event
+and Sổ Giỗ data without inventing another lunar or recurrence engine.
+Decision: `core/widget/WidgetDataResolver` builds one immutable `WidgetUiModel` from
+`DayInfoProvider`, `EventSchedule` and `MonthObservancesBuilder`, merging holidays, enabled app events
+and Sổ Giỗ anniversaries (deduplicated by the shared giỗ rules) sorted by next occurrence and capped
+at three items. `widget/WidgetDataProvider` loads events through `EventRepository.readStored` and
+Sổ Giỗ through `GioBookRepository.read`; four RemoteViews providers (`CompactWidgetProvider`,
+`LunarWidgetProvider` A, `MonthWidgetProvider` B, `FullWidgetProvider`) render the same model and
+share one midnight scheduler and unique per-instance PendingIntents. 4×2 A/B calendar cells show the
+lunar day when the widget has enough height and fall back to solar day only when resized smaller;
+4×4 always shows both. Widget white/cream/red/navy colours live in `values/colors.xml` with
+`values-night` dark tokens.
+Consequence: event/Sổ Giỗ edits update every widget through `LunarWidgetProvider.updateAll`, and
+the widget layer contains no lunar arithmetic, recurrence logic or direct JSON parsing.
+

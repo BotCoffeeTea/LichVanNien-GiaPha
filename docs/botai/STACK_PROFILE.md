@@ -21,7 +21,7 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
   AGP `8.7.3`, JDK 17 (`temurin` in CI).
 - Entry points: `MainActivity` (edge-to-edge, notification permission), `LichGiaApp` (owns
   `AppContainer`), `ui/AppNav.kt` (routes), `ui/upstream/UpstreamHosts.kt` (legacy suite hosts).
-- Source packages: `core/calendar`, `core/events`, `data` (+`data/model`), `notification`, `reminder`,
+- Source packages: `core/calendar`, `core/events`, `core/widget`, `data` (+`data/model`), `notification`, `reminder`,
   `wallpaper`, `widget`, `util`, `ui/*` (calendar, events, settings, wallpaper, components, theme,
   upstream, giatien, vankhan, profile) and the imported suite code now under the same
   `com.lichvannien.giapha` package root (`data`, `reminder`, `ui/giatien`, `ui/vankhan`, `util`).
@@ -31,9 +31,9 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
 
 ## Tests, lint and CI
 
-- Tests: JUnit 4 JVM unit tests in `app/src/test` — 30 files, 165 `@Test` methods (baseline was 25
-  files, 135 methods); 25 Compose/bitmap instrumentation tests in 16 files run on an API 30 emulator in CI,
-  and JaCoCo coverage is reported with a LINE ≥ 12.5% floor.
+- Tests: JUnit 4 JVM unit tests in `app/src/test` — 31 files, 171 `@Test` methods (baseline was 25
+  files, 135 methods); 28 Compose/bitmap/RemoteViews instrumentation tests in 17 files run on an API
+  30 emulator in CI, and JaCoCo coverage is reported with a LINE ≥ 12.5% floor (latest LINE 15.0%).
 - Static analysis: Android lint through `:app:lintDebug` (errors fail the build, compact summary
   printed in the log, text/HTML report uploaded as `android-lint-report`), detekt
   (`config/detekt/detekt.yml`, 0 findings at ratcheted thresholds) and ktlint (`:app:ktlintCheck`,
@@ -52,7 +52,8 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
   and file tools; runtime, coverage, APK size and startup time have no baseline yet.
 - Missing measurement tooling (baseline findings, since mostly addressed): coverage report (done,
   JaCoCo with floor), ktlint/detekt (done; ktlint rules staged as TD-13), dependency vulnerability
-  scan (Dependabot only), instrumentation/UI tests (done for 5 flows), APK size and cold-start
+  scan (Dependabot only), instrumentation/UI tests (done for Compose screens, prayer/event/family flows
+  and RemoteViews widget layout inflation), APK size and cold-start
   measurement (still no device, T-07).
 
 ## Commands (for a machine with a terminal)

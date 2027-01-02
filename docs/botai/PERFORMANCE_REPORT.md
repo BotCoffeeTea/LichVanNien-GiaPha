@@ -17,6 +17,20 @@
   long side; both renderers keep drawing in logical units after `canvas.scale(...)`. Normal trees and
   prayer cards keep their previous full resolution.
 
+## Cycle 3: shared widget data pass
+- All four widget variants render one immutable `WidgetUiModel` loaded once per update batch
+  (`WidgetUpdateManager.updateAll` / `updateIds`), instead of each widget instance or provider reading
+  local files and computing holidays separately. `EventRepository.readStored` and
+  `GioBookRepository.read` share the repository-owned local files; the resolver uses the existing
+  `DayInfoProvider`, `EventSchedule` and `MonthObservancesBuilder` with no second lunar/conversion engine.
+- RemoteViews layouts use shape drawables and text only (no bitmaps or large backgrounds); the month
+  grid is 42 text cells with `values-night` colour resources for system dark mode.
+- Refresh policy avoids exact alarms: `updatePeriodMillis` (30 minutes) keeps the clock reasonably fresh,
+  a single inexact midnight `setAndAllowWhileIdle` alarm (shared across widget types) refreshes the date,
+  and boot/time/timezone/date/package broadcasts plus app event/Sổ Giỗ edits update immediately.
+  Limitation: the clock can be up to 30 minutes old between system-triggered updates; this is the
+  framework/battery trade-off and is listed in the device QA checklist.
+
 ## Already in place
 - Calendar month grid, prayer library, family screens and wallpaper template previews compute content
   inside `remember` keyed on inputs.

@@ -14,7 +14,7 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 14.3%, BRANCH 8.0%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 15.0%, BRANCH 8.1%, floor LINE
   12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
@@ -25,11 +25,12 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   remaining screen sections into helpers, but the thresholds were not tightened again because no
   local static run is available; style rules such as magic numbers or naming are not enabled yet in
   detekt. Android lint remains the only manifest/resource analyzer.
-- **Instrumentation tests are still thin**: 25 Compose/bitmap tests in 16 files (headers, prayer
+- **Instrumentation tests are still thin**: 28 Compose/bitmap/RemoteViews tests in 17 files (headers, prayer
   favorites/fill flows, event detail, holiday dialog, monthly observances, day detail, tree bitmap,
-  settings screens ×4, wallpaper preview/photo editor ×3, event editor ×3, member form ×2) run on an
-  API 30 emulator in CI; SAF pickers, permission dialogs, print/WebView, photo cropping gestures,
-  widgets, notifications and legacy screens still rely on the manual `docs/BACKLOG.md` checklist.
+  settings screens ×4, wallpaper preview/photo editor ×3, event editor ×3, member form ×2, widget
+  RemoteViews layout inflation ×3) run on an API 30 emulator in CI; SAF pickers, permission dialogs,
+  print/WebView, photo cropping gestures, real launcher widget placement/resize/dark-mode checks,
+  notifications and legacy screens still rely on the manual `docs/BACKLOG.md` checklist.
 - **Dependency alerts are Dependabot-only** (M16): `.github/dependabot.yml` checks `gradle` and
   `github-actions` weekly, but no offline vulnerability scanner runs in CI.
 - **Compiler warnings**: cleared in AIC-8 (icons moved to `Icons.AutoMirrored.Outlined.*` and the
@@ -43,9 +44,16 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 - **Hybrid design systems** (TD-1, ADR-001): imported Văn Khấn/Gia Tiên screens keep their gold/red
   styling next to the VHM host theme; decide restyle or keep as a product decision (T-08).
-- **Lock-screen bar and widget read Sổ Giỗ directly from the file store** (ADR-005) instead of the
-  in-memory repository: required because they run outside the activity; shared reader
-  `GioBookRepository.read` is the single source where possible.
+- **Lock-screen bar and widgets read Sổ Giỗ/events from shared local readers** (ADR-005, ADR-009)
+  instead of the in-memory repository: required because they run outside the activity; shared
+  `GioBookRepository.read` and `EventRepository.readStored` are the single sources.
+- **Widget clock freshness and theme are framework-limited**: `updatePeriodMillis` refreshes at most
+  every 30 minutes, with extra updates on system time/timezone/date/boot/package events and app data
+  edits; the clock can be up to 30 minutes old between system triggers, avoiding a per-minute exact
+  alarm. RemoteViews colours follow the system `values-night` uiMode, not the app's forced Sáng/Tối
+  setting; 4×2 A/B calendar cells show lunar days only when the widget is tall enough and fall back to
+  solar days when resized smaller (4×4 always shows both). Real launcher cell sizes, resize, dark mode
+  and TalkBack still need the device QA pass (T-07).
 - **Giỗ de-duplication is date-scoped** (ADR-007): moving a giỗ date in Sổ Giỗ leaves the old
   reminder event at its old date until "Tạo nhắc" is pressed again; both rows show meanwhile by
   design, instead of hiding the new date.

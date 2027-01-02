@@ -619,3 +619,57 @@ wrong store), never hide failing checks.
 - Lesson: extract screen sections into composables with small value/callback groups, and pass
   mutable cursor state as a `State` object rather than a plain value when a gesture handler needs
   fresh reads.
+
+
+### AIC-23 — Four shared-data calendar widgets per design specification (widgets / architecture)
+- Axis: widget feature delivery from `docs/WIDGET_DESIGN_SPEC.md` part 11 + shared data architecture.
+- Discovery: the existing 4×2 widget read `events.json` privately, drew a single nearest line and had
+  no 2×2, 4×2 B or 4×4 variants, no mini month calendar, no shared model and no giỗ de-duplication
+  against Sổ Giỗ reminder events. The design spec requires four RemoteViews variants sharing one data
+  provider/resolver, existing lunar/event engines, Sổ Giỗ/holiday/event merging, size-specific event
+  caps, unique per-instance deep links, accessibility descriptions, dark tokens and a power-conscious
+  refresh policy.
+- Change: added pure `core/widget/WidgetModels.kt` and `WidgetDataResolver` (day/lunar/Can Chi/term
+  model, Monday-first 4–6 row month grid with solar+lunar cells, holiday + enabled event + Sổ Giỗ
+  anniversary merge via `DayInfoProvider`/`EventSchedule`/`MonthObservancesBuilder`, date/priority/title
+  sorting, three-item cap, giỗ de-duplication and day-30 fallback), plus
+  `EventRepository.readStored` shared reader. Added `WidgetDataProvider`, `WidgetRenderers`,
+  `WidgetUpdateManager`, `WidgetIntents`, `WidgetMidnightScheduler`, `BaseLunarWidgetProvider` and four
+  providers (2×2 `CompactWidgetProvider`, 4×2 A `LunarWidgetProvider`, 4×2 B `MonthWidgetProvider`,
+  4×4 `FullWidgetProvider`), four RemoteViews layouts with shared cell includes, four widget-info XMLs,
+  paper/red/navy colour resources with `values-night`, semantic layout styles and widget strings.
+  `MainActivity` now validates/consumes `openCalendar`/`openDate`/`openMonth` widget extras alongside
+  existing notification extras; all four widget types refresh through the existing
+  `LunarWidgetProvider.updateAll` calls on event/Sổ Giỗ edits and through a shared inexact midnight
+  alarm, 30-minute `updatePeriodMillis`, boot/time/timezone/date/package broadcasts, app start and
+  resize events. Added 6 JVM tests in `WidgetDataResolverTest` and 3 emulator layout tests in
+  `WidgetLayoutTest`; updated README, `docs/BACKLOG.md`, `docs/architecture.md`, ADR-009, security and
+  performance reports.
+- Metrics before → after: M1 JVM tests 165 → 171 (30 → 31 files); M10c instrumentation 25 → 28
+  (16 → 17 files); main Kotlin files 104 → 111; M15 LINE 14.3% → 15.0% (2039/13625), BRANCH 8.0% →
+  8.1% (1084/13461), INSTRUCTION 10.0%, COMPLEXITY 9.2%, METHOD 16.2%, CLASS 10.2%; M4 still 0 files
+  over 800 lines (largest `SoGioTab.kt` 704); M10b detekt 0 findings; M12 build 3m55s /
+  instrumented 3m36s (total 3m55s).
+- Adversarial review: "test" — first run `c699c8a` built the widget code but failed three new resolver
+  assertions (expected Can Chi wrong for 2026-02-17 and test dates colliding with nearby holidays),
+  fixed in `8b7992f`; run `4aca3e6` passed build but `WidgetLayoutTest` failed on the API 30 emulator
+  because a plain `View` divider is not accepted in RemoteViews and the test looked up IDs on the
+  parent instead of the view returned by `RemoteViews.apply`, fixed in `9729c5e` (TextView divider and
+  returned-view lookup); the expanded 3 emulator tests now inflate all four layouts and assert every
+  grid row/cell and full event row field; "operator" — kept the existing 4×2 provider class and storage
+  file/preference names, widgets only read data and never modify events or Sổ Giỗ, existing call sites
+  still use `LunarWidgetProvider.updateAll`; "security" — exported providers as required by AppWidget
+  framework, only system broadcasts handled, no intent extras consumed by providers, fixed navigation
+  extras parsed and stripped in `MainActivity`, no new permission/network/dependency; "performance" —
+  one model load per update batch, shape/text-only RemoteViews (no bitmaps), one inexact midnight alarm
+  shared by all widgets and 30-minute `updatePeriodMillis`; 4×2 A/B lunar cell text is adaptive to
+  widget height; "architect" — no second lunar conversion/Can Chi/recurrence algorithm, design tokens
+  kept in resources with dark `values-night`, remaining limits are app-forced theme not synced to
+  widget colours and clock freshness up to 30 minutes (TD-14, device QA T-07).
+- Verification: run 53279920042 (`9729c5e`) build PASS (3m55s: unit tests, debug APK, JaCoCo floor
+  12.5%, detekt 0 findings, ktlint, lint) and instrumented PASS (3m36s; total 3m55s), 171 JVM tests and
+  28 emulator tests pass.
+- Decision: keep; TD-2, TD-4 and TD-14 updated; ADR-009 accepted; T-71 done.
+- Lesson: RemoteViews only inflates supported `@RemoteView` classes (a plain `View` fails) and
+  `RemoteViews.apply` returns the inflated view instead of attaching it to the supplied parent; adding
+  a cheap inflation/ID test on the emulator caught both before launcher QA.
