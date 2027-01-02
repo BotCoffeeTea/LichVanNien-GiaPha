@@ -20,7 +20,7 @@ emulator or device is available in this environment, so runtime metrics and cove
 | M9 | Shared icon-only controls without accessibility label | lower | 0 (was 2: legacy `AppHeader` back and `FavoriteStar` — fixed in AIC-4) | review `com.lichviet.offline.ui.Theme.kt` and `ui/vankhan/VanKhanScreen.kt` |
 | M10 | Android lint warnings | lower | 25 (all dependency/version notices) at run 53163701439 | CI log `Lint report summary`, artifact `android-lint-report` |
 | M10b | Detekt findings (curated rule set in `config/detekt/detekt.yml`) | lower | 0 at the ratcheted thresholds (run 53173274590 / 53173336103); first run found 12 complexity findings (worst: MemberFormScreen 102, GiaPhaTab 554 lines, kinship 91, ModernPrayerRenderer 457 lines) | CI step `Static analysis (detekt)`, report `app/build/reports/detekt/detekt.txt` |
-| M10c | Instrumented Compose UI tests | higher | 2 test methods (`LichTopBarTest`, `AppHeaderTest`), both pass on an API 30 emulator (runs 53173298743, 53173336103) | CI job `instrumented`, report artifact `android-instrumented-test-report` |
+| M10c | Instrumented Compose UI tests | higher | 4 test methods in 3 files (`LichTopBarTest` ×2, `AppHeaderTest`, `VanKhanFavoritesTest`), all pass on an API 30 emulator (runs 53232535070, 53232566831) | CI job `instrumented`, report artifact `android-instrumented-test-report` |
 | M11 | Android lint errors | lower | 0 | same as M10 |
 | M12 | CI job durations | lower | build job 3m51s (unit 2m31s + coverage 2s + detekt 7s + lint 55s) in run 53173336103; instrumented job 5m16s (emulator API 30); before tooling the build job was 3m26s–4m56s | GitHub Actions run page / checks |
 | M13 | Debug APK size | lower | no baseline yet (artifact uploaded, size not read here) | download `lich-van-nien-debug-apk` artifact from the run page |
@@ -61,3 +61,5 @@ the adversarial review in `IMPROVEMENT_LOG.md`, and carries before/after evidenc
 | AIC-7 | Build: TD-10 upgrade | M18 compileSdk/targetSdk 35 → 36; AGP 8.9.1 / Kotlin 2.1.20 / Gradle 8.11.1 / Compose BOM 2025.05.00; M15 LINE 11.3% | commit `1353bfc`, run 53173336103 PASS (build + instrumented) |
 | AIC-8 | Testing: prayer renderer + warnings | M15 LINE 11.3% → 13.0% (BRANCH 6.4% → 7.0%); M1 137 → 146; compiler warnings 4 → 0 | commits `0b7370e`, `7ae99eb`, runs 53175977498 and 53176863465 PASS (build + instrumented) |
 | AIC-9 | CI/security guardrails | coverage ratchet floor LINE ≥ 11.0%; M16 Dependabot configured for Gradle + Actions | commit `cdc6b49`, run 53175995928 PASS (build + instrumented) |
+| AIC-10 | Testing: favorites flow | M10c 2 → 4 instrumented tests (3 files); favorites star/chip flow verified on emulator | commit `b166e33`, run 53232535070 PASS (build + instrumented) |
+| AIC-11 | CI maintenance | GitHub Actions at Node 24 majors; CI annotations 2 → 1 | commit `04e72fc`, run 53232566831 PASS (build + instrumented) |

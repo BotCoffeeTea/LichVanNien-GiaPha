@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "7ae99eb",
+  "updated_from_commit": "04e72fc",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -58,6 +58,8 @@
     {"id": "T-52", "objective": "Add Compose instrumentation tests and an emulator CI job", "agent": "20 QA Engineer", "status": "done", "evidence": "fc40cd1; 2 tests (LichTopBarTest, AppHeaderTest) pass on API 30 emulator; CI run 53173298743 green (build + instrumented)"},
     {"id": "T-53", "objective": "Upgrade AGP, Gradle, Kotlin, Compose BOM and compileSdk/targetSdk 36 (TD-10)", "agent": "16 DevOps Engineer", "status": "done", "evidence": "1353bfc; AGP 8.9.1, Kotlin 2.1.20, Gradle 8.11.1, Compose BOM 2025.05.00, SDK 36; CI run 53173336103 green (build + instrumented)"},
     {"id": "T-54", "objective": "Add JVM tests for ModernPrayerRenderer and clear compiler warnings", "agent": "20 QA Engineer", "status": "done", "evidence": "0b7370e, 7ae99eb; 9 new tests + 19-template smoke, coverage LINE 11.3% -> 13.0%, warnings 4 -> 0; CI runs 53175977498 and 53176863465 green"},
-    {"id": "T-55", "objective": "Guard coverage with a CI ratchet floor and enable Dependabot", "agent": "16 DevOps Engineer", "status": "done", "evidence": "cdc6b49; LINE >= 11.0% floor enforced in CI, .github/dependabot.yml for gradle + github-actions; CI run 53175995928 green"}
+    {"id": "T-55", "objective": "Guard coverage with a CI ratchet floor and enable Dependabot", "agent": "16 DevOps Engineer", "status": "done", "evidence": "cdc6b49; LINE >= 11.0% floor enforced in CI, .github/dependabot.yml for gradle + github-actions; CI run 53175995928 green"},
+    {"id": "T-56", "objective": "Add an emulator flow test for prayer favorites (star toggle and Yêu thích chip)", "agent": "20 QA Engineer", "status": "done", "evidence": "b166e33; VanKhanFavoritesTest with real AppViewModel/VanKhanScreen; androidTest core 1.6.1; CI run 53232535070 green (build + instrumented)"},
+    {"id": "T-57", "objective": "Update GitHub Actions to Node 24 action majors", "agent": "16 DevOps Engineer", "status": "done", "evidence": "04e72fc; checkout v7, setup-java v6, upload-artifact v7, setup-gradle v6; CI annotations 2 -> 1; CI run 53232566831 green (build + instrumented)"}
   ]
 }

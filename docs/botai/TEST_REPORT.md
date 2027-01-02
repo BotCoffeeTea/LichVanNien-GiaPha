@@ -1,6 +1,8 @@
 # Test Report
 
 ## Verified in CI
+- Run 53232566831, commit `04e72fc` — `build` PASS (5m 41s) and `instrumented` PASS (4m 24s): GitHub Actions updated to checkout v7, setup-java v6, upload-artifact v7 and setup-gradle v6 (CI annotations 2 → 1, Node 20 warnings gone).
+- Run 53232535070, commit `b166e33` — `build` PASS (4m 01s) and `instrumented` PASS (5m 43s): `VanKhanFavoritesTest` drives the prayer favorite star and "Yêu thích (1)" chip on an API 30 emulator.
 - Run 53176863465, commit `7ae99eb` — `build` PASS (4m 40s) and `instrumented` PASS (4m 54s): smoke test over all 19 modern prayer templates (short text / raw `${` placeholders).
 - Run 53175995928, commit `cdc6b49` — `build` PASS (5m 37s, including the new LINE ≥ 11.0% coverage floor check) and `instrumented` PASS (5m 18s): coverage ratchet floor and `.github/dependabot.yml`.
 - Run 53175977498, commit `0b7370e` — `build` PASS (5m 28s) and `instrumented` PASS (5m 37s): `ModernPrayerRendererTest` (9 new tests) raises coverage to LINE 13.0% (1662/12804), BRANCH 7.0% (856/12220), METHOD 14.6%; compiler warnings cleared (AutoMirrored icons, redundant lunar condition).
@@ -150,13 +152,17 @@
   button when `onBack` is null.
 - `app/src/androidTest/java/com/lichviet/offline/ui/AppHeaderTest.kt`: the legacy header shows its
   title and its back control is labelled "Quay lại" and clickable.
+- `app/src/androidTest/java/com/lichviet/offline/ui/vankhan/VanKhanFavoritesTest.kt`: with a real
+  `AppViewModel` and `VanKhanScreen` (window `subTab = 0`): tapping a "Yêu thích" star stores exactly
+  one favorite for that prayer, the star becomes "Bỏ yêu thích", and the "Yêu thích (1)" chip filters
+  the list to the favorited prayer while another prayer disappears.
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
-  KVM enabled) and uploads `android-instrumented-test-report`. Both tests pass in runs 53173298743 and
-  53173336103.
+  KVM enabled) and uploads `android-instrumented-test-report`. All tests pass in runs 53232535070 and
+  53232566831.
 
 ## Not covered (evidence-based limitations)
-- Android instrumentation tests cover only the two header composables (title, back label/callback on
-  an API 30 emulator); screen flows, insets, permission dialogs, file pickers and the legacy screens
+- Android instrumentation tests cover the two header composables and the prayer favorites flow on an
+  API 30 emulator; other screen flows, insets, permission dialogs, file pickers and the legacy screens
   are still checked by JVM tests, build/lint and the manual `docs/BACKLOG.md` checklist.
 - JaCoCo coverage is 13.0% LINE / 7.0% BRANCH with a CI ratchet floor at 11.0% LINE; Compose and
   legacy state code remain mostly covered only by the manual checklist and two header tests.
@@ -224,5 +230,5 @@
   list and "Sắp tới" must be verified on a real device with real Sổ Giỗ and event data (T-07).
 
 ## Next verification step
-Install the APK from run 53176863465 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53232566831 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new TalkBack and oversized-backup checks).

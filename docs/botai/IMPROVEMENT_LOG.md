@@ -255,3 +255,43 @@ wrong store), never hide failing checks.
   instrumented PASS (5m18s).
 - Decision: keep.
 - Lesson: put a ratchet floor just under the measured value so coverage can only go up.
+
+### AIC-10 — Prayer favorites flow test on the emulator (testing)
+- Axis: testing (screen-flow instrumentation beyond header smoke tests).
+- Discovery: the favorites feature (AIC-4/previous cycle) was only covered by JVM filter tests and the
+  star label by compile/lint; no instrumented test drove the real list, star toggle, chip filter and
+  persistence state together (TD-2).
+- Change: added `VanKhanFavoritesTest` (androidTest) using `ApplicationProvider` + a real
+  `AppViewModel` and `VanKhanScreen`: resets favorites, waits for the first star ("Yêu thích"),
+  taps it, asserts exactly one favorite key is stored, the star announces "Bỏ yêu thích", the
+  "Yêu thích (1)" chip filters the list to that prayer and hides another prayer; added
+  `androidx.test:core` 1.6.1 to androidTest only.
+- Metrics before → after: M10c instrumented tests 2 → 4 methods in 3 files; the favorites flow now
+  verified on an API 30 emulator instead of by inspection.
+- Adversarial review: "test" — state is deterministic: the test clears existing favorites through
+  the view model before clicking and derives the expected prayer from the stored key instead of
+  assuming list order; "operator" — the emulator job grew by ~15 s (5m43s total in its run);
+  "new user" — no production code changed.
+- Verification: run 53232535070 (`b166e33`) build PASS (4m01s) and instrumented PASS (5m43s).
+- Decision: keep.
+- Lesson: instrumented tests can drive real view models and shared preferences on the CI emulator
+  without extra test doubles.
+
+### AIC-11 — GitHub Actions upgraded to Node 24 releases (CI maintenance)
+- Axis: DX / CI supply chain.
+- Discovery: every run printed Node 20 deprecation warnings for checkout@v4, setup-java@v4,
+  upload-artifact@v4 and setup-gradle@v4 (setup-java v4 flagged as receiving no more updates).
+- Change: actions/checkout v4 → v7, actions/setup-java v4 → v6, actions/upload-artifact v4 → v7,
+  gradle/actions/setup-gradle v4 → v6 (versions checked against each action's latest GitHub release
+  before applying); workflow inputs unchanged.
+- Metrics before → after: CI annotations 2 → 1 (the Node 20 / setup-java warnings are gone; the
+  remaining notice is setup-gradle's "Gradle 8.11.1 is out of date").
+- Adversarial review: "operator" — actions are tag-pinned majors; rollback is a one-file revert if a
+  future major breaks; both jobs ran end-to-end on the new versions (checkout, JDK, Gradle cache,
+  artifact uploads all succeeded); "security" — running the latest maintained action majors removes
+  Node 20 runtime deprecation and picks up their dependency fixes; "platform" — Gradle 8.11.1 stays
+  because AGP 8.9.1 is validated against it; the newer-Gradle notice is recorded in WEAKNESSES.
+- Verification: run 53232566831 (`04e72fc`) build PASS (5m41s) and instrumented PASS (4m24s).
+- Decision: keep.
+- Lesson: bump action majors in their own commit after the last green build so a CI failure is
+  unambiguous.
