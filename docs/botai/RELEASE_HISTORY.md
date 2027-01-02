@@ -44,6 +44,7 @@ and uploaded as artifact `lich-van-nien-debug-apk`. No production release has be
 | Tooling and platform cycles AIC-5…AIC-7 | `4832c09`, `e8b8cee`, `fc40cd1`, `1353bfc` | JaCoCo coverage report and detekt gate (0 findings at ratcheted thresholds), 2 Compose instrumentation tests on an API 30 emulator in CI, upgrade to AGP 8.9.1 / Kotlin 2.1.20 / Gradle 8.11.1 / Compose BOM 2025.05.00 / compileSdk+targetSdk 36 (TD-10 closed) |
 | Quality guardrail cycles AIC-8…AIC-9 | `0b7370e`, `cdc6b49`, `7ae99eb` | 9 tests for ModernPrayerRenderer raise LINE coverage 11.3% → 13.0%, compiler warnings cleared, CI coverage floor at 11.0% LINE, Dependabot for Gradle and GitHub Actions |
 | Flow test and Actions update cycles AIC-10…AIC-11 | `b166e33`, `04e72fc` | VanKhanFavoritesTest drives the favorites star and chip on the API 30 emulator; GitHub Actions moved to Node 24 majors (checkout v7, setup-java v6, upload-artifact v7, setup-gradle v6) |
+| Build, style and quality cycles AIC-12…AIC-15 | `b783ca2`, `9eae953`, `76002fb`, `d2ff9f8`, `be88450` | Gradle wrapper 8.11.1 → 8.14.3 with AGP 8.9.1 unchanged; ktlint 15.0.1 formatter with a curated CI gate (no wildcard imports, no trailing spaces); ClassicalPrayerFillTest covers profile fill/restore on the emulator; ModernPrayerRenderer.render split into mainPrayerText and familyOccasionText helpers with templates unchanged |
 
 Previous verified APK artifacts are kept on the corresponding Actions runs (90-day retention).
-Latest verified run is 53232566831 for `04e72fc` (recorded in `TEST_REPORT.md`).
+Latest verified run is 53239690047 for `be88450` (recorded in `TEST_REPORT.md`).

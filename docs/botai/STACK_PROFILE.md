@@ -30,14 +30,16 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
 
 ## Tests, lint and CI
 
-- Tests: JUnit 4 JVM unit tests in `app/src/test` — 25 files, 135 `@Test` methods at baseline.
-  No instrumentation/UI tests and no coverage tool configured.
+- Tests: JUnit 4 JVM unit tests in `app/src/test` — 26 files, 146 `@Test` methods (baseline was 25
+  files, 135 methods); 5 Compose instrumentation tests in 4 files run on an API 30 emulator in CI,
+  and JaCoCo coverage is reported with a LINE ≥ 11.0% floor.
 - Static analysis: Android lint through `:app:lintDebug` (errors fail the build, compact summary
-  printed in the log, text/HTML report uploaded as `android-lint-report`). No ktlint, detekt or other
-  formatter/typecheck gate.
-- CI: `.github/workflows/android.yml` on `push` and `pull_request` — JDK 17, Gradle setup, unit tests
-  plus `:app:assembleDebug`, then `:app:lintDebug`, uploading the lint report and
-  `app/build/outputs/apk/debug/app-debug.apk`.
+  printed in the log, text/HTML report uploaded as `android-lint-report`), detekt
+  (`config/detekt/detekt.yml`, 0 findings at ratcheted thresholds) and ktlint (`:app:ktlintCheck`,
+  curated `.editorconfig` rules; `:app:ktlintFormat` available).
+- CI: `.github/workflows/android.yml` on `push` and `pull_request` — JDK 17, Gradle setup, jobs
+  `build` (unit tests, `:app:assembleDebug`, JaCoCo + floor, detekt, ktlint, `:app:lintDebug`, artifact
+  uploads) and `instrumented` (`:app:connectedDebugAndroidTest` on an API 30 emulator).
 - Process docs: `AGENTS.md` (project map/conventions), `README.md` (user-facing), `DESIGN.md` and
   `design/` (VHM mockups/tokens), `docs/` (architecture, requirement, backlog, `docs/botai/*` process
   logs), `.babysit/` ticket state, `.claude/skills` agent skills.
@@ -47,8 +49,10 @@ file tools, plus GitHub Actions results). Nothing here is assumed from a templat
 - There is no shell and no Android device or emulator here: builds, unit tests and lint run on GitHub
   Actions and are verified with check status/logs; static counts are measured with repository search
   and file tools; runtime, coverage, APK size and startup time have no baseline yet.
-- Missing measurement tooling (findings for later cycles): coverage report, ktlint/detekt, dependency
-  vulnerability scan, instrumentation/UI tests, APK size and cold-start measurement.
+- Missing measurement tooling (baseline findings, since mostly addressed): coverage report (done,
+  JaCoCo with floor), ktlint/detekt (done; ktlint rules staged as TD-13), dependency vulnerability
+  scan (Dependabot only), instrumentation/UI tests (done for 5 flows), APK size and cold-start
+  measurement (still no device, T-07).
 
 ## Commands (for a machine with a terminal)
 

@@ -295,3 +295,91 @@ wrong store), never hide failing checks.
 - Decision: keep.
 - Lesson: bump action majors in their own commit after the last green build so a CI failure is
   unambiguous.
+
+### AIC-12 — Gradle wrapper 8.14.3 with AGP 8.9.1 (build maintenance)
+- Axis: build / compatibility.
+- Discovery: setup-gradle kept reporting Gradle 8.11.1 as out of date; latest overall was Gradle 9.x
+  (9.9.4), but AGP 8.9.1 is validated on Gradle 8.x and Gradle 9 would need a separate AGP check.
+- Change: `gradle/wrapper/gradle-wrapper.properties` distribution 8.11.1 → 8.14.3 (sha256 checked
+  against the Gradle distribution listing); AGP 8.9.1, Kotlin 2.1.20, SDK 36 and all tasks unchanged.
+- Metrics before → after: M18 Gradle 8.11.1 → 8.14.3; CI annotations still 1 (setup-gradle now
+  reports "Gradle 8.14.3 is out of date" because 9.x exists; recorded in WEAKNESSES).
+- Adversarial review: "operator" — wrapper-only change in its own commit so any failure is isolated
+  to the wrapper; rollback is a one-line revert; "platform" — Gradle 8.14.3 satisfies AGP 8.9.1's
+  minimum (8.11.1) and was verified by both CI jobs; Gradle 9 was deliberately left out because it
+  is a major with breaking changes; "test" — no test behavior change.
+- Verification: run 53238289745 (`b783ca2`) build PASS (5m30s) and instrumented PASS (5m38s).
+- Decision: keep.
+- Lesson: stay on the same Gradle major as the AGP line; a 9.x upgrade is a separate AGP cycle.
+
+### AIC-13 — ktlint formatter with a curated style gate (code style / DX)
+- Axis: code quality tooling.
+- Discovery: the repo had detekt and Android lint but no Kotlin formatter or style gate; wildcard
+  imports were previously removed by hand, and trailing whitespace could regress silently.
+- Change: added `org.jlleitschuh.gradle.ktlint` 15.0.1 (checked against the plugin's compatibility
+  table: Gradle ≥ 8.5, Kotlin ≥ 1.9, ktlint ≥ 1.0.1); root `.editorconfig` with `ktlint_official`
+  style, UTF-8/LF/final newline/4-space indent, trailing commas allowed, `ktlint_standard = disabled`
+  and only `ktlint_standard_no-wildcard-imports` and `ktlint_standard_no-trailing-spaces` enabled; CI
+  step "Kotlin style (ktlint)" runs `:app:ktlintCheck` and prints offending file:line entries on
+  failure; `ktlintFormat` is available for future bulk fixes.
+- Metrics before → after: style rules gated 0 → 2 (no wildcard imports, no trailing spaces), verified
+  clean across `app/src` before enabling; detekt and lint unchanged.
+- Adversarial review: "operator" — enabling only two rules keeps the gate green on existing code and
+  avoids a giant formatting commit; the rest of the standard rules are tracked as TD-13 and can be
+  enabled in staged follow-up cycles; "test" — both rules are statically checked over `.kt`/`.kts`
+  sources; "new user" — no runtime change.
+- Verification: run 53238311790 (`9eae953`) build PASS (4m31s, ktlint step 12s) and instrumented PASS
+  (4m40s).
+- Decision: keep; TD-13 opened for staged rule enablement.
+- Lesson: roll out a formatter rule set incrementally so a new gate never blocks unrelated work.
+
+### AIC-14 — Classical prayer profile-fill flow test on the emulator (testing)
+- Axis: testing (screen-flow instrumentation).
+- Discovery: the "Điền theo Hồ sơ" fill/restore action on classical prayers was covered only by
+  `VankhanTextTest.fillClassical` at the text level, not through the real screen and view model.
+- Change: added `ClassicalPrayerFillTest` (androidTest) with a synthetic `ClassicalPrayer(id=9001)`
+  carrying "……" placeholders, a real `AppViewModel` with a saved profile (Nguyễn Văn A / Hà Nội) and
+  `ClassicalDetailScreen`: taps "✨ Điền theo Hồ sơ", asserts name and address are filled, taps
+  "↩️ Xem nguyên bản", asserts the name disappears and the original dots return.
+- Metrics before → after: M10c instrumented tests 4 → 5 methods in 4 files; the fill/restore flow is
+  verified on an API 30 emulator instead of by text helper only.
+- Adversarial review: "test" — uses a synthetic prayer id that cannot collide with the 88 bundled
+  entries, saves the profile through the view model so no prefs fixture is needed, and asserts both
+  the fill and the restore path; "operator" — emulator job time unchanged (~4m30s); "new user" — no
+  production change.
+- Verification: run 53238334081 (`76002fb`) build PASS (5m06s, ktlint + detekt + lint) and
+  instrumented PASS (4m27s).
+- Decision: keep.
+- Lesson: the fill/restore helpers are easy to drive through the real composable when the data is
+  injected via the view model.
+
+### AIC-15 — ModernPrayerRenderer.render split into grouped template helpers (code quality)
+- Axis: code complexity (TD-12).
+- Discovery: `ModernPrayerRenderer.render` was the largest pure function (457 lines, 19 branches,
+  detekt complexity 70) and the only hotspot with thorough JVM tests (AIC-8), so it was the safest
+  first split in TD-12.
+- Change: `render` now computes the shared template inputs once and delegates to two private helpers
+  that match the previous branch bodies byte-for-byte: `mainPrayerText` (the 16 household/occasion
+  templates) and `familyOccasionText` (the three family/seasonal templates: đầy tháng, tất niên/hóa
+  vàng, lễ tiết); the unknown-id fallback to `prayer.subtitle` stays in `render`; both helpers return
+  `String?`. Their 12 parameters required raising `LongParameterList.functionThreshold` 12 → 14 in
+  `config/detekt/detekt.yml` (commented).
+- Metrics before → after: `ModernPrayerRenderer.kt` render body 457 lines → 14 lines + `mainPrayerText`
+  (lines 173–554, the 16 household/occasion templates) and `familyOccasionText` (lines 556–647, the
+  three family/seasonal templates); template strings and interpolations unchanged (diff only moves the
+  `when` branches and adds the `else -> null` / delegation lines); detekt findings 0 → 0; the existing
+  9 renderer tests + 19-template smoke test pass.
+- Adversarial review: "test" — the helpers keep the parameter names of the former locals so the
+  template interpolations are untouched; the first split attempt (`d2ff9f8`) failed to compile with a
+  stray closing brace reported at line 661, fixed in `be88450` and confirmed by both CI jobs;
+  "operator" — no public API change (`render` signature identical); "architect" — remaining TD-12
+  hotspots (MemberFormScreen, GiaPhaTab, kinship, SoGioTab, MemberDetailScreen, buildTreeBitmap,
+  EventEditorScreen, PhotoEditor) are next.
+- Verification: run 53239690047 (`be88450`) build PASS (6m03s: unit tests + APK, JaCoCo LINE 13.7%
+  floor check, detekt, ktlint, lint) and instrumented PASS (5m29s). The earlier `d2ff9f8` run
+  53238840730 failed both jobs at `:app:compileDebugKotlin` with "Expecting a top level declaration"
+  at line 661, a stray brace left after the split, fixed in `be88450`.
+- Decision: keep; TD-12 updated with the remaining hotspots.
+- Lesson: split a large `when` into expression-body helpers and keep branch bodies untouched so
+  behavior stays identical and diff review stays small; run a compile check before pushing a pure
+  refactor.

@@ -28,7 +28,7 @@ màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, 
 
 - Android 8.0 (API 26) trở lên.
 - Android Studio Ladybug hoặc mới hơn, JDK 17.
-- Gradle 8.9 (Android Studio tự tải; CI dùng `gradle/actions/setup-gradle`).
+- Gradle 8.14.3 (Android Studio tự tải; CI dùng `gradle/actions/setup-gradle`).
 
 ## Build và kiểm thử
 
@@ -37,6 +37,8 @@ màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, 
 ./gradlew :app:assembleDebug       # APK debug
 ./gradlew :app:lintDebug           # Android lint
 ./gradlew :app:detekt              # phân tích tĩnh (config/detekt/detekt.yml)
+./gradlew :app:ktlintCheck         # kiểm tra định dạng Kotlin (bộ luật chọn trong .editorconfig)
+./gradlew :app:ktlintFormat        # tự định dạng Kotlin theo .editorconfig
 ./gradlew :app:jacocoTestReport    # độ phủ unit test (app/build/reports/jacoco)
 ./gradlew :app:connectedDebugAndroidTest  # test giao diện trên emulator/máy thật
 ```
@@ -44,7 +46,7 @@ màn hình khóa. Toàn bộ dữ liệu nằm trên máy, không tài khoản, 
 APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
 CI (`.github/workflows/android.yml`) chạy trên `push` và `pull_request`: job `build` chạy unit test
-JVM, build APK debug, báo cáo độ phủ JaCoCo, detekt và Android lint (tải lên artifact
+JVM, build APK debug, báo cáo độ phủ JaCoCo, detekt, ktlint và Android lint (tải lên artifact
 `lich-van-nien-debug-apk`, `android-coverage-report`, `android-lint-report`); job `instrumented` chạy
 test Compose trên emulator Android API 30 và tải báo cáo `android-instrumented-test-report`. Danh sách
 kiểm tra trên thiết bị nằm ở `docs/BACKLOG.md`.

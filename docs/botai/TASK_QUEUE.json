@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "04e72fc",
+  "updated_from_commit": "be88450",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -60,6 +60,10 @@
     {"id": "T-54", "objective": "Add JVM tests for ModernPrayerRenderer and clear compiler warnings", "agent": "20 QA Engineer", "status": "done", "evidence": "0b7370e, 7ae99eb; 9 new tests + 19-template smoke, coverage LINE 11.3% -> 13.0%, warnings 4 -> 0; CI runs 53175977498 and 53176863465 green"},
     {"id": "T-55", "objective": "Guard coverage with a CI ratchet floor and enable Dependabot", "agent": "16 DevOps Engineer", "status": "done", "evidence": "cdc6b49; LINE >= 11.0% floor enforced in CI, .github/dependabot.yml for gradle + github-actions; CI run 53175995928 green"},
     {"id": "T-56", "objective": "Add an emulator flow test for prayer favorites (star toggle and Yêu thích chip)", "agent": "20 QA Engineer", "status": "done", "evidence": "b166e33; VanKhanFavoritesTest with real AppViewModel/VanKhanScreen; androidTest core 1.6.1; CI run 53232535070 green (build + instrumented)"},
-    {"id": "T-57", "objective": "Update GitHub Actions to Node 24 action majors", "agent": "16 DevOps Engineer", "status": "done", "evidence": "04e72fc; checkout v7, setup-java v6, upload-artifact v7, setup-gradle v6; CI annotations 2 -> 1; CI run 53232566831 green (build + instrumented)"}
+    {"id": "T-57", "objective": "Update GitHub Actions to Node 24 action majors", "agent": "16 DevOps Engineer", "status": "done", "evidence": "04e72fc; checkout v7, setup-java v6, upload-artifact v7, setup-gradle v6; CI annotations 2 -> 1; CI run 53232566831 green (build + instrumented)"},
+    {"id": "T-58", "objective": "Upgrade Gradle wrapper to 8.14.3 after checking AGP 8.9.1 compatibility", "agent": "16 DevOps Engineer", "status": "done", "evidence": "b783ca2; wrapper 8.11.1 -> 8.14.3 only; CI run 53238289745 green (build + instrumented)"},
+    {"id": "T-59", "objective": "Add ktlint formatter and a curated style gate to CI", "agent": "16 DevOps Engineer", "status": "done", "evidence": "9eae953; ktlint plugin 15.0.1, .editorconfig with no-wildcard-imports + no-trailing-spaces, ktlintCheck step in CI, ktlintFormat available; TD-13 opened for remaining rules; CI run 53238311790 green (build + instrumented)"},
+    {"id": "T-60", "objective": "Add an emulator flow test for classical prayer profile filling and restoring", "agent": "20 QA Engineer", "status": "done", "evidence": "76002fb; ClassicalPrayerFillTest drives Điền theo Hồ sơ and Xem nguyên bản through ClassicalDetailScreen; CI run 53238334081 green (build + instrumented)"},
+    {"id": "T-61", "objective": "Split ModernPrayerRenderer.render into grouped template helpers (TD-12)", "agent": "22 Technical Debt Specialist", "status": "done", "evidence": "d2ff9f8, be88450; render delegates to mainPrayerText and familyOccasionText with unchanged templates; LongParameterList 12 -> 14; CI run 53239690047 green (build + instrumented)"}
   ]
 }

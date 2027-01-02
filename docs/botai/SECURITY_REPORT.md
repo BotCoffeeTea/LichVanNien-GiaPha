@@ -26,6 +26,7 @@ Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.of
 - Imported `MemberDetail`/`GiaPhaViews` start external `tel:`, `https://zalo.me`, and user-entered social
   URLs via `Intent`; values come from local user input only.
 - Static analysis: Android lint runs in CI on the debug variant and blocks on errors; warnings are triaged
-  and the remaining ones are dependency/targetSdk version notices (TD-10). No detekt/ktlint configured.
+  and the remaining ones are dependency/targetSdk version notices (TD-10). detekt and ktlint
+  (`:app:detekt`, `:app:ktlintCheck` with curated rules) also run in CI and block on findings.
 
 Verdict: no blocking security issue found in the audited changes.

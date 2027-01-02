@@ -14,22 +14,28 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 13.0%, BRANCH 7.0%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 13.7%, BRANCH 7.5%, floor LINE
   11.0%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
-  remain mostly untested by JVM tests.
-- **Detekt is a curated gate with ratcheted thresholds**: no ktlint/formatter gate; complexity
-  thresholds sit at the current worst functions (TD-12), and style rules such as magic numbers or
-  naming are not enabled yet. Android lint remains the only manifest/resource analyzer.
-- **Instrumentation tests are still thin**: four Compose tests (two headers and the prayer favorites
-  star/chip flow) run on an API 30 emulator in CI; other screen flows, permissions, pickers, widgets
-  and notifications still rely on the manual `docs/BACKLOG.md` checklist.
+  remain mostly untested by JVM tests; the floor should be raised as coverage grows.
+- **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
+  with `ktlintFormat` available, but only two rules (`no-wildcard-imports`, `no-trailing-spaces`) are
+  enabled in `.editorconfig`; the rest of the standard rule set is staged as TD-13 so enabling it can
+  be done in reviewable batches. Complexity thresholds sit at the current worst functions (TD-12;
+  `ModernPrayerRenderer.render` was split in AIC-15, other hotspots remain), and style rules such as
+  magic numbers or naming are not enabled yet in detekt. Android lint remains the only
+  manifest/resource analyzer.
+- **Instrumentation tests are still thin**: five Compose tests (two headers, the prayer favorites
+  star/chip flow and the classical prayer profile fill/restore flow) run on an API 30 emulator in CI;
+  other screen flows, permissions, pickers, widgets and notifications still rely on the manual
+  `docs/BACKLOG.md` checklist.
 - **Dependency alerts are Dependabot-only** (M16): `.github/dependabot.yml` checks `gradle` and
   `github-actions` weekly, but no offline vulnerability scanner runs in CI.
 - **Compiler warnings**: cleared in AIC-8 (icons moved to `Icons.AutoMirrored.Outlined.*` and the
   redundant lunar condition removed); GitHub Actions are on Node 24 majors (checkout v7, setup-java
   v6, upload-artifact v7, setup-gradle v6) since AIC-11, so the Node 20 annotations are gone. One
-  notice remains: setup-gradle reports Gradle 8.11.1 as out of date; a newer Gradle release needs an
-  AGP compatibility check before bumping.
+  notice remains: setup-gradle reports Gradle 8.14.3 as out of date because Gradle 9.x exists;
+  Gradle was moved 8.11.1 → 8.14.3 (AIC-12) to stay on the 8.x line validated with AGP 8.9.1, and a
+  Gradle 9 upgrade needs its own AGP compatibility cycle.
 
 ## Accepted trade-offs
 
@@ -44,9 +50,10 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 - **Widget/lock-screen may still see both a Sổ Giỗ anniversary and its reminder event** as candidate
   items; only the nearest single line is displayed, so the duplicate is not visible to users.
 - **Stack is upgraded but not the latest** (TD-10 closed): AGP 8.9.1, Kotlin 2.1.20, Compose BOM
-  2025.05.00, compileSdk/targetSdk 36, Gradle 8.11.1; newer releases exist (setup-gradle even reports
-  Gradle 8.11.1 as out of date). The lint warning count after the upgrade was not read from the log
-  (lint passed with 0 errors; baseline before the upgrade was 25 version notices).
+  2025.05.00, compileSdk/targetSdk 36, Gradle 8.14.3; newer releases exist (setup-gradle reports
+  Gradle 8.14.3 as out of date because 9.x is available; Gradle 9 needs an AGP check). The lint
+  warning count after the upgrade was not read from the log (lint passed with 0 errors; baseline
+  before the upgrade was 25 version notices).
 - **Imported suite data uses two lunar calendars** (host `core.calendar.LunarCalendar` and
   `com.lichviet.offline.data.LunarCalendar`): kept to preserve upstream behaviour; consistency on
   the same dates is covered by tests for the paths that merge them.

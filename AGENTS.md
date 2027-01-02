@@ -11,6 +11,7 @@ Android app **Lịch Vạn Niên & Gia Phả Việt**, package `com.lichvannien.
 - Output: `app/build/outputs/apk/debug/app-debug.apk`
 - Lint: `./gradlew :app:lintDebug`
 - Static analysis: `./gradlew :app:detekt` (config in `config/detekt/detekt.yml`)
+- Kotlin style: `./gradlew :app:ktlintCheck` / `./gradlew :app:ktlintFormat` (config in `.editorconfig`, currently a curated gate: no wildcard imports, no trailing spaces)
 - Coverage: `./gradlew :app:jacocoTestReport` (`app/build/reports/jacoco/`)
 - Instrumented UI tests: `./gradlew :app:connectedDebugAndroidTest` (needs an emulator or device; CI runs it on API 30)
 - CI: `.github/workflows/android.yml` (jobs `build` and `instrumented`)

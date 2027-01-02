@@ -39,7 +39,7 @@
 
 ## Kiểm tra trên thiết bị (on-device QA)
 
-Chưa chạy trên máy thật trong môi trường hiện tại (không có thiết bị/emulator); CI chỉ build APK và chạy unit test JVM. Khi có máy Xiaomi/Redmi/POCO chạy Android 13, làm theo thứ tự sau:
+Chưa chạy trên máy thật trong môi trường hiện tại (không có thiết bị/emulator); CI build APK, chạy unit test JVM, kiểm tra tĩnh và chạy vài luồng Compose trên emulator API 30. Khi có máy Xiaomi/Redmi/POCO chạy Android 13, làm theo thứ tự sau:
 
 - [ ] Cài APK debug, mở app: nền giấy dó hiển thị, thanh trên navy, 5 tab dưới (Lịch, Gia phả, Sự kiện, Văn khấn, Cài đặt), không có chữ tràn.
 - [ ] **Lịch**: chuyển tháng bằng ‹ ›, mở hộp chọn tháng/năm, chọn ngày và xem thẻ "Ngày đang chọn"; nút camera mở màn ảnh lịch; "Sắp tới" chỉ hiện dữ liệu thật.
@@ -79,3 +79,4 @@ Chưa chạy trên máy thật trong môi trường hiện tại (không có thi
 - [ ] **Sự kiện biên**: sự kiện hằng năm ngày 29/2 hiển thị và nhắc vào 28/2 ở năm không nhuận; sự kiện âm lịch ngày 30 vào tháng thiếu 30 ngày hiển thị và nhắc vào ngày 29, khớp nhau giữa lịch, chi tiết ngày và thông báo.
 - [ ] **Chia sẻ danh sách Lễ & Giỗ trong tháng**: ở màn "Lễ & Giỗ trong tháng", chọn một tháng có ngày lễ, sự kiện và ngày giỗ rồi bấm "Chia sẻ danh sách"; bảng chia sẻ Android mở ra với văn bản đúng tháng đang xem, gồm dòng tóm tắt số ngày lễ/sự kiện/ngày giỗ, từng ngày có ngày Dương, thứ, ngày Âm kèm chữ nhuận và Can Chi, tên từng mục kèm nhãn loại và giờ nhắc; thử chia sẻ sang ứng dụng ghi chú/tin nhắn và kiểm tra nội dung nhận được, không cần mạng; chuyển sang tháng khác rồi chia sẻ lại phải ra đúng tháng mới; tháng rỗng chia sẻ dòng "Tháng này chưa có ngày lễ hay sự kiện nào."; trên thiết bị không có ứng dụng nhận văn bản phải báo rõ bằng thanh thông báo và tháng đang xem cùng dữ liệu vẫn giữ nguyên.
 - [ ] **Qua ngày mới khi app còn mở nền**: để app ở tab Lịch/Sự kiện/Ảnh lịch qua đêm rồi mở lại, ngày hôm nay, tháng đang xem, danh sách sự kiện và ảnh xem trước phải tự cập nhật sang ngày mới.
+- [ ] **Điền và phục hồi bài văn khấn cổ**: ở Văn khấn → 88 Văn Khấn Cổ, lưu hồ sơ (họ tên, nơi ở) rồi mở một bài có chỗ trống "……", bấm "✨ Điền theo Hồ sơ" thì họ tên và địa chỉ được điền đúng, bấm "↩️ Xem nguyên bản" thì chữ điền biến mất và các dấu "……" gốc trở lại; nội dung bài không bị lưu đè.
