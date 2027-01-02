@@ -27,28 +27,24 @@ import java.time.LocalDateTime
 class WidgetRenderingTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
-    private fun model(empty: Boolean = false): WidgetUiModel {
-        val events = if (empty) {
-            emptyList()
-        } else {
-            listOf(
-                Event(
-                    id = "personal-widget",
-                    title = "Sinh nhật An",
-                    calendarType = CalendarType.SOLAR,
-                    solarDate = java.time.LocalDate.of(1990, 2, 20),
-                    repeatRule = RepeatRule.ANNUAL,
-                ),
-                Event(
-                    id = "memorial-widget",
-                    title = "Giỗ Ông Nội",
-                    kind = EventKind.MEMORIAL,
-                    calendarType = CalendarType.LUNAR,
-                    lunarDate = LunarDate(2020, 1, 1),
-                    repeatRule = RepeatRule.ANNUAL,
-                ),
-            )
-        }
+    private fun model(): WidgetUiModel {
+        val events = listOf(
+            Event(
+                id = "personal-widget",
+                title = "Sinh nhật An",
+                calendarType = CalendarType.SOLAR,
+                solarDate = java.time.LocalDate.of(1990, 2, 20),
+                repeatRule = RepeatRule.ANNUAL,
+            ),
+            Event(
+                id = "memorial-widget",
+                title = "Giỗ Ông Nội",
+                kind = EventKind.MEMORIAL,
+                calendarType = CalendarType.LUNAR,
+                lunarDate = LunarDate(2020, 1, 1),
+                repeatRule = RepeatRule.ANNUAL,
+            ),
+        )
         return WidgetDataResolver.build(
             LocalDateTime.of(2026, 2, 17, 13, 12),
             events,
@@ -104,7 +100,7 @@ class WidgetRenderingTest {
 
     @Test
     fun compactEmptyStateHidesEventRowsAndA4x2AdaptsLunarCellText() {
-        val empty = model(empty = true)
+        val empty = model().copy(events = emptyList())
         val compactViews = RemoteViews(context.packageName, R.layout.widget_lunar_compact)
         WidgetRenderers.renderCompact(context, compactViews, empty, 8)
         val compact = applyAll(compactViews)
