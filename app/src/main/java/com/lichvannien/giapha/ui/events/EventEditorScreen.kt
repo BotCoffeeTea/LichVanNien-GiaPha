@@ -224,22 +224,31 @@ fun EventEditorScreen(
                 )
             }
             item {
-                EventTimeSection(
-                    calendarType = calendarType,
-                    onCalendarType = ::switchCalendar,
-                    solarDate = solarDate,
-                    onSolarDate = { solarEpochDay = it.toEpochDay() },
-                    lunarDay = lunarDay,
-                    onLunarDay = { lunarDay = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
-                    lunarMonth = lunarMonth,
-                    onLunarMonth = { lunarMonth = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
-                    lunarYear = lunarYear,
-                    onLunarYear = { lunarYear = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
-                    lunarLeap = lunarLeap,
-                    lunarPreview = lunarPreview,
-                    repeatRule = repeatRule,
-                    onRepeatRule = { repeatRule = it },
-                )
+                Column {
+                    EventTimeSection(
+                        calendarType = calendarType,
+                        onCalendarType = ::switchCalendar,
+                        solarDate = solarDate,
+                        onSolarDate = { solarEpochDay = it.toEpochDay() },
+                        lunarDay = lunarDay,
+                        onLunarDay = { lunarDay = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
+                        lunarMonth = lunarMonth,
+                        onLunarMonth = { lunarMonth = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
+                        lunarYear = lunarYear,
+                        onLunarYear = { lunarYear = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
+                        lunarPreview = lunarPreview,
+                        repeatRule = repeatRule,
+                        onRepeatRule = { repeatRule = it },
+                    )
+                    if (calendarType == CalendarType.LUNAR && lunarLeap) {
+                        Text(
+                            text = "Tháng nhuận",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+                        )
+                    }
+                }
             }
             item {
                 EventReminderSection(
@@ -390,7 +399,6 @@ private fun EventTimeSection(
     onLunarMonth: (String) -> Unit,
     lunarYear: String,
     onLunarYear: (String) -> Unit,
-    lunarLeap: Boolean,
     lunarPreview: LocalDate?,
     repeatRule: RepeatRule,
     onRepeatRule: (RepeatRule) -> Unit,
@@ -418,14 +426,6 @@ private fun EventTimeSection(
                 lunarYear = lunarYear,
                 onLunarYear = onLunarYear,
             )
-            if (lunarLeap) {
-                Text(
-                    text = "Tháng nhuận",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
             LunarSolarPreview(lunarPreview)
         }
         Spacer(Modifier.height(12.dp))

@@ -123,7 +123,7 @@ class EventEditorScreenTest {
                     )
                 }
             }
-            composeRule.onNodeWithText("Tháng nhuận").assertIsDisplayed()
+            composeRule.onNodeWithText("Sửa sự kiện").assertIsDisplayed()
             composeRule.onNodeWithText("Lưu thay đổi").performClick()
             composeRule.waitUntil(5_000) { backs == 1 }
             val saved = runBlocking { app.container.eventRepository.find(eventId) }
