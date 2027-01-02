@@ -412,3 +412,85 @@ wrong store), never hide failing checks.
 - Decision: keep; TD-5 closed.
 - Lesson: convert packages as part of any branch that will merge to `Main`, not after; check data
   store keys separately from class package names so a rename never orphans user data.
+
+### AIC-17 — Kinship terms corrected for spouses, in-laws and seniority (correctness)
+- Axis: correctness of the "xưng hô theo vai vế" feature + TD-12 decomposition.
+- Discovery: `GiaPhaHelpers.kinship` was the largest untested logic (detekt complexity 91, 0 kinship
+  tests) and had concrete errors: a married-in spouse without recorded parents was climbed as one
+  generation *below* their spouse, so her husband's brother became "Chú/Bác" and her husband's
+  father could become "Ông/Cháu"; spouse's parents and children-in-law (con dâu/con rể) were not
+  recognised as direct relations; an older paternal aunt was always "Cô" instead of "Bác gái", a
+  female viewer never became "Bác gái" for an older sibling's child, and the direct parent term
+  used the vague self label "Con/Cháu".
+- Change: extracted kinship into `KinshipCalculator` with small helpers (ancestor graph at the same
+  generation depth for spouse hops, direct parent/stepparent, children and children-in-law, aunt/
+  uncle seniority and side, fallback by generation); `GiaPhaHelpers.kinship` now delegates with the
+  same signature and `KinshipResult` type. Added `KinshipTest` (9 JVM tests) covering spouse terms,
+  direct parents/children in Bắc/Nam phrasing, parents-in-law, spouse siblings, stepmother,
+  daughters/sons-in-law, older/younger aunts and uncles on both sides, and an aunt's self-term for
+  nephews.
+- Metrics before → after: kinship tests 0 → 9; `GiaPhaHelpers.kt` 669 → 494 lines; M1 146 → 155
+  after this step; M15 LINE 13.7% → 14.7% together with AIC-18 (run 53251831468).
+- Adversarial review: "test" — assertions cover both call and self terms; the shared-ancestor
+  algorithm keeps identical sibling/parent outputs while fixing spouse depth; "architect" — the
+  pure calculator file is under 250 lines and the helper split lowers the kinship complexity that
+  held the detekt ratchet; "architect/product" — cousins and unrelated-member fallback still use
+  simple labels (Anh/Em, generation-based parent/child terms), recorded as an accepted limit;
+  "operator" — no data format or UI contract change.
+- Verification: run 53251831468 (`5e315be`) build PASS (3m44s) and instrumented PASS (3m25s);
+  re-verified with AIC-19 in run 53253049133 (`be60ed1`) build PASS 2m51s / instrumented 3m38s.
+- Decision: keep.
+- Lesson: kinship bugs hid behind an ancestor walk that treated a spouse link like a parent link; a
+  generation-preserving spouse hop plus direct in-law checks fixes a whole class of wrong terms.
+
+### AIC-18 — Giỗ reminders show Cáo Giỗ on the day before and reuse stable notification ids (reliability)
+- Axis: reliability/correctness of giỗ reminder notifications.
+- Discovery: `GiReminderReceiver` used `if (daysRemaining in notifyDays) ... else if (tienDaysRemaining == 0)`.
+  With the default notifyDays `[7,3,1,0]` the day before giỗ matched `1` first, so the Cáo Giỗ
+  (Tiên Thường) notice was effectively unreachable for most users; notification ids included
+  `daysRemaining` (`item.id.hashCode() + daysRemaining`), so each day of the lead window created a
+  new tray notification instead of replacing the previous one; the planning logic could only be
+  tested through Android.
+- Change: added pure `GiReminderPlanner.plan(items, today, notifyDays)` returning
+  `GiReminderMessage(notificationId, title, text)`. The day before giỗ always emits the Cáo Giỗ
+  notice (including when 1 is selected); selected lead days emit today/countdown notifications; one
+  stable id per giỗ (`item.id.hashCode()`) makes the next day's reminder replace the old one.
+  Receiver now calls the planner. Added `GiReminderPlannerTest` (5 JVM tests: day-before with and
+  without one-day lead selected, giỗ day, selected 7-day countdown, unselected lead day). Raised the
+  CI coverage floor from LINE 11.0% to 12.5% in the same change.
+- Metrics before → after: planner tests 0 → 5; M1 155 → 160; CI coverage floor LINE ≥ 11.0% →
+  12.5% (measured 14.7% in run 53251831468).
+- Adversarial review: "operator" — same notification channel and pending-intent tap behavior, one
+  notification per item per day; if a user removes day 1 from notifyDays they still receive the
+  Cáo Giỗ notice as before; "test" — planner is pure and runs in JVM; "new user" — notification
+  wording unchanged except the day-before notice now actually appears.
+- Verification: run 53251831468 (`5e315be`) build PASS (3m44s) and instrumented PASS (3m25s);
+  re-verified in run 53253049133 (`be60ed1`).
+- Decision: keep.
+- Lesson: an `if/else if` between a user-selected lead and a fixed traditional day silently drops
+  whichever branch is shadowed; make the precedence explicit in a pure planner and test it.
+
+### AIC-19 — Giỗ countdowns count calendar days across DST (correctness)
+- Axis: correctness of giỗ occurrence countdown outside Vietnam.
+- Discovery: `GiaPhaHelpers.resolveOccurrence` computed `daysRemaining` and `tienDaysRemaining` as
+  `(dateMillis - todayMillis) / 86400000`; in a DST zone a spring-forward day has 23 hours, so a
+  giỗ on the next day could report 0 days remaining and fire the wrong reminder (and display "Hôm
+  nay" a day early).
+- Change: `resolveOccurrence` now uses `LocalDate` and `ChronoUnit.DAYS.between` for the
+  occurrence and Tiên Thường dates; `Calendar` is only used for the input date fields and the
+  returned occurrence fields. Added `GiOccurrenceTimeZoneTest` (1 JVM test) using
+  `America/New_York` on 2026-03-08 (spring forward) with the giỗ on 2026-03-09, asserting
+  `daysRemaining == 1` and `tienDaysRemaining == 0`, restoring the default timezone in `finally`.
+- Metrics before → after: M1 160 → 161; M15 LINE 14.6% (1876/12848), BRANCH 8.6% (1055/12251),
+  INSTRUCTION 9.7%, COMPLEXITY 9.3%, METHOD 15.4% — run 53253049133. The LINE share is 0.1 point
+  under the 14.7% measured in run 53251831468 because the rewritten helper changed the JaCoCo
+  line counts (1876/12848 vs 1885/12857); the CI floor 12.5% passes with margin.
+- Adversarial review: "test" — existing `occurrence_rollsToNextLunarDateAndCountsDays` still
+  passes (same lunar/solar fields, date difference 0..60, tien = remaining - 1); the new test fails
+  on the old millisecond math; "operator" — timezone handling in `GiReminderPlanner` uses the
+  Calendar fields only; no data change.
+- Verification: run 53253049133 (`be60ed1`) build PASS (2m51s, JaCoCo LINE 14.6% floor 12.5%,
+  detekt/ktlint/lint) and instrumented PASS (3m38s; total 3m42s).
+- Decision: keep.
+- Lesson: date differences for reminders must use calendar-day arithmetic, never milliseconds
+  divided by 24 hours, if the app can run in a DST zone.

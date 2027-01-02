@@ -14,8 +14,8 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 13.7%, BRANCH 7.5%, floor LINE
-  11.0%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
+- **Coverage is measured and gated but still low** (M15: LINE 14.6%, BRANCH 8.6%, floor LINE
+  12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
   with `ktlintFormat` available, but only two rules (`no-wildcard-imports`, `no-trailing-spaces`) are
@@ -54,6 +54,11 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   Gradle 8.14.3 as out of date because 9.x is available; Gradle 9 needs an AGP check). The lint
   warning count after the upgrade was not read from the log (lint passed with 0 errors; baseline
   before the upgrade was 25 version notices).
+- **Kinship terms remain simplified beyond close family**: direct parents/children, spouses,
+  parents-in-law, children-in-law, step-parents, aunts/uncles with seniority and nephews are
+  covered by tests, but cousins and unrelated members fall back to generic sibling or
+  generation-based labels (no "họ" cousin distinction); fixing that needs a larger regional term
+  table and product decision.
 - **Imported suite data uses two lunar calendars** (host `core.calendar.LunarCalendar` and
   `com.lichvannien.giapha.data.LunarCalendar`): kept to preserve upstream behaviour (same package root
   now, different implementations); consistency on the same dates is covered by tests for the paths

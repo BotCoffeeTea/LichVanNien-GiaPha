@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "b911785",
+  "updated_from_commit": "be60ed1",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -65,6 +65,10 @@
     {"id": "T-59", "objective": "Add ktlint formatter and a curated style gate to CI", "agent": "16 DevOps Engineer", "status": "done", "evidence": "9eae953; ktlint plugin 15.0.1, .editorconfig with no-wildcard-imports + no-trailing-spaces, ktlintCheck step in CI, ktlintFormat available; TD-13 opened for remaining rules; CI run 53238311790 green (build + instrumented)"},
     {"id": "T-60", "objective": "Add an emulator flow test for classical prayer profile filling and restoring", "agent": "20 QA Engineer", "status": "done", "evidence": "76002fb; ClassicalPrayerFillTest drives Điền theo Hồ sơ and Xem nguyên bản through ClassicalDetailScreen; CI run 53238334081 green (build + instrumented)"},
     {"id": "T-61", "objective": "Split ModernPrayerRenderer.render into grouped template helpers (TD-12)", "agent": "22 Technical Debt Specialist", "status": "done", "evidence": "d2ff9f8, be88450; render delegates to mainPrayerText and familyOccasionText with unchanged templates; LongParameterList 12 -> 14; CI run 53239690047 green (build + instrumented)"},
-    {"id": "T-62", "objective": "Move imported Văn Khấn / Gia Tiên suites into the com.lichvannien.giapha package root on Main", "agent": "09 Integration Engineer", "status": "done", "evidence": "b911785; all Kotlin sources, tests, manifest receivers and imports migrated from com.lichviet.offline to com.lichvannien.giapha; storage file/prefs names unchanged; TD-5 closed; CI run 53247857997 green (build + instrumented)"}
+    {"id": "T-62", "objective": "Move imported Văn Khấn / Gia Tiên suites into the com.lichvannien.giapha package root on Main", "agent": "09 Integration Engineer", "status": "done", "evidence": "b911785; all Kotlin sources, tests, manifest receivers and imports migrated from com.lichviet.offline to com.lichvannien.giapha; storage file/prefs names unchanged; TD-5 closed; CI run 53247857997 green (build + instrumented)"},
+    {"id": "T-63", "objective": "Correct kinship terms for spouses, in-laws, children-in-law and aunt/uncle seniority; extract KinshipCalculator with tests", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "266f973, 5e315be; KinshipCalculator.kt + KinshipTest (9 tests); spouse-depth hop and direct in-law checks; CI runs 53251831468 and 53253049133 green (build + instrumented)"},
+    {"id": "T-64", "objective": "Extract giỗ reminder notification planning and fix Cáo Giỗ day-before precedence with stable notification ids", "agent": "17 Reliability Engineer", "status": "done", "evidence": "5e315be; GiReminderPlanner.kt + GiReminderPlannerTest (5 tests); receiver uses planner; CI run 53251831468 green (build + instrumented)"},
+    {"id": "T-65", "objective": "Count giỗ occurrence days with calendar-day arithmetic across DST and add a timezone regression test", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "be60ed1; resolveOccurrence uses LocalDate/ChronoUnit; GiOccurrenceTimeZoneTest with America/New_York spring-forward; CI run 53253049133 green (build + instrumented)"},
+    {"id": "T-66", "objective": "Raise CI coverage ratchet floor after new tests", "agent": "16 DevOps Engineer", "status": "done", "evidence": "5e315be; LINE floor 11.0% -> 12.5%; measured LINE 14.6% in run 53253049133"}
   ]
 }
