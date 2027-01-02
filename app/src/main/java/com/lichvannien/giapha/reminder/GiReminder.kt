@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import com.lichvannien.giapha.MainActivity
 import com.lichvannien.giapha.R
 import com.lichvannien.giapha.data.AnniversaryItem
-import com.lichvannien.giapha.data.GiaPhaHelpers
 import com.lichvannien.giapha.data.JsonFileStore
 import org.json.JSONArray
 import java.util.Calendar
@@ -82,20 +81,8 @@ class GiReminderReceiver : BroadcastReceiver() {
         }.getOrDefault(emptyList())
 
         val today = Calendar.getInstance()
-        for (item in items) {
-            val occ = GiaPhaHelpers.resolveOccurrence(item, today) ?: continue
-            if (occ.daysRemaining in notifyDays) {
-                val title = if (occ.daysRemaining == 0) "🕯️ Hôm nay là ngày giỗ: ${item.title}" else "⏳ Còn ${occ.daysRemaining} ngày tới giỗ: ${item.title}"
-                val text = "Ngày giỗ ${occ.solarDay}/${occ.solarMonth}/${occ.solarYear} (Âm lịch ${item.lunarDay}/${item.lunarMonth})"
-                notify(context, item.id.hashCode() + occ.daysRemaining, title, text)
-            } else if (occ.tienDaysRemaining == 0) {
-                notify(
-                    context,
-                    item.id.hashCode() + 1000,
-                    "🕯️ Hôm nay lễ Cáo Giỗ (Tiên Thường): ${item.title}",
-                    "Ngày mai là chính giỗ ${occ.solarDay}/${occ.solarMonth}/${occ.solarYear}."
-                )
-            }
+        for (message in GiReminderPlanner.plan(items, today, notifyDays)) {
+            notify(context, message.notificationId, message.title, message.text)
         }
     }
 

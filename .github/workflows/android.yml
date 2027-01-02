@@ -41,7 +41,7 @@ jobs:
           import pathlib
           import xml.etree.ElementTree as ET
 
-          LINE_FLOOR = 11.0
+          LINE_FLOOR = 12.5
           report = pathlib.Path("app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml")
           if not report.exists():
               print("coverage: report missing")
