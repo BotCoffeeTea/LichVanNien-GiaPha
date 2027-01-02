@@ -2,6 +2,8 @@ package com.lichvannien.giapha.data
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.UUID
 
@@ -213,40 +215,31 @@ object GiaPhaHelpers {
     }
 
     fun resolveOccurrence(item: AnniversaryItem, todayCal: Calendar): AnniversaryOccurrence? {
-        val today = Calendar.getInstance().apply {
-            set(todayCal.get(Calendar.YEAR), todayCal.get(Calendar.MONTH), todayCal.get(Calendar.DAY_OF_MONTH), 0, 0, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val lunarToday = LunarCalendar.solarToLunar(
-            today.get(Calendar.DAY_OF_MONTH),
-            today.get(Calendar.MONTH) + 1,
-            today.get(Calendar.YEAR)
+        val today = LocalDate.of(
+            todayCal.get(Calendar.YEAR),
+            todayCal.get(Calendar.MONTH) + 1,
+            todayCal.get(Calendar.DAY_OF_MONTH),
         )
+        val lunarToday = LunarCalendar.solarToLunar(today.dayOfMonth, today.monthValue, today.year)
         for (y in lunarToday.year..(lunarToday.year + 2)) {
             var solar = LunarCalendar.lunarToSolar(item.lunarDay, item.lunarMonth, y)
             if (solar == null && item.lunarDay == 30) {
                 solar = LunarCalendar.lunarToSolar(29, item.lunarMonth, y)
             }
             if (solar == null) continue
-            val date = Calendar.getInstance().apply {
-                set(solar.year, solar.month - 1, solar.day, 0, 0, 0)
-                set(Calendar.MILLISECOND, 0)
-            }
-            val remaining = ((date.timeInMillis - today.timeInMillis) / 86400000L).toInt()
+            val date = LocalDate.of(solar.year, solar.month, solar.day)
+            val remaining = ChronoUnit.DAYS.between(today, date).toInt()
             if (remaining >= 0) {
-                val tien = Calendar.getInstance().apply {
-                    timeInMillis = date.timeInMillis
-                    add(Calendar.DAY_OF_MONTH, -1)
-                }
-                val tienRemaining = ((tien.timeInMillis - today.timeInMillis) / 86400000L).toInt()
+                val tien = date.minusDays(1)
+                val tienRemaining = ChronoUnit.DAYS.between(today, tien).toInt()
                 return AnniversaryOccurrence(
                     solarDay = solar.day,
                     solarMonth = solar.month,
                     solarYear = solar.year,
                     daysRemaining = remaining,
-                    tienDay = tien.get(Calendar.DAY_OF_MONTH),
-                    tienMonth = tien.get(Calendar.MONTH) + 1,
-                    tienYear = tien.get(Calendar.YEAR),
+                    tienDay = tien.dayOfMonth,
+                    tienMonth = tien.monthValue,
+                    tienYear = tien.year,
                     tienDaysRemaining = tienRemaining,
                     milestone = getGiMilestone(item.deathYear, y)
                 )
