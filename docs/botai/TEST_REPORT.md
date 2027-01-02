@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53291325517, commit `a017b1e` — `build` PASS (3m12s: 171 JVM tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m56s, total 3m56s): 30 Compose/bitmap/RemoteViews emulator tests in 18 files pass; coverage INSTRUCTION 10.0% (17184/171816), BRANCH 8.0% (1084/13467), LINE 15.0% (2039/13629), COMPLEXITY 9.2% (911/9887), METHOD 16.2% (504/3118), CLASS 10.2% (88/862). This run verifies widget idle-load skipping and full RemoteViews renderer action application; first attempt `5d99af9` build PASS and instrumented failed one new renderer fixture assertion (holiday data still present in the “empty” fixture), fixed in `a017b1e`.
 - Run 53279920042, commit `9729c5e` — `build` PASS (3m55s: unit tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings, ktlint, lint) and `instrumented` PASS (3m36s, total 3m55s): 28 Compose/bitmap/RemoteViews emulator tests in 17 files and 171 JVM tests pass; coverage INSTRUCTION 10.0% (17184/171794), BRANCH 8.1% (1084/13461), LINE 15.0% (2039/13625), COMPLEXITY 9.2% (911/9884), METHOD 16.2% (504/3118), CLASS 10.2% (88/862). This run delivers the four-shared-data widget suite from `docs/WIDGET_DESIGN_SPEC.md`; the first attempt `c699c8a` failed three new resolver assertions (wrong expected Can Chi and test dates near holidays), fixed in `8b7992f`; `4aca3e6` passed build but its new `WidgetLayoutTest` failed on the emulator because a plain `View` divider is rejected by RemoteViews and the test asserted on the parent instead of the returned inflated view, fixed in `9729c5e`.
 - Run 53265002114, commit `1e77d9a` — `build` PASS (3m 46s: unit tests, debug APK, JaCoCo floor 12.5%, detekt 0 findings at CyclomaticComplexMethod 95 / LongMethod 500, ktlint, lint) and `instrumented` PASS (3m 21s, total 3m 50s): 25 Compose/bitmap emulator tests in 16 files and 165 JVM tests pass; coverage INSTRUCTION 9.5% (16056/168953), BRANCH 8.0% (1065/13375), LINE 14.3% (1887/13214), COMPLEXITY 8.8% (853/9735), METHOD 15.1% (454/3013), CLASS 9.6% (81/844).
 - Run 53263762684, commit `63c73a5` — `build` PASS (2m 43s) and `instrumented` PASS (3m 58s, total 4m 2s): the same 25 emulator tests pass before the Gia pha / Sổ Giỗ file split.
@@ -181,8 +182,8 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD and CLASS percentages to the log and job summary and uploads the report as
-  `android-coverage-report`. Latest measured baseline (run 53279920042): LINE 15.0% (2039/13625),
-  BRANCH 8.1% (1084/13461), INSTRUCTION 10.0% (17184/171794), COMPLEXITY 9.2% (911/9884),
+  `android-coverage-report`. Latest measured baseline (run 53291325517): LINE 15.0% (2039/13629),
+  BRANCH 8.0% (1084/13467), INSTRUCTION 10.0% (17184/171816), COMPLEXITY 9.2% (911/9887),
   METHOD 16.2% (504/3118), CLASS 10.2% (88/862) — low because only pure logic has unit tests;
   Compose and legacy state code are untested by JVM tests. The CI ratchet floor was raised from
   LINE 11.0% to 12.5% in AIC-18.
@@ -248,9 +249,13 @@
   cell views; the 4×4 layout contains its day panel, Can Chi/tap panel, and all categorized event row
   fields plus empty state. The test caught a plain `View` divider rejected by RemoteViews and the
   `RemoteViews.apply` return-value pitfall during the widget cycle.
+- `app/src/androidTest/java/com/lichvannien/giapha/widget/WidgetRenderingTest.kt` (2 tests):
+  `WidgetRenderers` applies compact/full/A4×2/B4×2 RemoteViews and the emulator asserts clock/date/
+  Can Chi, Spannable solar+lunar cell text, event title/category/countdown, empty-state visibility,
+  content descriptions and click listeners after dynamic colour/background actions.
 - CI job `instrumented` runs `:app:connectedDebugAndroidTest` on an API 30 x86_64 emulator (pixel_4,
-  KVM enabled) and uploads `android-instrumented-test-report`. All 28 tests in 17 files pass in
-  the latest widget run (see the top of this report).
+  KVM enabled) and uploads `android-instrumented-test-report`. All 30 tests in 18 files pass in
+  run 53291325517 (see the top of this report).
 
 ## Not covered (evidence-based limitations)
 - Android instrumentation tests now cover the two header composables, the prayer flows, event
@@ -260,7 +265,7 @@
   emulator; permission dialogs, SAF pickers, print/WebView, photo picking and cropping gestures,
   real launcher widget placement/resize/tap navigation and legacy screens are still checked by JVM
   tests, build/lint and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is 15.0% LINE / 8.1% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
+- JaCoCo coverage is 15.0% LINE / 8.0% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
   legacy state code remain mostly covered only by the manual checklist and the instrumented tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
   regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15,
@@ -339,6 +344,6 @@
   (T-07).
 
 ## Next verification step
-Install the APK from run 53279920042 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53291325517 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the four widget variants, their launcher placement/resize/dark-mode/tap checks, plus the classical
 prayer fill/restore, kinship in-law terms and giỗ reminder checks).

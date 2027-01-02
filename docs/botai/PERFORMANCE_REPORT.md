@@ -20,7 +20,9 @@
 ## Cycle 3: shared widget data pass
 - All four widget variants render one immutable `WidgetUiModel` loaded once per update batch
   (`WidgetUpdateManager.updateAll` / `updateIds`), instead of each widget instance or provider reading
-  local files and computing holidays separately. `EventRepository.readStored` and
+  local files and computing holidays separately. `updateAll` first collects widget ids for every variant
+  and returns without reading events/Sổ Giỗ/model when no widget is placed, so app start and event/Sổ Giỗ
+  edits do not parse widget data for users without widgets (AIC-24). `EventRepository.readStored` and
   `GioBookRepository.read` share the repository-owned local files; the resolver uses the existing
   `DayInfoProvider`, `EventSchedule` and `MonthObservancesBuilder` with no second lunar/conversion engine.
 - RemoteViews layouts use shape drawables and text only (no bitmaps or large backgrounds); the month

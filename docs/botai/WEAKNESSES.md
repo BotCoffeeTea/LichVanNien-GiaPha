@@ -14,7 +14,7 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 15.0%, BRANCH 8.1%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 15.0%, BRANCH 8.0%, floor LINE
   12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
@@ -25,12 +25,13 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
   remaining screen sections into helpers, but the thresholds were not tightened again because no
   local static run is available; style rules such as magic numbers or naming are not enabled yet in
   detekt. Android lint remains the only manifest/resource analyzer.
-- **Instrumentation tests are still thin**: 28 Compose/bitmap/RemoteViews tests in 17 files (headers, prayer
+- **Instrumentation tests are still thin**: 30 Compose/bitmap/RemoteViews tests in 18 files (headers, prayer
   favorites/fill flows, event detail, holiday dialog, monthly observances, day detail, tree bitmap,
   settings screens ×4, wallpaper preview/photo editor ×3, event editor ×3, member form ×2, widget
-  RemoteViews layout inflation ×3) run on an API 30 emulator in CI; SAF pickers, permission dialogs,
-  print/WebView, photo cropping gestures, real launcher widget placement/resize/dark-mode checks,
-  notifications and legacy screens still rely on the manual `docs/BACKLOG.md` checklist.
+  RemoteViews layout inflation ×3 and renderer action application ×2) run on an API 30 emulator in CI;
+  SAF pickers, permission dialogs, print/WebView, photo cropping gestures, real launcher widget
+  placement/resize/dark-mode checks, notifications and legacy screens still rely on the manual
+  `docs/BACKLOG.md` checklist.
 - **Dependency alerts are Dependabot-only** (M16): `.github/dependabot.yml` checks `gradle` and
   `github-actions` weekly, but no offline vulnerability scanner runs in CI.
 - **Compiler warnings**: cleared in AIC-8 (icons moved to `Icons.AutoMirrored.Outlined.*` and the
