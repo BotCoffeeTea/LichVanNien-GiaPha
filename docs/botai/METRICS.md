@@ -9,8 +9,8 @@ emulator or device is available in this environment, so runtime metrics and cove
 
 | # | Indicator | Direction | Baseline | How to reproduce |
 |---|---|---|---|---|
-| M1 | JVM unit test methods (`@Test`) | higher | 161 in 29 files (was 146 in 26 files) | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
-| M2 | Test Kotlin files | higher | 29 | `find app/src/test -name '*.kt' \| wc -l` |
+| M1 | JVM unit test methods (`@Test`) | higher | 165 in 30 files (was 146 in 26 files) | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
+| M2 | Test Kotlin files | higher | 30 | `find app/src/test -name '*.kt' \| wc -l` |
 | M3 | Main Kotlin source files | context | 99 | `find app/src/main -name '*.kt' \| wc -l` |
 | M4 | Files over the 800-line convention | lower | 0 (largest `SoGioTab.kt`, 774 lines) | `wc -l $(find app/src/main -name '*.kt') \| sort -n \| tail` |
 | M5 | TODO/FIXME/XXX/HACK markers in Kotlin sources | lower | 0 | `grep -rnE '\b(TODO\|FIXME\|XXX\|HACK)\b' app/src/main --include='*.kt'` |
@@ -22,10 +22,10 @@ emulator or device is available in this environment, so runtime metrics and cove
 | M10b | Detekt findings (curated rule set in `config/detekt/detekt.yml`) | lower | 0 at the ratcheted thresholds (run 53253049133); first run found 12 complexity findings (worst: MemberFormScreen 102, GiaPhaTab 554 lines, kinship 91, ModernPrayerRenderer 457 lines — renderer split in AIC-15, kinship extracted to `KinshipCalculator` in AIC-17) | CI step `Static analysis (detekt)`, report `app/build/reports/detekt/detekt.txt` |
 | M10c | Instrumented Compose UI tests | higher | 5 test methods in 4 files (`LichTopBarTest` ×2, `AppHeaderTest`, `VanKhanFavoritesTest`, `ClassicalPrayerFillTest`), all pass on an API 30 emulator (runs 53232535070, 53232566831, 53238311790, 53238334081) | CI job `instrumented`, report artifact `android-instrumented-test-report` |
 | M11 | Android lint errors | lower | 0 | same as M10 |
-| M12 | CI job durations | lower | build job 2m51s (unit + APK, JaCoCo, detekt, ktlint, lint) and instrumented job 3m38s (total 3m42s) in run 53253049133; earlier: build 6m03s in run 53239690047 and 3m44s in run 53251831468 | GitHub Actions run page / checks |
+| M12 | CI job durations | lower | build job 2m53s (unit + APK, JaCoCo, detekt, ktlint, lint) and instrumented job 3m42s (total 3m46s) in run 53255032414; earlier: build 2m51s in run 53253049133, build 6m03s in run 53239690047 | GitHub Actions run page / checks |
 | M13 | Debug APK size | lower | no baseline yet (artifact uploaded, size not read here) | download `lich-van-nien-debug-apk` artifact from the run page |
 | M14 | Cold start time / memory | lower | no baseline yet (no device) | Android Studio profiler or Macrobenchmark on a device |
-| M15 | Unit test coverage (JaCoCo, debug unit tests) | higher | LINE 14.6% (1876/12848), BRANCH 8.6% (1055/12251), INSTRUCTION 9.7% (15931/163981), COMPLEXITY 9.3% (844/9084), METHOD 15.4% (449/2924) — run 53253049133; **ratchet floor in CI: LINE ≥ 12.5%**; earlier baselines: LINE 14.7% (`5e315be`), 13.7% (`be88450`), 13.0% (`0b7370e`), 11.3% (`1353bfc`), 11.2% (`8fc3830`) | `./gradlew :app:jacocoTestReport`, numbers printed in the CI `Code coverage (JaCoCo)` step and job summary; report artifact `android-coverage-report` |
+| M15 | Unit test coverage (JaCoCo, debug unit tests) | higher | LINE 14.7% (1887/12862), BRANCH 8.7% (1065/12263), INSTRUCTION 9.8% (16056/164161), COMPLEXITY 9.4% (853/9098), METHOD 15.5% (454/2932) — run 53255032414; **ratchet floor in CI: LINE ≥ 12.5%**; earlier baselines: LINE 14.6% (`be60ed1`), 14.7% (`5e315be`), 13.7% (`be88450`), 13.0% (`0b7370e`), 11.3% (`1353bfc`), 11.2% (`8fc3830`) | `./gradlew :app:jacocoTestReport`, numbers printed in the CI `Code coverage (JaCoCo)` step and job summary; report artifact `android-coverage-report` |
 | M16 | Dependency vulnerabilities | lower | no offline scanner; Dependabot configured (weekly `gradle` and `github-actions` checks, max 5 PRs each) in `.github/dependabot.yml` | GitHub Insights → Dependency graph / Dependabot alerts |
 | M17 | Runtime dependencies | lower | 15 `implementation` entries (one Compose BOM platform); no dynamic versions; upgraded to AGP 8.9.1, Kotlin 2.1.20, Compose BOM 2025.05.00, compileSdk/targetSdk 36 | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
 | M18 | SDK level | higher | compileSdk/targetSdk 36 (was 35), minSdk 26; Gradle 8.14.3 (was 8.11.1, AIC-12) | `app/build.gradle.kts`, `gradle/wrapper/gradle-wrapper.properties` |
@@ -73,3 +73,4 @@ the adversarial review in `IMPROVEMENT_LOG.md`, and carries before/after evidenc
 | AIC-17 | Correctness: kinship terms | kinship tests 0 → 9; M1 146 → 155; `GiaPhaHelpers.kt` 669 → 494 lines; `KinshipCalculator` extracted | commits `266f973`, `5e315be`; runs 53251831468 and 53253049133 PASS (build + instrumented) |
 | AIC-18 | Reliability: giỗ notifications | `GiReminderPlanner` pure planner with Cáo Giỗ precedence and stable ids; M1 155 → 160; CI coverage floor 11.0% → 12.5% | commit `5e315be`, run 53251831468 PASS (build + instrumented) |
 | AIC-19 | Correctness: giỗ calendar days across DST | `resolveOccurrence` uses `LocalDate`/`ChronoUnit`; M1 160 → 161; M15 14.6% at floor 12.5% | commit `be60ed1`, run 53253049133 PASS (build + instrumented) |
+| AIC-20 | Reliability: giỗ alarm local time + reschedule | one-shot exact/inexact alarm, reschedule on fire and boot/time/timezone/date/package change; `GiReminderSchedule` + 4 tests; M1 161 → 165; TD-6 closed | commit `4eb66e8`, run 53255032414 PASS (build + instrumented) |

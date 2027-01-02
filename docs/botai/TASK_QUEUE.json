@@ -1,7 +1,7 @@
 {
   "project": "Lich Van Nien & Gia Pha Viet (com.lichvannien.giapha)",
   "branch": "design/heritage-modern",
-  "updated_from_commit": "be60ed1",
+  "updated_from_commit": "4eb66e8",
   "execution_mode": "role-based single-agent (sequential)",
   "tasks": [
     {"id": "T-01", "objective": "Survey repository and existing CI state", "agent": "04 System Analyst", "status": "done", "evidence": "clean tree; run 53018810336 green"},
@@ -69,6 +69,7 @@
     {"id": "T-63", "objective": "Correct kinship terms for spouses, in-laws, children-in-law and aunt/uncle seniority; extract KinshipCalculator with tests", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "266f973, 5e315be; KinshipCalculator.kt + KinshipTest (9 tests); spouse-depth hop and direct in-law checks; CI runs 53251831468 and 53253049133 green (build + instrumented)"},
     {"id": "T-64", "objective": "Extract giỗ reminder notification planning and fix Cáo Giỗ day-before precedence with stable notification ids", "agent": "17 Reliability Engineer", "status": "done", "evidence": "5e315be; GiReminderPlanner.kt + GiReminderPlannerTest (5 tests); receiver uses planner; CI run 53251831468 green (build + instrumented)"},
     {"id": "T-65", "objective": "Count giỗ occurrence days with calendar-day arithmetic across DST and add a timezone regression test", "agent": "07 Algorithm Specialist", "status": "done", "evidence": "be60ed1; resolveOccurrence uses LocalDate/ChronoUnit; GiOccurrenceTimeZoneTest with America/New_York spring-forward; CI run 53253049133 green (build + instrumented)"},
-    {"id": "T-66", "objective": "Raise CI coverage ratchet floor after new tests", "agent": "16 DevOps Engineer", "status": "done", "evidence": "5e315be; LINE floor 11.0% -> 12.5%; measured LINE 14.6% in run 53253049133"}
+    {"id": "T-66", "objective": "Raise CI coverage ratchet floor after new tests", "agent": "16 DevOps Engineer", "status": "done", "evidence": "5e315be; LINE floor 11.0% -> 12.5%; measured LINE 14.6% in run 53253049133"},
+    {"id": "T-67", "objective": "Keep giỗ reminder alarm on local time with one-shot exact/inexact scheduling and reschedule on fire, boot, clock, timezone and package changes", "agent": "17 Reliability Engineer", "status": "done", "evidence": "4eb66e8; GiReminderSchedule.kt + GiReminderScheduleTest (4 tests); BootReceiver actions + manifest filter; TD-6 closed; CI run 53255032414 green (build + instrumented)"}
   ]
 }

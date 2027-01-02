@@ -494,3 +494,37 @@ wrong store), never hide failing checks.
 - Decision: keep.
 - Lesson: date differences for reminders must use calendar-day arithmetic, never milliseconds
   divided by 24 hours, if the app can run in a DST zone.
+
+### AIC-20 — Giỗ reminder alarm keeps local time and reschedules on clock changes (reliability)
+- Axis: reliability of the Gia Tiên giỗ reminder alarm (TD-6).
+- Discovery: `reminder.ReminderScheduler` used `setInexactRepeating(..., INTERVAL_DAY)`, so the
+  reminder drifted by an hour in DST zones, did not re-align after a timezone/clock change, and
+  never used exact alarms even when the app already holds `SCHEDULE_EXACT_ALARM` and the permission
+  is granted (unlike host event reminders); the giỗ `BootReceiver` only handled `BOOT_COMPLETED`,
+  ignoring `TIME_SET`, `TIMEZONE_CHANGED`, `DATE_CHANGED` and `MY_PACKAGE_REPLACED` that the host
+  receiver already listens to; the hour parser accepted out-of-range strings through lenient
+  `Calendar` rollover.
+- Change: added pure `GiReminderSchedule` (`parseHourMinute` with clamping, `nextTrigger` using
+  `Instant`/`ZoneId`/`LocalDate` so the next trigger keeps the saved local hour across DST);
+  `ReminderScheduler.schedule` cancels the previous PendingIntent and schedules a one-shot alarm
+  with `setExactAndAllowWhileIdle` when `canScheduleExactAlarms()` allows it, falling back to
+  `setAndAllowWhileIdle` otherwise; `GiReminderReceiver` reschedules the next day before any early
+  return (permission/file checks) so the chain never stops; `BootReceiver` handles BOOT_COMPLETED,
+  TIME_SET, TIMEZONE_CHANGED, DATE_CHANGED and MY_PACKAGE_REPLACED, and the manifest intent-filter
+  declares them. Added `GiReminderScheduleTest` (4 JVM tests: parse/clamp, later today, passed/now
+  moves to tomorrow, spring-forward keeps 06:30 local = 10:30 UTC).
+- Metrics before → after: M1 161 → 165 tests in 30 files; M15 LINE 14.7% (1887/12862), BRANCH 8.7%
+  (1065/12263), INSTRUCTION 9.8% (16056/164161), COMPLEXITY 9.4% (853/9098), METHOD 15.5%
+  (454/2932) in run 53255032414; TD-6 closed.
+- Adversarial review: "operator" — exact alarm has the same offline fallback as host events, the old
+  repeating PendingIntent is cancelled before the one-shot schedule so the first alarm after update
+  or app start replaces it, and rescheduling happens before permission/file early returns; "test" —
+  the pure schedule is unit-tested including DST; Android AlarmManager delivery and manifest
+  broadcast reception remain device checks (T-07); "security" — no new permission or exported
+  component beyond the system-protected broadcasts the host receiver already publishes.
+- Verification: run 53255032414 (`4eb66e8`) build PASS (2m53s: unit tests, debug APK, JaCoCo floor
+  12.5%, detekt, ktlint, lint) and instrumented PASS (3m42s; total 3m46s).
+- Decision: keep; TD-6 closed.
+- Lesson: a repeating `INTERVAL_DAY` alarm is not a local-time appointment; one-shot scheduling +
+  reschedule on fire and on time/timezone/boot/package changes is both more accurate and allows
+  exact alarms when permitted.

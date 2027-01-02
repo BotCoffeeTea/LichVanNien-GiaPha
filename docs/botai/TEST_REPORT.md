@@ -1,6 +1,7 @@
 # Test Report
 
 ## Verified in CI
+- Run 53255032414, commit `4eb66e8` — `build` PASS (2m 53s) and `instrumented` PASS (3m 42s, total 3m 46s): giỗ reminder alarm uses one-shot exact/inexact scheduling with reschedule on fire and on boot/time/timezone/date/package changes; `GiReminderSchedule` unit-tested (4 tests); coverage INSTRUCTION 9.8% (16056/164161), BRANCH 8.7% (1065/12263), LINE 14.7% (1887/12862), COMPLEXITY 9.4% (853/9098), METHOD 15.5% (454/2932); 165 JVM tests and 5 emulator tests pass.
 - Run 53253049133, commit `be60ed1` — `build` PASS (2m 51s: unit tests, debug APK, JaCoCo floor 12.5%, detekt, ktlint, lint) and `instrumented` PASS (3m 38s, total 3m 42s): `GiaPhaHelpers.resolveOccurrence` now counts calendar days across DST; coverage INSTRUCTION 9.7% (15931/163981), BRANCH 8.6% (1055/12251), LINE 14.6% (1876/12848), COMPLEXITY 9.3% (844/9084), METHOD 15.4% (449/2924), CLASS 9.3% (79/845); 161 JVM tests and 5 emulator tests pass.
 - Run 53251831468, commit `5e315be` — `build` PASS (3m 44s) and `instrumented` PASS (3m 25s): kinship terms fixed with 9 tests and giỗ reminder planning extracted to `GiReminderPlanner` with 5 tests (Cáo Giỗ notice on the day before when default `[7,3,1,0]` led days are selected, stable notification id per giỗ); coverage LINE 14.7% (1885/12857), BRANCH 8.6% (1055/12251); CI coverage floor raised to LINE 12.5%.
 - Run 53247857997, commit `b911785` — `build` PASS and `instrumented` PASS (3m 36s total; coverage LINE 13.7% / BRANCH 7.5%, detekt/ktlint/lint pass): imported suites, tests and manifest receivers moved to `com.lichvannien.giapha`; all 146 JVM tests and 5 emulator tests pass.
@@ -113,10 +114,12 @@
   parents/children with Bắc/Nam phrasing, parents-in-law and con dâu, spouse siblings staying at the
   same generation, stepmother, con dâu/con rể, older/younger paternal and maternal aunts/uncles, and
   an aunt's self-term for nephews by seniority), `com.lichvannien.giapha.GiOccurrenceTimeZoneTest`
-  (calendar-day countdown across US spring-forward in `America/New_York`), and
+  (calendar-day countdown across US spring-forward in `America/New_York`),
   `com.lichvannien.giapha.reminder.GiReminderPlannerTest` (day-before Cáo Giỗ notice with and
-  without 1-day lead selected, giỗ-day message, selected 7-day countdown, unselected day empty) —
-  added in AIC-17…AIC-19.
+  without 1-day lead selected, giỗ-day message, selected 7-day countdown, unselected day empty),
+  and `com.lichvannien.giapha.reminder.GiReminderScheduleTest` (hour parsing/clamping, later-today
+  trigger, passed/now moves to tomorrow, spring-forward keeps 06:30 local as 10:30 UTC) — added in
+  AIC-17…AIC-20.
 - Export/rendering helpers: `BitmapBudgetTest` (small bitmaps unchanged, large bitmaps scaled to budget,
   long-side cap, invalid sizes), `ui.vankhan.VankhanTextTest` (`escapeHtml`, `fillClassical`),
   `com.lichvannien.giapha.data.ModernPrayerRendererTest` (9 tests: đống thổ owner/address/region lines
@@ -166,8 +169,8 @@
   batches of rules (TD-13).
 - JaCoCo: `:app:jacocoTestReport` writes XML/HTML from `testDebugUnitTest`; CI prints INSTRUCTION,
   BRANCH, LINE, METHOD and CLASS percentages to the log and job summary and uploads the report as
-  `android-coverage-report`. Latest measured baseline (run 53253049133): LINE 14.6% (1876/12848),
-  BRANCH 8.6% (1055/12251), INSTRUCTION 9.7% (15931/163981), COMPLEXITY 9.3% (844/9084) — low
+  `android-coverage-report`. Latest measured baseline (run 53255032414): LINE 14.7% (1887/12862),
+  BRANCH 8.7% (1065/12263), INSTRUCTION 9.8% (16056/164161), COMPLEXITY 9.4% (853/9098) — low
   because only pure logic has unit tests; Compose and legacy state code are untested by JVM tests.
   The CI ratchet floor was raised from LINE 11.0% to 12.5% in AIC-18.
 
@@ -194,7 +197,7 @@
   classical prayer profile fill/restore flow on an API 30 emulator; other screen flows, insets,
   permission dialogs, file pickers and the legacy screens are still checked by JVM tests, build/lint
   and the manual `docs/BACKLOG.md` checklist.
-- JaCoCo coverage is 14.6% LINE / 8.6% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
+- JaCoCo coverage is 14.7% LINE / 8.7% BRANCH with a CI ratchet floor at 12.5% LINE; Compose and
   legacy state code remain mostly covered only by the manual checklist and the header tests.
 - Detekt thresholds are ratcheted at the current worst functions (TD-12), so the gate stops
   regressions rather than forcing a refactor; `ModernPrayerRenderer.render` was split in AIC-15 and
@@ -261,7 +264,12 @@
   hidden once its reminder exists on that date and returning when disabled or moved to another date, a
   preserved reminder lead after re-creating) is compile- and pure-builder-unit-checked only; the monthly
   list and "Sắp tới" must be verified on a real device with real Sổ Giỗ and event data (T-07).
+- The giỗ reminder alarm delivery (one-shot exact alarm when `SCHEDULE_EXACT_ALARM` is granted,
+  inexact fallback, daily rescheduling) and the manifest receivers for boot, manual time change,
+  timezone change, date change and package replace are compile-, lint- and unit-checked only; actual
+  delivery across a reboot, timezone change and DST transition must be verified on a real device
+  (T-07).
 
 ## Next verification step
-Install the APK from run 53253049133 on a real Android 13 device and follow `docs/BACKLOG.md` (including
+Install the APK from run 53255032414 on a real Android 13 device and follow `docs/BACKLOG.md` (including
 the new classical prayer fill/restore, kinship in-law terms and giỗ reminder checks).

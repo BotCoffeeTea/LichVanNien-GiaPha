@@ -14,7 +14,7 @@ Weaknesses known at baseline that are not (or cannot be) fixed in the current cy
 
 ## Tooling gaps
 
-- **Coverage is measured and gated but still low** (M15: LINE 14.6%, BRANCH 8.6%, floor LINE
+- **Coverage is measured and gated but still low** (M15: LINE 14.7%, BRANCH 8.7%, floor LINE
   12.5%): JaCoCo runs in CI and fails below the floor, but Compose screens and legacy state code
   remain mostly untested by JVM tests; the floor should be raised as coverage grows.
 - **Detekt and ktlint are curated gates with ratcheted thresholds**: ktlint 15.0.1 is wired up in CI
