@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lichvannien.giapha.AppViewModel
+import com.lichvannien.giapha.data.BranchDelegate
 import com.lichvannien.giapha.data.GiaPhaHelpers
 import com.lichvannien.giapha.data.Member
 import com.lichvannien.giapha.ui.EmptyState
@@ -446,193 +447,267 @@ fun GiaPhaTab(
     }
 
     if (showClanMeta) {
-        var title by remember { mutableStateOf(tree.clanTitle) }
-        var hall by remember { mutableStateOf(tree.ancestralHallLocation) }
-        var patriarch by remember { mutableStateOf(tree.patriarchName) }
-        AlertDialog(
-            onDismissRequest = { showClanMeta = false },
-            title = { Text("Thông tin dòng họ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Tên dòng họ / Tên Họ") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = hall, onValueChange = { hall = it }, label = { Text("Từ đường / Địa chỉ nhà thờ họ") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = patriarch, onValueChange = { patriarch = it }, label = { Text("Người quản sổ / Trưởng tộc") }, modifier = Modifier.fillMaxWidth())
-                }
+        ClanMetaDialog(
+            initialTitle = tree.clanTitle,
+            initialHall = tree.ancestralHallLocation,
+            initialPatriarch = tree.patriarchName,
+            onSave = { title, hall, patriarch ->
+                vm.updateClanMeta(title, hall, patriarch)
+                vm.showToast("Đã cập nhật thông tin dòng họ.")
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.updateClanMeta(title, hall, patriarch)
-                    vm.showToast("Đã cập nhật thông tin dòng họ.")
-                    showClanMeta = false
-                }) { Text("Lưu", fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = { TextButton(onClick = { showClanMeta = false }) { Text("Hủy") } }
+            onDismiss = { showClanMeta = false },
         )
     }
 
     if (showCustomize) {
-        AlertDialog(
-            onDismissRequest = { showCustomize = false },
-            title = { Text("Tuỳ Chỉnh Gia Phả", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    val actions = listOf(
-                        "💾 Sao Lưu .JSON (Kèm Ảnh)" to {
-                            pendingArchiveContent = GiaPhaHelpers.buildArchiveJson(vm.giaPhaStore)
-                            val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                            saveArchiveLauncher.launch("Sao-Luu-Gia-Pha-Kem-Anh-$stamp.json")
-                        },
-                        "📂 Khôi Phục .JSON (Kèm Ảnh)" to {
-                            openArchiveLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                        },
-                        "📊 Lưu File Excel (.CSV)" to {
-                            pendingCsvContent = GiaPhaHelpers.buildCsv(members)
-                            val safeTitle = tree.clanTitle.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').ifBlank { "dong-ho" }
-                            val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                            pendingCsvName = "Gia-Pha-$safeTitle-$stamp.csv"
-                            saveCsvLauncher.launch(pendingCsvName)
-                        },
-                        "📥 Nhập File Excel (.CSV)" to {
-                            openCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
-                        },
-                        "🆕 Tạo Mới ${if (store.activeClan == "noi-toc") "Nội Tộc" else "Ngoại Tộc"}" to {
-                            vm.clearTree(if (store.activeClan == "noi-toc") "Gia Phả Nội Tộc" else "Gia Phả Ngoại Tộc")
-                            vm.showToast("Đã tạo mới ${if (store.activeClan == "noi-toc") "Nội Tộc" else "Ngoại Tộc"}.")
-                        },
-                        "🌳 Nạp Lại Cây Gia Phả Mẫu 4 Đời" to {
-                            vm.resetToSampleTree()
-                            vm.showToast("Đã nạp lại Cây Gia Phả Mẫu 4 Đời chuẩn Tôn Ti (3 Chi).")
-                        }
-                    )
-                    actions.forEach { (label, action) ->
-                        Text(
-                            label,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    showCustomize = false
-                                    action()
-                                }
-                                .padding(vertical = 10.dp),
-                            fontWeight = FontWeight.Bold,
-                            color = LvColors.redDark,
-                            fontSize = 13.sp
-                        )
-                    }
-                }
+        CustomizeDialog(
+            clanName = if (store.activeClan == "noi-toc") "Nội Tộc" else "Ngoại Tộc",
+            onBackupJson = {
+                pendingArchiveContent = GiaPhaHelpers.buildArchiveJson(vm.giaPhaStore)
+                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                saveArchiveLauncher.launch("Sao-Luu-Gia-Pha-Kem-Anh-$stamp.json")
             },
-            confirmButton = { TextButton(onClick = { showCustomize = false }) { Text("Đóng") } }
+            onRestoreJson = {
+                openArchiveLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+            },
+            onExportCsv = {
+                pendingCsvContent = GiaPhaHelpers.buildCsv(members)
+                val safeTitle = tree.clanTitle.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').ifBlank { "dong-ho" }
+                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                pendingCsvName = "Gia-Pha-$safeTitle-$stamp.csv"
+                saveCsvLauncher.launch(pendingCsvName)
+            },
+            onImportCsv = {
+                openCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
+            },
+            onClearTree = {
+                val clanName = if (store.activeClan == "noi-toc") "Nội Tộc" else "Ngoại Tộc"
+                vm.clearTree(if (store.activeClan == "noi-toc") "Gia Phả Nội Tộc" else "Gia Phả Ngoại Tộc")
+                vm.showToast("Đã tạo mới $clanName.")
+            },
+            onSampleTree = {
+                vm.resetToSampleTree()
+                vm.showToast("Đã nạp lại Cây Gia Phả Mẫu 4 Đời chuẩn Tôn Ti (3 Chi).")
+            },
+            onDismiss = { showCustomize = false },
         )
     }
 
     if (showDelegate) {
-        var delegateName by remember { mutableStateOf("") }
-        var branchRootId by remember { mutableStateOf("") }
-        var branchLabel by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showDelegate = false },
-            title = { Text("Phân Quyền Đại Diện Chi", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("Cấp mã ủy quyền lưu trên máy cho người quản lý một Chi/Ngành. Người nhận mã có thể dùng mã này khi nhập liệu thủ công.", fontSize = 11.sp, color = LvColors.textSoft)
-                    Spacer(Modifier.height(8.dp))
-                    members.filter { it.generation >= 2 && it.spouseOfId == null }.take(12).forEach { m ->
-                        val selected = branchRootId == m.id
-                        Text(
-                            "• ${m.fullName} (${m.branchName})" + (if (selected) " ✓" else ""),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    branchRootId = m.id
-                                    branchLabel = m.branchName
-                                }
-                                .padding(vertical = 5.dp),
-                            fontSize = 12.sp,
-                            color = if (selected) LvColors.red else LvColors.text,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                        )
+        DelegateDialog(
+            vm = vm,
+            members = members,
+            delegates = tree.branchDelegates,
+            onDismiss = { showDelegate = false },
+        )
+    }
+
+    deleteTarget?.let { target ->
+        DeleteMemberDialog(
+            target = target,
+            members = members,
+            onDelete = { mode ->
+                vm.deleteMember(target.id, mode)
+                vm.showToast("Đã xóa thành viên khỏi Cây Gia Phả.")
+            },
+            onDismiss = { deleteTarget = null },
+        )
+    }
+}
+
+@Composable
+private fun ClanMetaDialog(
+    initialTitle: String,
+    initialHall: String,
+    initialPatriarch: String,
+    onSave: (String, String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var title by remember { mutableStateOf(initialTitle) }
+    var hall by remember { mutableStateOf(initialHall) }
+    var patriarch by remember { mutableStateOf(initialPatriarch) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Thông tin dòng họ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Tên dòng họ / Tên Họ") }, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(6.dp))
+                OutlinedTextField(value = hall, onValueChange = { hall = it }, label = { Text("Từ đường / Địa chỉ nhà thờ họ") }, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(6.dp))
+                OutlinedTextField(value = patriarch, onValueChange = { patriarch = it }, label = { Text("Người quản sổ / Trưởng tộc") }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(title, hall, patriarch)
+                onDismiss()
+            }) { Text("Lưu", fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } }
+    )
+}
+
+@Composable
+private fun CustomizeDialog(
+    clanName: String,
+    onBackupJson: () -> Unit,
+    onRestoreJson: () -> Unit,
+    onExportCsv: () -> Unit,
+    onImportCsv: () -> Unit,
+    onClearTree: () -> Unit,
+    onSampleTree: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tuỳ Chỉnh Gia Phả", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val actions = listOf(
+                    "💾 Sao Lưu .JSON (Kèm Ảnh)" to onBackupJson,
+                    "📂 Khôi Phục .JSON (Kèm Ảnh)" to onRestoreJson,
+                    "📊 Lưu File Excel (.CSV)" to onExportCsv,
+                    "📥 Nhập File Excel (.CSV)" to onImportCsv,
+                    "🆕 Tạo Mới $clanName" to onClearTree,
+                    "🌳 Nạp Lại Cây Gia Phả Mẫu 4 Đời" to onSampleTree,
+                )
+                actions.forEach { (label, action) ->
+                    Text(
+                        label,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onDismiss()
+                                action()
+                            }
+                            .padding(vertical = 10.dp),
+                        fontWeight = FontWeight.Bold,
+                        color = LvColors.redDark,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } }
+    )
+}
+
+@Composable
+private fun DelegateDialog(
+    vm: AppViewModel,
+    members: List<Member>,
+    delegates: List<BranchDelegate>,
+    onDismiss: () -> Unit,
+) {
+    var delegateName by remember { mutableStateOf("") }
+    var branchRootId by remember { mutableStateOf("") }
+    var branchLabel by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Phân Quyền Đại Diện Chi", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Cấp mã ủy quyền lưu trên máy cho người quản lý một Chi/Ngành. Người nhận mã có thể dùng mã này khi nhập liệu thủ công.", fontSize = 11.sp, color = LvColors.textSoft)
+                Spacer(Modifier.height(8.dp))
+                members.filter { it.generation >= 2 && it.spouseOfId == null }.take(12).forEach { m ->
+                    val selected = branchRootId == m.id
+                    Text(
+                        "• ${m.fullName} (${m.branchName})" + (if (selected) " ✓" else ""),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                branchRootId = m.id
+                                branchLabel = m.branchName
+                            }
+                            .padding(vertical = 5.dp),
+                        fontSize = 12.sp,
+                        color = if (selected) LvColors.red else LvColors.text,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+                OutlinedTextField(value = delegateName, onValueChange = { delegateName = it }, label = { Text("Tên người đại diện") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Spacer(Modifier.height(6.dp))
+                OutlinedTextField(value = branchLabel, onValueChange = { branchLabel = it }, label = { Text("Tên Chi / Nhánh") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Spacer(Modifier.height(6.dp))
+                PrimaryButton("🔑 Cấp Mã Phân Quyền Chi Này", modifier = Modifier.fillMaxWidth()) {
+                    if (branchRootId.isBlank() || delegateName.isBlank()) {
+                        vm.showToast("Vui lòng chọn gốc Chi và nhập tên người đại diện.")
+                    } else {
+                        val d = vm.grantDelegate(delegateName, branchRootId, branchLabel.ifBlank { "Chi" })
+                        vm.showToast("🔑 Đã cấp Mã Ủy Quyền \"${d.delegateCode}\" cho ${d.delegateName} quản lý \"${d.branchLabel}\"!")
+                        delegateName = ""
                     }
-                    OutlinedTextField(value = delegateName, onValueChange = { delegateName = it }, label = { Text("Tên người đại diện") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = branchLabel, onValueChange = { branchLabel = it }, label = { Text("Tên Chi / Nhánh") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    PrimaryButton("🔑 Cấp Mã Phân Quyền Chi Này", modifier = Modifier.fillMaxWidth()) {
-                        if (branchRootId.isBlank() || delegateName.isBlank()) {
-                            vm.showToast("Vui lòng chọn gốc Chi và nhập tên người đại diện.")
-                        } else {
-                            val d = vm.grantDelegate(delegateName, branchRootId, branchLabel.ifBlank { "Chi" })
-                            vm.showToast("🔑 Đã cấp Mã Ủy Quyền \"${d.delegateCode}\" cho ${d.delegateName} quản lý \"${d.branchLabel}\"!")
-                            delegateName = ""
-                        }
-                    }
-                    val delegates = tree.branchDelegates
-                    if (delegates.isNotEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        Text("Danh sách mã ủy quyền", fontWeight = FontWeight.Bold, color = LvColors.brown, fontSize = 12.sp)
-                        delegates.forEach { d ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("${d.delegateCode} • ${d.delegateName}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (d.active) LvColors.greenDark else LvColors.slate)
-                                    Text("Nhánh: ${d.branchLabel} • ${if (d.active) "Đang hiệu lực" else "Đã thu hồi"}", fontSize = 10.sp, color = LvColors.textSoft)
-                                }
-                                if (d.active) {
-                                    OutlineButton("Thu Hồi") {
-                                        vm.revokeDelegate(d.delegateCode)
-                                        vm.showToast("Đã thu hồi quyền Đại diện Chi của mã \"${d.delegateCode}\".")
-                                    }
+                }
+                if (delegates.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("Danh sách mã ủy quyền", fontWeight = FontWeight.Bold, color = LvColors.brown, fontSize = 12.sp)
+                    delegates.forEach { d ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${d.delegateCode} • ${d.delegateName}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (d.active) LvColors.greenDark else LvColors.slate)
+                                Text("Nhánh: ${d.branchLabel} • ${if (d.active) "Đang hiệu lực" else "Đã thu hồi"}", fontSize = 10.sp, color = LvColors.textSoft)
+                            }
+                            if (d.active) {
+                                OutlineButton("Thu Hồi") {
+                                    vm.revokeDelegate(d.delegateCode)
+                                    vm.showToast("Đã thu hồi quyền Đại diện Chi của mã \"${d.delegateCode}\".")
                                 }
                             }
                         }
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = { showDelegate = false }) { Text("Đóng") } }
-        )
-    }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } }
+    )
+}
 
-    deleteTarget?.let { target ->
-        var mode by remember(target.id) { mutableStateOf("single") }
-        val spouses = target.spouseOfId?.let { emptyList() } ?: members.filter { it.spouseOfId == target.id }
-        val descendants = GiaPhaHelpers.descendantCount(members, target.id)
-        AlertDialog(
-            onDismissRequest = { deleteTarget = null },
-            title = { Text("Xóa thành viên khỏi Cây Gia Phả", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    Text("Chọn phương án xóa an toàn cho \"${target.fullName}\":", fontSize = 12.sp)
-                    Spacer(Modifier.height(6.dp))
-                    listOf(
-                        "single" to "Chỉ xóa riêng ${target.fullName}",
-                        "with-spouses" to "Xóa kèm ${spouses.size} vợ/chồng",
-                        "subtree" to "Xóa cả nhánh ($descendants con cháu)"
-                    ).forEach { (key, label) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { mode = key }
-                                .padding(vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(if (mode == key) "◉" else "○", color = if (mode == key) LvColors.red else LvColors.textSoft, fontSize = 14.sp)
-                            Spacer(Modifier.width(6.dp))
-                            Text(label, fontSize = 12.sp, fontWeight = if (mode == key) FontWeight.Bold else FontWeight.Normal)
-                        }
+@Composable
+private fun DeleteMemberDialog(
+    target: Member,
+    members: List<Member>,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var mode by remember(target.id) { mutableStateOf("single") }
+    val spouses = target.spouseOfId?.let { emptyList() } ?: members.filter { it.spouseOfId == target.id }
+    val descendants = GiaPhaHelpers.descendantCount(members, target.id)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Xóa thành viên khỏi Cây Gia Phả", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text("Chọn phương án xóa an toàn cho \"${target.fullName}\":", fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                listOf(
+                    "single" to "Chỉ xóa riêng ${target.fullName}",
+                    "with-spouses" to "Xóa kèm ${spouses.size} vợ/chồng",
+                    "subtree" to "Xóa cả nhánh ($descendants con cháu)"
+                ).forEach { (key, label) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { mode = key }
+                            .padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (mode == key) "◉" else "○", color = if (mode == key) LvColors.red else LvColors.textSoft, fontSize = 14.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(label, fontSize = 12.sp, fontWeight = if (mode == key) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.deleteMember(target.id, mode)
-                    vm.showToast("Đã xóa thành viên khỏi Cây Gia Phả.")
-                    deleteTarget = null
-                }) { Text("Xóa", color = LvColors.red, fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Hủy") } }
-        )
-    }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onDelete(mode)
+                onDismiss()
+            }) { Text("Xóa", color = LvColors.red, fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } }
+    )
 }

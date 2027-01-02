@@ -1,5 +1,6 @@
 package com.lichvannien.giapha.ui.giatien
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -115,24 +116,8 @@ fun MemberFormScreen(
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
-            runCatching {
-                val input = context.contentResolver.openInputStream(uri) ?: return@runCatching
-                val bmp = BitmapFactory.decodeStream(input)
-                input.close()
-                val maxSide = 360
-                val scale = if (bmp.width > maxSide || bmp.height > maxSide) {
-                    maxSide.toFloat() / maxOf(bmp.width, bmp.height)
-                } else 1f
-                val resized = if (scale < 1f) {
-                    Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true)
-                } else bmp
-                val out = ByteArrayOutputStream()
-                resized.compress(Bitmap.CompressFormat.JPEG, 80, out)
-                val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-                avatarDataUrl = "data:image/jpeg;base64,$b64"
-            }.onFailure {
-                vm.showToast("⚠️ Không đọc được ảnh đã chọn.")
-            }
+            val encoded = encodeAvatarData(context, uri)
+            if (encoded != null) avatarDataUrl = encoded else vm.showToast("⚠️ Không đọc được ảnh đã chọn.")
         }
     }
 
@@ -358,76 +343,47 @@ fun MemberFormScreen(
                         vm.showToast("Vui lòng nhập Họ và tên thành viên.")
                         return@PrimaryButton
                     }
-                    val d = birthDay.toIntOrNull()?.takeIf { it in 1..31 }
-                    val m = birthMonth.toIntOrNull()?.takeIf { it in 1..12 }
-                    val y = birthYear.toIntOrNull()?.takeIf { it in 1000..2200 }
-                    val dd = lunarDeathDay.toIntOrNull()?.takeIf { it in 1..30 }
-                    val dm = lunarDeathMonth.toIntOrNull()?.takeIf { it in 1..12 }
+                    val d = parseBoundedInt(birthDay, 1..31)
+                    val m = parseBoundedInt(birthMonth, 1..12)
+                    val y = parseBoundedInt(birthYear, 1000..2200)
                     val deceased = isDeceased
-                    val order = (birthOrder.toIntOrNull() ?: 1).coerceAtLeast(1)
+                    val dd = if (deceased) parseBoundedInt(lunarDeathDay, 1..30) else null
+                    val dm = if (deceased) parseBoundedInt(lunarDeathMonth, 1..12) else null
+                    val draft = Member(
+                        id = existing?.id ?: "gp-${System.currentTimeMillis()}-${(1000..9999).random()}",
+                        fullName = cleanName,
+                        gender = gender,
+                        generation = generation,
+                        branchName = branchName.trim().ifEmpty { "Chi Nhất" },
+                        birthOrder = parsePositiveOrder(birthOrder),
+                        roleBadge = roleBadge.trim().ifEmpty { null },
+                        parentId = if (existing != null) existing.parentId else parentId,
+                        motherId = motherId.ifBlank { null },
+                        spouseOfId = if (existing != null) existing.spouseOfId else spouseOfId,
+                        spouseOrder = resolveSpouseOrder(existing, spouseOfId, spouseOrder, tree.members),
+                        birthDay = d,
+                        birthMonth = m,
+                        birthYear = y,
+                        isDeceased = deceased,
+                        deathYear = if (deceased) deathYear.toIntOrNull() else null,
+                        huyName = if (deceased) huyName.trim().ifEmpty { null } else null,
+                        thuyName = if (deceased) thuyName.trim().ifEmpty { null } else null,
+                        lunarDeathDay = dd,
+                        lunarDeathMonth = dm,
+                        graveLocation = if (deceased) graveLocation.trim().ifEmpty { null } else null,
+                        autoSyncSoGio = deceased && dd != null && dm != null && autoSync,
+                        phone = if (!deceased) phone.trim().ifEmpty { null } else null,
+                        zaloPhone = if (!deceased) zaloPhone.trim().ifEmpty { null } else null,
+                        socialUrl = if (!deceased) socialUrl.trim().ifEmpty { null } else null,
+                        residence = if (!deceased) residence.trim().ifEmpty { null } else null,
+                        note = note.trim().ifEmpty { null },
+                        avatarDataUrl = avatarDataUrl.ifBlank { null },
+                    )
                     if (existing != null) {
-                        vm.updateMember(existing.id) { old ->
-                            old.copy(
-                                fullName = cleanName,
-                                gender = gender,
-                                branchName = branchName.trim().ifEmpty { "Chi Nhất" },
-                                birthOrder = order,
-                                roleBadge = roleBadge.trim().ifEmpty { null },
-                                spouseOrder = if (old.spouseOfId != null) (spouseOrder.toIntOrNull() ?: 1).coerceAtLeast(1) else old.spouseOrder,
-                                birthDay = d,
-                                birthMonth = m,
-                                birthYear = y,
-                                isDeceased = deceased,
-                                deathYear = if (deceased) deathYear.toIntOrNull() else null,
-                                huyName = if (deceased) huyName.trim().ifEmpty { null } else null,
-                                thuyName = if (deceased) thuyName.trim().ifEmpty { null } else null,
-                                lunarDeathDay = if (deceased) dd else null,
-                                lunarDeathMonth = if (deceased) dm else null,
-                                graveLocation = if (deceased) graveLocation.trim().ifEmpty { null } else null,
-                                autoSyncSoGio = deceased && dd != null && dm != null && autoSync,
-                                phone = if (!deceased) phone.trim().ifEmpty { null } else null,
-                                zaloPhone = if (!deceased) zaloPhone.trim().ifEmpty { null } else null,
-                                socialUrl = if (!deceased) socialUrl.trim().ifEmpty { null } else null,
-                                residence = if (!deceased) residence.trim().ifEmpty { null } else null,
-                                note = note.trim().ifEmpty { null },
-                                avatarDataUrl = avatarDataUrl.ifBlank { null },
-                                motherId = motherId.ifBlank { null }
-                            )
-                        }
+                        vm.updateMember(existing.id) { old -> mergeMemberUpdate(old, draft) }
                         vm.showToast("Đã cập nhật thông tin thành viên.")
                     } else {
-                        val baseSpouses = spouseOfId?.let { GiaPhaHelpers.getSpouses(tree.members, it).size } ?: 0
-                        val newMember = Member(
-                            id = "gp-${System.currentTimeMillis()}-${(1000..9999).random()}",
-                            fullName = cleanName,
-                            gender = gender,
-                            generation = generation,
-                            branchName = branchName.trim().ifEmpty { "Chi Nhất" },
-                            birthOrder = order,
-                            roleBadge = roleBadge.trim().ifEmpty { null },
-                            parentId = parentId,
-                            motherId = motherId.ifBlank { null },
-                            spouseOfId = spouseOfId,
-                            spouseOrder = if (spouseOfId != null) (spouseOrder.toIntOrNull() ?: (baseSpouses + 1)).coerceAtLeast(1) else null,
-                            isDeceased = deceased,
-                            birthDay = d,
-                            birthMonth = m,
-                            birthYear = y,
-                            deathYear = if (deceased) deathYear.toIntOrNull() else null,
-                            huyName = if (deceased) huyName.trim().ifEmpty { null } else null,
-                            thuyName = if (deceased) thuyName.trim().ifEmpty { null } else null,
-                            lunarDeathDay = if (deceased) dd else null,
-                            lunarDeathMonth = if (deceased) dm else null,
-                            graveLocation = if (deceased) graveLocation.trim().ifEmpty { null } else null,
-                            autoSyncSoGio = deceased && dd != null && dm != null && autoSync,
-                            phone = if (!deceased) phone.trim().ifEmpty { null } else null,
-                            zaloPhone = if (!deceased) zaloPhone.trim().ifEmpty { null } else null,
-                            socialUrl = if (!deceased) socialUrl.trim().ifEmpty { null } else null,
-                            residence = if (!deceased) residence.trim().ifEmpty { null } else null,
-                            note = note.trim().ifEmpty { null },
-                            avatarDataUrl = avatarDataUrl.ifBlank { null }
-                        )
-                        vm.addMember(newMember)
+                        vm.addMember(draft)
                         vm.showToast("Đã thêm \"$cleanName\" vào Cây Gia Phả.")
                     }
                     onBack()
@@ -513,3 +469,72 @@ private fun AncestorForm(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 }
+
+private fun parseBoundedInt(raw: String, range: IntRange): Int? = raw.toIntOrNull()?.takeIf { it in range }
+
+private fun parsePositiveOrder(raw: String): Int = (raw.toIntOrNull() ?: 1).coerceAtLeast(1)
+
+private fun resolveSpouseOrder(
+    existing: Member?,
+    newSpouseOfId: String?,
+    raw: String,
+    members: List<Member>,
+): Int? {
+    if (existing != null) {
+        return if (existing.spouseOfId != null) parsePositiveOrder(raw) else existing.spouseOrder
+    }
+    if (newSpouseOfId == null) return null
+    val baseSpouses = GiaPhaHelpers.getSpouses(members, newSpouseOfId).size
+    return (raw.toIntOrNull() ?: (baseSpouses + 1)).coerceAtLeast(1)
+}
+
+private fun mergeMemberUpdate(old: Member, draft: Member): Member = old.copy(
+    fullName = draft.fullName,
+    gender = draft.gender,
+    branchName = draft.branchName,
+    birthOrder = draft.birthOrder,
+    roleBadge = draft.roleBadge,
+    spouseOrder = draft.spouseOrder,
+    birthDay = draft.birthDay,
+    birthMonth = draft.birthMonth,
+    birthYear = draft.birthYear,
+    isDeceased = draft.isDeceased,
+    deathYear = draft.deathYear,
+    huyName = draft.huyName,
+    thuyName = draft.thuyName,
+    lunarDeathDay = draft.lunarDeathDay,
+    lunarDeathMonth = draft.lunarDeathMonth,
+    graveLocation = draft.graveLocation,
+    autoSyncSoGio = draft.autoSyncSoGio,
+    phone = draft.phone,
+    zaloPhone = draft.zaloPhone,
+    socialUrl = draft.socialUrl,
+    residence = draft.residence,
+    note = draft.note,
+    avatarDataUrl = draft.avatarDataUrl,
+    motherId = draft.motherId,
+)
+
+private fun encodeAvatarData(context: Context, uri: Uri): String? = runCatching {
+    val input = context.contentResolver.openInputStream(uri) ?: return@runCatching null
+    val bmp = input.use { BitmapFactory.decodeStream(it) } ?: return@runCatching null
+    val maxSide = 360
+    val scale = if (bmp.width > maxSide || bmp.height > maxSide) {
+        maxSide.toFloat() / maxOf(bmp.width, bmp.height)
+    } else {
+        1f
+    }
+    val resized = if (scale < 1f) {
+        Bitmap.createScaledBitmap(
+            bmp,
+            (bmp.width * scale).toInt().coerceAtLeast(1),
+            (bmp.height * scale).toInt().coerceAtLeast(1),
+            true,
+        )
+    } else {
+        bmp
+    }
+    val out = ByteArrayOutputStream()
+    resized.compress(Bitmap.CompressFormat.JPEG, 80, out)
+    "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+}.getOrNull()

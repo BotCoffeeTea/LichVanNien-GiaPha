@@ -159,8 +159,40 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
     val w = logicalW.toFloat()
     val h = logicalH.toFloat()
 
+    drawTreeBackground(canvas, w, h)
+
+    // Tiêu đề
+    drawTreeHeader(canvas, tree, w, maxGen)
+
+    // Cột theo Đời
+    drawGenerationHeaders(canvas, maxGen, marginX, cellW, marginTop)
+
+    // Vị trí từng thành viên
+    val positions = layoutTreePositions(members, marginX, cellW, marginTop, cellH)
+    val byId = positions.associateBy { it.member.id }
+
+    // Đường nối
+    drawTreeConnections(canvas, positions, byId, cellW)
+
+    // Vẽ thẻ thành viên
+    drawMemberCards(canvas, positions, cellW)
+
+    // Chân trang
+    drawTreeFooter(canvas, w, h)
+    return bitmap
+}
+
+private val treeRoman = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
+
+private data class TreePos(val member: Member, val x: Float, val y: Float)
+
+private fun drawTreeBackground(canvas: Canvas, w: Float, h: Float) {
     val bgPaint = Paint().apply {
-        shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(0xFFFFFDF6.toInt(), 0xFFFDF7E7.toInt(), 0xFFF6EAD0.toInt()), null, Shader.TileMode.CLAMP)
+        shader = LinearGradient(
+            0f, 0f, 0f, h,
+            intArrayOf(0xFFFFFDF6.toInt(), 0xFFFDF7E7.toInt(), 0xFFF6EAD0.toInt()),
+            null, Shader.TileMode.CLAMP,
+        )
     }
     canvas.drawRect(0f, 0f, w, h, bgPaint)
 
@@ -185,10 +217,15 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
     canvas.drawRect(28f, 28f, w - 28f, h - 28f, outerBorder)
     val innerBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = 0xFFD97706.toInt() }
     canvas.drawRect(46f, 46f, w - 46f, h - 46f, innerBorder)
+}
 
-    // Tiêu đề
+private fun drawTreeHeader(canvas: Canvas, tree: FamilyTree, w: Float, maxGen: Int) {
     val headerPaint = Paint().apply {
-        shader = LinearGradient(80f, 70f, w - 80f, 190f, intArrayOf(0xFF5C0808.toInt(), 0xFF8B1E1E.toInt(), 0xFF5C0808.toInt()), null, Shader.TileMode.CLAMP)
+        shader = LinearGradient(
+            80f, 70f, w - 80f, 190f,
+            intArrayOf(0xFF5C0808.toInt(), 0xFF8B1E1E.toInt(), 0xFF5C0808.toInt()),
+            null, Shader.TileMode.CLAMP,
+        )
     }
     canvas.drawRoundRect(RectF(80f, 76f, w - 80f, 196f), 20f, 20f, headerPaint)
     val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -208,24 +245,33 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
         tree.ancestralHallLocation.takeIf { it.isNotBlank() }?.let { "Từ đường: $it" },
         tree.patriarchName.takeIf { it.isNotBlank() }?.let { "Người quản sổ: $it" }
     ).joinToString(" • ")
-    canvas.drawText(sub.ifBlank { "Gia phả dòng họ – Tôn ti trưởng thứ, Đời I → Đời $maxGen" }, w / 2f, 238f, subtitlePaint)
+    canvas.drawText(
+        sub.ifBlank { "Gia phả dòng họ – Tôn ti trưởng thứ, Đời I → Đời $maxGen" },
+        w / 2f, 238f, subtitlePaint
+    )
+}
 
-    // Cột theo Đời
+private fun drawGenerationHeaders(canvas: Canvas, maxGen: Int, marginX: Int, cellW: Int, marginTop: Int) {
     val genPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         textSize = 24f
         color = 0xFF92400E.toInt()
         textAlign = Paint.Align.CENTER
     }
-    val roman = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
     for (g in 1..maxGen) {
         val x = marginX + (g - 1) * cellW + cellW / 2f
-        canvas.drawText("ĐỜI ${roman.getOrElse(g - 1) { g.toString() }}", x, marginTop - 22f, genPaint)
+        canvas.drawText("ĐỜI ${treeRoman.getOrElse(g - 1) { g.toString() }}", x, marginTop - 22f, genPaint)
     }
+}
 
-    // Vị trí từng thành viên
-    data class Pos(val member: Member, val x: Float, val y: Float)
-    val positions = ArrayList<Pos>()
+private fun layoutTreePositions(
+    members: List<Member>,
+    marginX: Int,
+    cellW: Int,
+    marginTop: Int,
+    cellH: Int,
+): List<TreePos> {
+    val positions = ArrayList<TreePos>()
     val rowCounter = HashMap<String, Int>()
     for (m in members.sortedWith(compareBy({ it.generation }, { it.birthYear ?: 9999 }, { it.birthOrder }))) {
         val branchKey = if (m.generation == 1) "Thủy Tổ" else m.branchName
@@ -233,11 +279,12 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
         rowCounter[branchKey] = row + 1
         val x = (marginX + (m.generation - 1) * cellW + 20).toFloat()
         val y = (marginTop + row * cellH).toFloat()
-        positions.add(Pos(m, x, y))
+        positions.add(TreePos(m, x, y))
     }
-    val byId = positions.associateBy { it.member.id }
+    return positions
+}
 
-    // Đường nối
+private fun drawTreeConnections(canvas: Canvas, positions: List<TreePos>, byId: Map<String, TreePos>, cellW: Int) {
     val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 4f
@@ -266,8 +313,9 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
             canvas.drawLine(spouse.x + cellW - 40, y, pos.x + cellW / 2f, y, linePaint)
         }
     }
+}
 
-    // Vẽ thẻ thành viên
+private fun drawMemberCards(canvas: Canvas, positions: List<TreePos>, cellW: Int) {
     val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         textSize = 22f
@@ -300,10 +348,7 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
         }
         canvas.drawRoundRect(rect, 16f, 16f, borderPaint)
         val headerRect = RectF(pos.x, pos.y, pos.x + boxW, pos.y + 34f)
-        val headerFill = when {
-            m.isDeceased -> 0xFF7F1D1D.toInt()
-            else -> 0xFF0F766E.toInt()
-        }
+        val headerFill = if (m.isDeceased) 0xFF7F1D1D.toInt() else 0xFF0F766E.toInt()
         canvas.drawRoundRect(headerRect, 14f, 14f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = headerFill })
         val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -312,7 +357,7 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
             textAlign = Paint.Align.CENTER
         }
         val badgeText = buildString {
-            append("Đời ${roman.getOrElse(m.generation - 1) { m.generation.toString() }}")
+            append("Đời ${treeRoman.getOrElse(m.generation - 1) { m.generation.toString() }}")
             if (m.generation == 1) append(" • Thủy Tổ") else append(" • ${m.branchName}")
         }
         canvas.drawText(badgeText, pos.x + boxW / 2f, pos.y + 24f, badgePaint)
@@ -326,8 +371,9 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
             canvas.drawText("Giỗ ${m.lunarDeathDay}/${m.lunarDeathMonth} ÂL", pos.x + boxW / 2f, pos.y + 136f, smallPaint)
         }
     }
+}
 
-    // Chân trang
+private fun drawTreeFooter(canvas: Canvas, w: Float, h: Float) {
     val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC)
         textSize = 24f
@@ -335,7 +381,6 @@ fun buildTreeBitmap(tree: FamilyTree): Bitmap {
         textAlign = Paint.Align.CENTER
     }
     canvas.drawText("✦ Uống nước nhớ nguồn – Con cháu đời đời ghi nhớ công đức Tổ tiên ✦", w / 2f, h - 80f, footerPaint)
-    return bitmap
 }
 
 private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {

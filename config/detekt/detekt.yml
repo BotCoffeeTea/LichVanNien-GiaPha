@@ -10,20 +10,21 @@ build:
 
 complexity:
   active: true
-  # Worst today: MemberFormScreen (102), GiaPhaHelpers.kinship (91), GiaPhaTab (78).
+  # Worst today: MemberDetailScreen (70); GiaPhaTab dialogs and MemberFormScreen save/copy paths were
+  # extracted in AIC-21 (previously MemberFormScreen 102, GiaPhaTab 78, kinship 91).
   CyclomaticComplexMethod:
     active: true
-    threshold: 105
+    threshold: 95
   ComplexCondition:
     active: true
     threshold: 6
   LargeClass:
     active: true
     threshold: 800
-  # Worst today: GiaPhaTab (554 lines), ModernPrayerRenderer.render (457).
+  # Worst today: GiaPhaTab (457 lines after dialog extraction), SoGioTab (~411), renderer helper (~382).
   LongMethod:
     active: true
-    threshold: 560
+    threshold: 500
   # render delegates to two helpers that each take the 12 pre-computed values (prayer, params,
   # owner, address, dates, role, spouse...) so templates stay untouched; worst today is that pair.
   LongParameterList:
