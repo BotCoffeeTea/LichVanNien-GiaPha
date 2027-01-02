@@ -61,4 +61,31 @@ class LunarCalendarTest {
     fun yearCanChi_2024_isGiapThin() {
         assertEquals("Giáp Thìn", LunarCalendar.yearCanChi(2024))
     }
+
+    @Test
+    fun solarTerm_isShownOnTheDateContainingItsInstant() {
+        assertEquals("Đại hàn", LunarCalendar.solarTerm(LocalDate.of(2024, 2, 3)))
+        assertEquals("Lập xuân", LunarCalendar.solarTerm(LocalDate.of(2024, 2, 4)))
+        assertEquals("Xuân phân", LunarCalendar.solarTerm(LocalDate.of(2024, 3, 20)))
+        assertEquals("Hạ chí", LunarCalendar.solarTerm(LocalDate.of(2024, 6, 21)))
+        assertEquals("Thu phân", LunarCalendar.solarTerm(LocalDate.of(2024, 9, 22)))
+        assertEquals("Đông chí", LunarCalendar.solarTerm(LocalDate.of(2024, 12, 21)))
+    }
+
+    @Test
+    fun solarTerm_matchesImportedPrayerCalendarForEveryDayOf2024() {
+        var date = LocalDate.of(2024, 1, 1)
+        while (date.year == 2024) {
+            assertEquals(
+                "Mismatch on $date",
+                com.lichvannien.giapha.data.LunarCalendar.tietKhiForDate(
+                    date.dayOfMonth,
+                    date.monthValue,
+                    date.year,
+                ),
+                LunarCalendar.solarTerm(date),
+            )
+            date = date.plusDays(1)
+        }
+    }
 }

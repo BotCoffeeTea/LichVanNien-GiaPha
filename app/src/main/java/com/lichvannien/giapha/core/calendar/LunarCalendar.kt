@@ -108,7 +108,9 @@ object LunarCalendar {
 
     fun solarTerm(date: LocalDate): String {
         val jd = jdFromDate(date.dayOfMonth, date.monthValue, date.year)
-        val angle = sunLongitudeRadians(jd - 0.5 - TIME_ZONE / 24.0) * 180.0 / PI
+        // Sample at the end of the local civil day so a term is shown on the date that contains
+        // its exact instant, matching Vietnamese almanacs and the imported prayer renderer.
+        val angle = sunLongitudeRadians(jd + 0.5 - TIME_ZONE / 24.0) * 180.0 / PI
         val index = positiveMod(floor(angle / 15.0).toInt(), 24)
         return CalendarNames.solarTerms[index]
     }
