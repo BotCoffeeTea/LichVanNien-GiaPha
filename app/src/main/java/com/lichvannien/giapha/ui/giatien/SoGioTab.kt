@@ -297,185 +297,276 @@ fun SoGioTab(
                 onDelete = { deleteTarget = item },
                 onChangeLabel = { labelTarget = item },
                 onShare = {
-                    val text = buildString {
-                        append("🕯️ THÔNG BÁO NGÀY GIỖ GIA TIÊN\n")
-                        append("• Lễ: ${item.title}\n")
-                        append("• Ngày Giỗ Chính: Ngày ${item.lunarDay} tháng ${item.lunarMonth} Âm lịch\n")
-                        if (occ != null) {
-                            append("• Dương lịch năm nay: %02d/%02d/%d\n".format(occ.solarDay, occ.solarMonth, occ.solarYear))
-                            append("• Lễ Cáo Giỗ (trước 1 ngày): %02d/%02d/%d\n".format(occ.tienDay, occ.tienMonth, occ.tienYear))
-                        }
-                        if (!item.ancestorName.isNullOrBlank()) append("• Hương linh: ${item.ancestorName}\n")
-                        if (item.note.isNotBlank()) append("• Ghi chú gia đình: ${item.note}\n")
-                        append("🙏 Mở bài Văn Khấn Giỗ Chính / Cáo Giỗ trong mục Văn Khấn của ứng dụng.")
-                    }
-                    ExportUtils.shareText(context, "Báo ngày giỗ: ${item.title}", text)
+                    ExportUtils.shareText(
+                        context,
+                        "Báo ngày giỗ: ${item.title}",
+                        buildGiShareText(item, occ),
+                    )
                 }
             )
         }
 
         item {
-            SectionCard {
-                Text("⏰ Chọn thời điểm tự động nhắc trước Ngày Giỗ:", fontFamily = SerifFont, fontWeight = FontWeight.Bold, color = LvColors.redDark, fontSize = 14.sp)
-                Spacer(Modifier.height(6.dp))
-                val dayOptions = listOf(7 to "Trước 7 ngày (1 tuần)", 3 to "Trước 3 ngày (Sắm lễ)", 1 to "Trước 1 ngày (Tiên Thường)", 0 to "Đúng sáng Ngày Giỗ")
-                dayOptions.forEach { (day, label) ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                val next = if (vm.notifyDays.contains(day)) vm.notifyDays - day else (vm.notifyDays + day).sortedDescending()
-                                val safe = if (next.isEmpty()) listOf(0) else next
-                                vm.setNotifyPrefs(safe, vm.notifyHour)
-                                ReminderScheduler.schedule(context, vm.notifyHour)
-                                onRequestNotificationPermission()
-                            }
-                            .padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = vm.notifyDays.contains(day),
-                            onCheckedChange = null
-                        )
-                        Text(label, fontSize = 12.sp, color = LvColors.text)
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                OutlineButton("🕗 Giờ nhắc hằng ngày: ${vm.notifyHour} ▾") { showHourDialog = true }
-                Spacer(Modifier.height(4.dp))
-                Text("Thông báo được tạo hoàn toàn trên máy, không cần mạng. Nên cho phép quyền Thông báo để nhắc giỗ hoạt động.", fontSize = 10.sp, color = LvColors.textSoft)
-            }
+            GiNotifySettingsCard(
+                notifyDays = vm.notifyDays,
+                notifyHour = vm.notifyHour,
+                onToggleDay = { day ->
+                    val next = if (vm.notifyDays.contains(day)) vm.notifyDays - day else (vm.notifyDays + day).sortedDescending()
+                    val safe = if (next.isEmpty()) listOf(0) else next
+                    vm.setNotifyPrefs(safe, vm.notifyHour)
+                    ReminderScheduler.schedule(context, vm.notifyHour)
+                    onRequestNotificationPermission()
+                },
+                onOpenHourDialog = { showHourDialog = true },
+            )
         }
 
         item {
-            SectionCard {
-                Text("💾 Sao Lưu Tệp Sổ Giỗ (.json) Về Máy", fontFamily = SerifFont, fontWeight = FontWeight.Bold, color = LvColors.redDark, fontSize = 14.sp)
-                Spacer(Modifier.height(4.dp))
-                Text("Tệp sao lưu gồm hồ sơ gia chủ, nhãn tùy chỉnh và toàn bộ ngày giỗ. Có thể gửi qua Zalo hoặc lưu vào Ứng dụng Tệp.", fontSize = 11.sp, color = LvColors.textSoft)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlineButton("⬇️ Lưu Tệp Sổ (.json)", modifier = Modifier.weight(1f)) {
-                        pendingBackupContent = GiaPhaHelpers.buildSoGioBackupJson(vm.items.toList(), vm.customLabels.toList(), vm.profile)
-                        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                        createBackupLauncher.launch("So-Gia-Tien-Lich-Viet-$stamp.json")
-                    }
-                    OutlineButton("⬆️ Mở Tệp Sổ (.json)", modifier = Modifier.weight(1f)) {
-                        openBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlineButton("👤 Sửa Hồ sơ Gia chủ (tên, địa chỉ, năm sinh)", modifier = Modifier.fillMaxWidth()) { onOpenProfile() }
-            }
+            GiBackupCard(
+                onSaveJson = {
+                    pendingBackupContent = GiaPhaHelpers.buildSoGioBackupJson(vm.items.toList(), vm.customLabels.toList(), vm.profile)
+                    val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                    createBackupLauncher.launch("So-Gia-Tien-Lich-Viet-$stamp.json")
+                },
+                onOpenJson = { openBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                onOpenProfile = onOpenProfile,
+            )
         }
     }
 
     reminderResult?.let { message ->
-        AlertDialog(
-            onDismissRequest = { reminderResult = null },
-            title = { Text("Tạo nhắc giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = { Text(message) },
-            confirmButton = { TextButton(onClick = { reminderResult = null }) { Text("Đóng") } }
-        )
+        GiReminderResultDialog(message = message, onDismiss = { reminderResult = null })
     }
 
     deleteTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deleteTarget = null },
-            title = { Text("⚠️ Xác Nhận Xóa Ngày Giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = { Text("Bạn có chắc muốn xóa \"${target.title}\" khỏi Sổ Gia Tiên? Hành động này không thể hoàn tác.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.deleteItem(target.id)
-                    vm.showToast("🗑️ Đã xóa \"${target.title}\" khỏi Sổ Gia Tiên.")
-                    deleteTarget = null
-                }) { Text("Xóa", color = LvColors.red, fontWeight = FontWeight.Bold) }
+        DeleteGiDialog(
+            target = target,
+            onConfirm = {
+                vm.deleteItem(target.id)
+                vm.showToast("🗑️ Đã xóa \"${target.title}\" khỏi Sổ Gia Tiên.")
+                deleteTarget = null
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Hủy") } }
+            onDismiss = { deleteTarget = null },
         )
     }
 
     labelTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { labelTarget = null },
-            title = { Text("Đổi nhãn hiển thị trên máy", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = {
-                Column(Modifier.height(300.dp).verticalScroll(rememberScrollState())) {
-                    allLabels.forEach { label ->
-                        val st = labelStyle(label)
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(LvColors.paper)
-                                .border(1.dp, st.border, RoundedCornerShape(8.dp))
-                                .clickable {
-                                    vm.changeItemLabel(target.id, label)
-                                    vm.showToast("✅ Đã chuyển nhãn hiển thị sang «$label»!")
-                                    labelTarget = null
-                                }
-                                .padding(10.dp)
-                        ) {
-                            Text("${st.icon} $label", fontWeight = FontWeight.Bold, color = st.bg, fontSize = 13.sp)
-                            Text(st.subDesc, fontSize = 10.sp, color = LvColors.textSoft)
-                        }
-                    }
-                }
+        GiLabelPickerDialog(
+            labels = allLabels,
+            onPick = { label ->
+                vm.changeItemLabel(target.id, label)
+                vm.showToast("✅ Đã chuyển nhãn hiển thị sang «$label»!")
+                labelTarget = null
             },
-            confirmButton = { TextButton(onClick = { labelTarget = null }) { Text("Đóng") } }
+            onDismiss = { labelTarget = null },
         )
     }
 
     pendingBackupRaw?.let { raw ->
-        AlertDialog(
-            onDismissRequest = { pendingBackupRaw = null },
-            title = { Text("Nhập tệp Sổ Giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = { Text("Bạn muốn gộp tệp này vào Sổ Giỗ hiện tại hay thay thế toàn bộ Sổ Giỗ đang có?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.showToast(vm.importSoGioBackup(raw, merge = true))
-                    pendingBackupRaw = null
-                }) { Text("Gộp dữ liệu", fontWeight = FontWeight.Bold) }
+        GiImportBackupDialog(
+            onMerge = {
+                vm.showToast(vm.importSoGioBackup(raw, merge = true))
+                pendingBackupRaw = null
             },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = {
-                        vm.showToast(vm.importSoGioBackup(raw, merge = false))
-                        pendingBackupRaw = null
-                    }) { Text("Thay thế", color = LvColors.red) }
-                    TextButton(onClick = { pendingBackupRaw = null }) { Text("Hủy") }
-                }
-            }
+            onReplace = {
+                vm.showToast(vm.importSoGioBackup(raw, merge = false))
+                pendingBackupRaw = null
+            },
+            onDismiss = { pendingBackupRaw = null },
         )
     }
 
     if (showHourDialog) {
-        val hours = listOf("05:00", "06:00", "07:00", "12:00", "18:00", "19:00")
-        AlertDialog(
-            onDismissRequest = { showHourDialog = false },
-            title = { Text("Chọn giờ nhắc", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    hours.forEach { hour ->
-                        Text(
-                            hour + if (hour == vm.notifyHour) "  ✓" else "",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    vm.setNotifyPrefs(vm.notifyDays, hour)
-                                    ReminderScheduler.schedule(context, hour)
-                                    onRequestNotificationPermission()
-                                    showHourDialog = false
-                                }
-                                .padding(10.dp),
-                            fontWeight = if (hour == vm.notifyHour) FontWeight.Black else FontWeight.Normal,
-                            color = LvColors.redDark
-                        )
+        GiNotifyHourDialog(
+            currentHour = vm.notifyHour,
+            onPick = { hour ->
+                vm.setNotifyPrefs(vm.notifyDays, hour)
+                ReminderScheduler.schedule(context, hour)
+                onRequestNotificationPermission()
+                showHourDialog = false
+            },
+            onDismiss = { showHourDialog = false },
+        )
+    }
+}
+
+private fun buildGiShareText(
+    item: AnniversaryItem,
+    occ: com.lichvannien.giapha.data.AnniversaryOccurrence?,
+): String = buildString {
+    append("🕯️ THÔNG BÁO NGÀY GIỖ GIA TIÊN\n")
+    append("• Lễ: ${item.title}\n")
+    append("• Ngày Giỗ Chính: Ngày ${item.lunarDay} tháng ${item.lunarMonth} Âm lịch\n")
+    if (occ != null) {
+        append("• Dương lịch năm nay: %02d/%02d/%d\n".format(occ.solarDay, occ.solarMonth, occ.solarYear))
+        append("• Lễ Cáo Giỗ (trước 1 ngày): %02d/%02d/%d\n".format(occ.tienDay, occ.tienMonth, occ.tienYear))
+    }
+    if (!item.ancestorName.isNullOrBlank()) append("• Hương linh: ${item.ancestorName}\n")
+    if (item.note.isNotBlank()) append("• Ghi chú gia đình: ${item.note}\n")
+    append("🙏 Mở bài Văn Khấn Giỗ Chính / Cáo Giỗ trong mục Văn Khấn của ứng dụng.")
+}
+
+@Composable
+private fun GiReminderResultDialog(message: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tạo nhắc giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } },
+    )
+}
+
+@Composable
+private fun DeleteGiDialog(
+    target: AnniversaryItem,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("⚠️ Xác Nhận Xóa Ngày Giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = { Text("Bạn có chắc muốn xóa \"${target.title}\" khỏi Sổ Gia Tiên? Hành động này không thể hoàn tác.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text("Xóa", color = LvColors.red, fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
+    )
+}
+
+@Composable
+private fun GiLabelPickerDialog(
+    labels: List<String>,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Đổi nhãn hiển thị trên máy", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(Modifier.height(300.dp).verticalScroll(rememberScrollState())) {
+                labels.forEach { label ->
+                    val st = labelStyle(label)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(LvColors.paper)
+                            .border(1.dp, st.border, RoundedCornerShape(8.dp))
+                            .clickable { onPick(label) }
+                            .padding(10.dp),
+                    ) {
+                        Text("${st.icon} $label", fontWeight = FontWeight.Bold, color = st.bg, fontSize = 13.sp)
+                        Text(st.subDesc, fontSize = 10.sp, color = LvColors.textSoft)
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = { showHourDialog = false }) { Text("Đóng") } }
-        )
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } },
+    )
+}
+
+@Composable
+private fun GiImportBackupDialog(
+    onMerge: () -> Unit,
+    onReplace: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Nhập tệp Sổ Giỗ", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = { Text("Bạn muốn gộp tệp này vào Sổ Giỗ hiện tại hay thay thế toàn bộ Sổ Giỗ đang có?") },
+        confirmButton = {
+            TextButton(onClick = onMerge) { Text("Gộp dữ liệu", fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onReplace) { Text("Thay thế", color = LvColors.red) }
+                TextButton(onClick = onDismiss) { Text("Hủy") }
+            }
+        },
+    )
+}
+
+@Composable
+private fun GiNotifyHourDialog(
+    currentHour: String,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val hours = listOf("05:00", "06:00", "07:00", "12:00", "18:00", "19:00")
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Chọn giờ nhắc", fontFamily = SerifFont, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                hours.forEach { hour ->
+                    Text(
+                        hour + if (hour == currentHour) "  ✓" else "",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(hour) }
+                            .padding(10.dp),
+                        fontWeight = if (hour == currentHour) FontWeight.Black else FontWeight.Normal,
+                        color = LvColors.redDark,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } },
+    )
+}
+
+@Composable
+private fun GiNotifySettingsCard(
+    notifyDays: List<Int>,
+    notifyHour: String,
+    onToggleDay: (Int) -> Unit,
+    onOpenHourDialog: () -> Unit,
+) {
+    SectionCard {
+        Text("⏰ Chọn thời điểm tự động nhắc trước Ngày Giỗ:", fontFamily = SerifFont, fontWeight = FontWeight.Bold, color = LvColors.redDark, fontSize = 14.sp)
+        Spacer(Modifier.height(6.dp))
+        val dayOptions = listOf(7 to "Trước 7 ngày (1 tuần)", 3 to "Trước 3 ngày (Sắm lễ)", 1 to "Trước 1 ngày (Tiên Thường)", 0 to "Đúng sáng Ngày Giỗ")
+        dayOptions.forEach { (day, label) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggleDay(day) }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = notifyDays.contains(day),
+                    onCheckedChange = null,
+                )
+                Text(label, fontSize = 12.sp, color = LvColors.text)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        OutlineButton("🕗 Giờ nhắc hằng ngày: $notifyHour ▾", onClick = onOpenHourDialog)
+        Spacer(Modifier.height(4.dp))
+        Text("Thông báo được tạo hoàn toàn trên máy, không cần mạng. Nên cho phép quyền Thông báo để nhắc giỗ hoạt động.", fontSize = 10.sp, color = LvColors.textSoft)
+    }
+}
+
+@Composable
+private fun GiBackupCard(
+    onSaveJson: () -> Unit,
+    onOpenJson: () -> Unit,
+    onOpenProfile: () -> Unit,
+) {
+    SectionCard {
+        Text("💾 Sao Lưu Tệp Sổ Giỗ (.json) Về Máy", fontFamily = SerifFont, fontWeight = FontWeight.Bold, color = LvColors.redDark, fontSize = 14.sp)
+        Spacer(Modifier.height(4.dp))
+        Text("Tệp sao lưu gồm hồ sơ gia chủ, nhãn tùy chỉnh và toàn bộ ngày giỗ. Có thể gửi qua Zalo hoặc lưu vào Ứng dụng Tệp.", fontSize = 11.sp, color = LvColors.textSoft)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlineButton("⬇️ Lưu Tệp Sổ (.json)", modifier = Modifier.weight(1f), onClick = onSaveJson)
+            OutlineButton("⬆️ Mở Tệp Sổ (.json)", modifier = Modifier.weight(1f), onClick = onOpenJson)
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlineButton("👤 Sửa Hồ sơ Gia chủ (tên, địa chỉ, năm sinh)", modifier = Modifier.fillMaxWidth(), onClick = onOpenProfile)
     }
 }
 

@@ -7,9 +7,9 @@ import android.net.Uri
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,10 +41,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.Image
 import com.lichvannien.giapha.AppViewModel
 import com.lichvannien.giapha.data.GiaPhaHelpers
 import com.lichvannien.giapha.data.Member
+import com.lichvannien.giapha.data.Profile
 import com.lichvannien.giapha.ui.AppHeader
 import com.lichvannien.giapha.ui.FieldLabel
 import com.lichvannien.giapha.ui.LvColors
@@ -54,6 +54,93 @@ import com.lichvannien.giapha.ui.PrimaryButton
 import com.lichvannien.giapha.ui.SectionCard
 import com.lichvannien.giapha.ui.SerifFont
 import java.io.ByteArrayOutputStream
+
+private class MemberFormState(
+    existing: Member?,
+    defaultBranch: String,
+    defaultBirthOrder: Int,
+    defaultSpouseOrder: Int,
+    defaultMotherId: String,
+) {
+    var fullName by mutableStateOf(existing?.fullName ?: "")
+    var gender by mutableStateOf(existing?.gender ?: "nam")
+    var branchName by mutableStateOf(existing?.branchName ?: defaultBranch)
+    var birthOrder by mutableStateOf((existing?.birthOrder ?: defaultBirthOrder).toString())
+    var roleBadge by mutableStateOf(existing?.roleBadge ?: "")
+    var spouseOrder by mutableStateOf((existing?.spouseOrder ?: defaultSpouseOrder).toString())
+    var birthDay by mutableStateOf(existing?.birthDay?.toString() ?: "")
+    var birthMonth by mutableStateOf(existing?.birthMonth?.toString() ?: "")
+    var birthYear by mutableStateOf(existing?.birthYear?.toString() ?: "")
+    var isDeceased by mutableStateOf(existing?.isDeceased ?: false)
+    var deathYear by mutableStateOf(existing?.deathYear?.toString() ?: "")
+    var huyName by mutableStateOf(existing?.huyName ?: "")
+    var thuyName by mutableStateOf(existing?.thuyName ?: "")
+    var lunarDeathDay by mutableStateOf(existing?.lunarDeathDay?.toString() ?: "")
+    var lunarDeathMonth by mutableStateOf(existing?.lunarDeathMonth?.toString() ?: "")
+    var graveLocation by mutableStateOf(existing?.graveLocation ?: "")
+    var autoSync by mutableStateOf(existing?.autoSyncSoGio ?: true)
+    var phone by mutableStateOf(existing?.phone ?: "")
+    var zaloPhone by mutableStateOf(existing?.zaloPhone ?: "")
+    var socialUrl by mutableStateOf(existing?.socialUrl ?: "")
+    var residence by mutableStateOf(existing?.residence ?: "")
+    var note by mutableStateOf(existing?.note ?: "")
+    var avatarDataUrl by mutableStateOf(existing?.avatarDataUrl ?: "")
+    var motherId by mutableStateOf(existing?.motherId ?: defaultMotherId)
+
+    fun fillFromProfile(profile: Profile) {
+        if (profile.ownerName.isNotBlank()) fullName = profile.ownerName
+        if (profile.birthYear != null) birthYear = profile.birthYear.toString()
+        if (profile.phone.isNotBlank()) phone = profile.phone
+        if (profile.address.isNotBlank()) residence = profile.address
+    }
+
+    fun buildDraft(
+        existing: Member?,
+        parentId: String?,
+        spouseOfId: String?,
+        generation: Int,
+        members: List<Member>,
+    ): Member? {
+        val cleanName = GiaPhaHelpers.normalizeName(fullName)
+        if (cleanName.isEmpty()) return null
+        val d = parseBoundedInt(birthDay, 1..31)
+        val m = parseBoundedInt(birthMonth, 1..12)
+        val y = parseBoundedInt(birthYear, 1000..2200)
+        val deceased = isDeceased
+        val dd = if (deceased) parseBoundedInt(lunarDeathDay, 1..30) else null
+        val dm = if (deceased) parseBoundedInt(lunarDeathMonth, 1..12) else null
+        return Member(
+            id = existing?.id ?: "gp-${System.currentTimeMillis()}-${(1000..9999).random()}",
+            fullName = cleanName,
+            gender = gender,
+            generation = generation,
+            branchName = branchName.trim().ifEmpty { "Chi Nhất" },
+            birthOrder = parsePositiveOrder(birthOrder),
+            roleBadge = roleBadge.trim().ifEmpty { null },
+            parentId = if (existing != null) existing.parentId else parentId,
+            motherId = motherId.ifBlank { null },
+            spouseOfId = if (existing != null) existing.spouseOfId else spouseOfId,
+            spouseOrder = resolveSpouseOrder(existing, spouseOfId, spouseOrder, members),
+            birthDay = d,
+            birthMonth = m,
+            birthYear = y,
+            isDeceased = deceased,
+            deathYear = if (deceased) deathYear.toIntOrNull() else null,
+            huyName = if (deceased) huyName.trim().ifEmpty { null } else null,
+            thuyName = if (deceased) thuyName.trim().ifEmpty { null } else null,
+            lunarDeathDay = dd,
+            lunarDeathMonth = dm,
+            graveLocation = if (deceased) graveLocation.trim().ifEmpty { null } else null,
+            autoSyncSoGio = deceased && dd != null && dm != null && autoSync,
+            phone = if (!deceased) phone.trim().ifEmpty { null } else null,
+            zaloPhone = if (!deceased) zaloPhone.trim().ifEmpty { null } else null,
+            socialUrl = if (!deceased) socialUrl.trim().ifEmpty { null } else null,
+            residence = if (!deceased) residence.trim().ifEmpty { null } else null,
+            note = note.trim().ifEmpty { null },
+            avatarDataUrl = avatarDataUrl.ifBlank { null },
+        )
+    }
+}
 
 @Composable
 fun MemberFormScreen(
@@ -84,45 +171,48 @@ fun MemberFormScreen(
     val siblings = if (parent != null || existing != null) {
         tree.members.filter { it.parentId == (parent?.id ?: existing?.parentId) && it.id != existing?.id && it.spouseOfId == null }
     } else emptyList()
+    val defaultSpouseOrder = existing?.spouseOrder
+        ?: (spouseOf?.let { GiaPhaHelpers.getSpouses(tree.members, it.id).size + 1 } ?: 1)
+    val defaultMotherId = existing?.motherId
+        ?: parent?.let { p -> GiaPhaHelpers.getSpouses(tree.members, p.id).firstOrNull()?.id }
+        ?: ""
 
-    var fullName by remember(memberId, parentId, spouseOfId) { mutableStateOf(existing?.fullName ?: "") }
-    var gender by remember(memberId) { mutableStateOf(existing?.gender ?: "nam") }
-    var branchName by remember(memberId, parentId, spouseOfId) { mutableStateOf(defaultBranch) }
-    var birthOrder by remember(memberId) { mutableStateOf((existing?.birthOrder ?: (siblings.size + 1)).toString()) }
-    var roleBadge by remember(memberId) { mutableStateOf(existing?.roleBadge ?: "") }
-    var spouseOrder by remember(memberId) {
-        mutableStateOf(
-            (existing?.spouseOrder ?: (spouseOf?.let { GiaPhaHelpers.getSpouses(tree.members, it.id).size + 1 } ?: 1)).toString()
+    val state = remember(memberId, parentId, spouseOfId) {
+        MemberFormState(
+            existing = existing,
+            defaultBranch = defaultBranch,
+            defaultBirthOrder = siblings.size + 1,
+            defaultSpouseOrder = defaultSpouseOrder,
+            defaultMotherId = defaultMotherId,
         )
     }
-    var birthDay by remember(memberId) { mutableStateOf(existing?.birthDay?.toString() ?: "") }
-    var birthMonth by remember(memberId) { mutableStateOf(existing?.birthMonth?.toString() ?: "") }
-    var birthYear by remember(memberId) { mutableStateOf(existing?.birthYear?.toString() ?: "") }
-    var isDeceased by remember(memberId) { mutableStateOf(existing?.isDeceased ?: false) }
-    var deathYear by remember(memberId) { mutableStateOf(existing?.deathYear?.toString() ?: "") }
-    var huyName by remember(memberId) { mutableStateOf(existing?.huyName ?: "") }
-    var thuyName by remember(memberId) { mutableStateOf(existing?.thuyName ?: "") }
-    var lunarDeathDay by remember(memberId) { mutableStateOf(existing?.lunarDeathDay?.toString() ?: "") }
-    var lunarDeathMonth by remember(memberId) { mutableStateOf(existing?.lunarDeathMonth?.toString() ?: "") }
-    var graveLocation by remember(memberId) { mutableStateOf(existing?.graveLocation ?: "") }
-    var autoSync by remember(memberId) { mutableStateOf(existing?.autoSyncSoGio ?: true) }
-    var phone by remember(memberId) { mutableStateOf(existing?.phone ?: "") }
-    var zaloPhone by remember(memberId) { mutableStateOf(existing?.zaloPhone ?: "") }
-    var socialUrl by remember(memberId) { mutableStateOf(existing?.socialUrl ?: "") }
-    var residence by remember(memberId) { mutableStateOf(existing?.residence ?: "") }
-    var note by remember(memberId) { mutableStateOf(existing?.note ?: "") }
-    var avatarDataUrl by remember(memberId) { mutableStateOf(existing?.avatarDataUrl ?: "") }
-    var motherId by remember(memberId) { mutableStateOf(existing?.motherId ?: parent?.let { p -> GiaPhaHelpers.getSpouses(tree.members, p.id).firstOrNull()?.id } ?: "") }
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
             val encoded = encodeAvatarData(context, uri)
-            if (encoded != null) avatarDataUrl = encoded else vm.showToast("⚠️ Không đọc được ảnh đã chọn.")
+            if (encoded != null) state.avatarDataUrl = encoded else vm.showToast("⚠️ Không đọc được ảnh đã chọn.")
         }
     }
 
     val branchSuggestions = (GiaPhaHelpers.branchNames(tree.members) + listOf("Chi Nhất", "Chi Nhì", "Chi Ba", "Chi Tư")).distinct()
     val parentSpouses = parent?.let { GiaPhaHelpers.getSpouses(tree.members, it.id) } ?: emptyList()
+    val showSpouseOrder = spouseOfId != null || existing?.spouseOfId != null
+
+    fun save() {
+        val draft = state.buildDraft(existing, parentId, spouseOfId, generation, tree.members)
+        if (draft == null) {
+            vm.showToast("Vui lòng nhập Họ và tên thành viên.")
+            return
+        }
+        if (existing != null) {
+            vm.updateMember(existing.id) { old -> mergeMemberUpdate(old, draft) }
+            vm.showToast("Đã cập nhật thông tin thành viên.")
+        } else {
+            vm.addMember(draft)
+            vm.showToast("Đã thêm \"${draft.fullName}\" vào Cây Gia Phả.")
+        }
+        onBack()
+    }
 
     Column(Modifier.fillMaxSize()) {
         AppHeader(
@@ -141,257 +231,225 @@ fun MemberFormScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(12.dp)
         ) {
-            SectionCard {
-                Text("👤 Thông tin cơ bản", fontFamily = SerifFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = LvColors.redDark)
-                Spacer(Modifier.height(8.dp))
-                FieldLabel("Họ và tên thường gọi *")
-                OutlinedTextField(
-                    value = fullName,
-                    onValueChange = { fullName = it },
-                    placeholder = { Text("VD: Nguyễn Văn Bình") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(Modifier.height(6.dp))
-                OutlineButton("✨ Điền nhanh thông tin của Tôi cài sẵn trong Hồ sơ") {
-                    val p = vm.profile
-                    if (p.ownerName.isNotBlank()) fullName = p.ownerName
-                    if (p.birthYear != null) birthYear = p.birthYear.toString()
-                    if (p.phone.isNotBlank()) phone = p.phone
-                    if (p.address.isNotBlank()) residence = p.address
+            BasicInfoCard(
+                state = state,
+                branchSuggestions = branchSuggestions,
+                parentSpouses = parentSpouses,
+                showSpouseOrder = showSpouseOrder,
+                onPickAvatar = { imagePicker.launch("image/*") },
+                onFillProfile = {
+                    state.fillFromProfile(vm.profile)
                     vm.showToast("Đã điền thông tin từ Hồ sơ Gia chủ.")
-                }
-                Spacer(Modifier.height(8.dp))
-                FieldLabel("Giới tính")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PillChip("Nam", gender == "nam") { gender = "nam" }
-                    PillChip("Nữ", gender == "nu") { gender = "nu" }
-                }
-                Spacer(Modifier.height(8.dp))
-                FieldLabel("Chi / Nhánh")
-                OutlinedTextField(value = branchName, onValueChange = { branchName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    branchSuggestions.forEach { b -> PillChip(b, branchName == b) { branchName = b } }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Thứ bậc Anh/Chị/Em")
-                        OutlinedTextField(
-                            value = birthOrder,
-                            onValueChange = { birthOrder = it.filter { c -> c.isDigit() }.take(2) },
-                            placeholder = { Text("1 = Con trưởng") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true
-                        )
-                    }
-                    if (spouseOfId != null || existing?.spouseOfId != null) {
-                        Column(Modifier.weight(1f)) {
-                            FieldLabel("Thứ bậc Vợ (1=Bà Cả...)")
-                            OutlinedTextField(
-                                value = spouseOrder,
-                                onValueChange = { spouseOrder = it.filter { c -> c.isDigit() }.take(2) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true
-                            )
-                        }
-                    }
-                }
-                if (parentSpouses.size > 1) {
-                    Spacer(Modifier.height(8.dp))
-                    FieldLabel("Con của mẹ nào")
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        parentSpouses.forEach { sp ->
-                            PillChip(sp.fullName, motherId == sp.id) { motherId = sp.id }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                FieldLabel("Ảnh đại diện")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val avatarBitmap = remember(avatarDataUrl) { decodeAvatar(avatarDataUrl) }
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(LvColors.cream)
-                            .border(1.5.dp, LvColors.borderGold, RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (avatarBitmap != null) {
-                            Image(bitmap = avatarBitmap, contentDescription = "Ảnh đại diện xem trước", modifier = Modifier.size(64.dp))
-                        } else {
-                            Text("🖼️", fontSize = 22.sp)
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        OutlineButton("Chọn ảnh đại diện") { imagePicker.launch("image/*") }
-                        Spacer(Modifier.height(4.dp))
-                        if (avatarDataUrl.isNotBlank()) {
-                            OutlineButton("Gỡ ảnh", color = LvColors.red) { avatarDataUrl = "" }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                FieldLabel("Danh hiệu trong Tộc (nếu có)")
-                OutlinedTextField(
-                    value = roleBadge,
-                    onValueChange = { roleBadge = it },
-                    placeholder = { Text("VD: Trưởng Tộc, Trưởng Chi, Đích Tôn") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Spacer(Modifier.height(8.dp))
-                FieldLabel("Ngày / Tháng / Năm sinh")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(
-                        value = birthDay,
-                        onValueChange = { birthDay = it.filter { c -> c.isDigit() }.take(2) },
-                        label = { Text("Ngày") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = birthMonth,
-                        onValueChange = { birthMonth = it.filter { c -> c.isDigit() }.take(2) },
-                        label = { Text("Tháng") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = birthYear,
-                        onValueChange = { birthYear = it.filter { c -> c.isDigit() }.take(4) },
-                        label = { Text("Năm") },
-                        modifier = Modifier.weight(1.2f),
-                        singleLine = true
-                    )
-                }
-            }
+                },
+            )
             Spacer(Modifier.height(10.dp))
-
-            SectionCard {
-                Text("🪷 Thông Tin Thờ Tự & Ngày Giỗ Âm Lịch", fontFamily = SerifFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = LvColors.redDark)
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = isDeceased, onCheckedChange = { isDeceased = it })
-                    Text("Bậc Tiên Nhân (Đã khuất — đồng bộ Ngày Giỗ nếu biết)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LvColors.brown)
-                }
-                if (isDeceased) {
-                    OutlinedTextField(value = huyName, onValueChange = { huyName = it }, label = { Text("Tên Húy (khấn giỗ)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = thuyName, onValueChange = { thuyName = it }, label = { Text("Tên Thụy / Hiệu / Pháp danh") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedTextField(
-                            value = lunarDeathDay,
-                            onValueChange = { lunarDeathDay = it.filter { c -> c.isDigit() }.take(2) },
-                            label = { Text("Ngày Giỗ (ÂL 1–30)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
-                        OutlinedTextField(
-                            value = lunarDeathMonth,
-                            onValueChange = { lunarDeathMonth = it.filter { c -> c.isDigit() }.take(2) },
-                            label = { Text("Tháng Giỗ (ÂL 1–12)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = deathYear, onValueChange = { deathYear = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Năm mất") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = graveLocation, onValueChange = { graveLocation = it }, label = { Text("Vị trí phần mộ / Khu nghĩa trang") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = autoSync, onCheckedChange = { autoSync = it })
-                        Text("Tự động đưa Ngày Giỗ này sang tab \"Sổ Giỗ & Lễ Chạp\"", fontSize = 11.sp, color = LvColors.text)
-                    }
-                    if (lunarDeathDay.isBlank() || lunarDeathMonth.isBlank()) {
-                        Text("Chưa rõ ngày/tháng mất: Chỉ lưu trên Cây Gia Phả & Tranh Phả Đồ, không tạo lịch nhắc giỗ lẻ bên Sổ Giỗ.", fontSize = 10.sp, color = LvColors.textSoft)
-                    }
-                } else {
-                    Text("💼 Thông Tin Liên Lạc & Kết Nối Thân Tộc", fontFamily = SerifFont, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = LvColors.redDark)
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Số điện thoại") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = zaloPhone, onValueChange = { zaloPhone = it }, label = { Text("Số Zalo (nếu khác SĐT)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = residence, onValueChange = { residence = it }, label = { Text("Nơi sinh sống / công tác") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(value = socialUrl, onValueChange = { socialUrl = it }, label = { Text("Liên kết MXH (Facebook...)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                }
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Ghi chú") }, modifier = Modifier.fillMaxWidth())
-            }
+            WorshipAndContactCard(state)
             Spacer(Modifier.height(10.dp))
-
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 PrimaryButton(
                     text = if (existing == null) "💾 Lưu Vào Cây Gia Phả" else "💾 Lưu Cập Nhật",
                     modifier = Modifier.weight(1f)
-                ) {
-                    val cleanName = GiaPhaHelpers.normalizeName(fullName)
-                    if (cleanName.isEmpty()) {
-                        vm.showToast("Vui lòng nhập Họ và tên thành viên.")
-                        return@PrimaryButton
-                    }
-                    val d = parseBoundedInt(birthDay, 1..31)
-                    val m = parseBoundedInt(birthMonth, 1..12)
-                    val y = parseBoundedInt(birthYear, 1000..2200)
-                    val deceased = isDeceased
-                    val dd = if (deceased) parseBoundedInt(lunarDeathDay, 1..30) else null
-                    val dm = if (deceased) parseBoundedInt(lunarDeathMonth, 1..12) else null
-                    val draft = Member(
-                        id = existing?.id ?: "gp-${System.currentTimeMillis()}-${(1000..9999).random()}",
-                        fullName = cleanName,
-                        gender = gender,
-                        generation = generation,
-                        branchName = branchName.trim().ifEmpty { "Chi Nhất" },
-                        birthOrder = parsePositiveOrder(birthOrder),
-                        roleBadge = roleBadge.trim().ifEmpty { null },
-                        parentId = if (existing != null) existing.parentId else parentId,
-                        motherId = motherId.ifBlank { null },
-                        spouseOfId = if (existing != null) existing.spouseOfId else spouseOfId,
-                        spouseOrder = resolveSpouseOrder(existing, spouseOfId, spouseOrder, tree.members),
-                        birthDay = d,
-                        birthMonth = m,
-                        birthYear = y,
-                        isDeceased = deceased,
-                        deathYear = if (deceased) deathYear.toIntOrNull() else null,
-                        huyName = if (deceased) huyName.trim().ifEmpty { null } else null,
-                        thuyName = if (deceased) thuyName.trim().ifEmpty { null } else null,
-                        lunarDeathDay = dd,
-                        lunarDeathMonth = dm,
-                        graveLocation = if (deceased) graveLocation.trim().ifEmpty { null } else null,
-                        autoSyncSoGio = deceased && dd != null && dm != null && autoSync,
-                        phone = if (!deceased) phone.trim().ifEmpty { null } else null,
-                        zaloPhone = if (!deceased) zaloPhone.trim().ifEmpty { null } else null,
-                        socialUrl = if (!deceased) socialUrl.trim().ifEmpty { null } else null,
-                        residence = if (!deceased) residence.trim().ifEmpty { null } else null,
-                        note = note.trim().ifEmpty { null },
-                        avatarDataUrl = avatarDataUrl.ifBlank { null },
-                    )
-                    if (existing != null) {
-                        vm.updateMember(existing.id) { old -> mergeMemberUpdate(old, draft) }
-                        vm.showToast("Đã cập nhật thông tin thành viên.")
-                    } else {
-                        vm.addMember(draft)
-                        vm.showToast("Đã thêm \"$cleanName\" vào Cây Gia Phả.")
-                    }
-                    onBack()
-                }
+                ) { save() }
                 OutlineButton("Hủy", modifier = Modifier.weight(1f)) { onBack() }
             }
             Spacer(Modifier.height(20.dp))
         }
+    }
+}
+
+@Composable
+private fun BasicInfoCard(
+    state: MemberFormState,
+    branchSuggestions: List<String>,
+    parentSpouses: List<Member>,
+    showSpouseOrder: Boolean,
+    onPickAvatar: () -> Unit,
+    onFillProfile: () -> Unit,
+) {
+    SectionCard {
+        Text("👤 Thông tin cơ bản", fontFamily = SerifFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = LvColors.redDark)
+        Spacer(Modifier.height(8.dp))
+        FieldLabel("Họ và tên thường gọi *")
+        OutlinedTextField(
+            value = state.fullName,
+            onValueChange = { state.fullName = it },
+            placeholder = { Text("VD: Nguyễn Văn Bình") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Spacer(Modifier.height(6.dp))
+        OutlineButton("✨ Điền nhanh thông tin của Tôi cài sẵn trong Hồ sơ") { onFillProfile() }
+        Spacer(Modifier.height(8.dp))
+        FieldLabel("Giới tính")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PillChip("Nam", state.gender == "nam") { state.gender = "nam" }
+            PillChip("Nữ", state.gender == "nu") { state.gender = "nu" }
+        }
+        Spacer(Modifier.height(8.dp))
+        FieldLabel("Chi / Nhánh")
+        OutlinedTextField(value = state.branchName, onValueChange = { state.branchName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            branchSuggestions.forEach { b -> PillChip(b, state.branchName == b) { state.branchName = b } }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                FieldLabel("Thứ bậc Anh/Chị/Em")
+                OutlinedTextField(
+                    value = state.birthOrder,
+                    onValueChange = { state.birthOrder = it.filter { c -> c.isDigit() }.take(2) },
+                    placeholder = { Text("1 = Con trưởng") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+            if (showSpouseOrder) {
+                Column(Modifier.weight(1f)) {
+                    FieldLabel("Thứ bậc Vợ (1=Bà Cả...)")
+                    OutlinedTextField(
+                        value = state.spouseOrder,
+                        onValueChange = { state.spouseOrder = it.filter { c -> c.isDigit() }.take(2) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+            }
+        }
+        if (parentSpouses.size > 1) {
+            Spacer(Modifier.height(8.dp))
+            FieldLabel("Con của mẹ nào")
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                parentSpouses.forEach { sp ->
+                    PillChip(sp.fullName, state.motherId == sp.id) { state.motherId = sp.id }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        FieldLabel("Ảnh đại diện")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val avatarBitmap = remember(state.avatarDataUrl) { decodeAvatar(state.avatarDataUrl) }
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(LvColors.cream)
+                    .border(1.5.dp, LvColors.borderGold, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (avatarBitmap != null) {
+                    Image(bitmap = avatarBitmap, contentDescription = "Ảnh đại diện xem trước", modifier = Modifier.size(64.dp))
+                } else {
+                    Text("🖼️", fontSize = 22.sp)
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            Column {
+                OutlineButton("Chọn ảnh đại diện") { onPickAvatar() }
+                Spacer(Modifier.height(4.dp))
+                if (state.avatarDataUrl.isNotBlank()) {
+                    OutlineButton("Gỡ ảnh", color = LvColors.red) { state.avatarDataUrl = "" }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        FieldLabel("Danh hiệu trong Tộc (nếu có)")
+        OutlinedTextField(
+            value = state.roleBadge,
+            onValueChange = { state.roleBadge = it },
+            placeholder = { Text("VD: Trưởng Tộc, Trưởng Chi, Đích Tôn") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Spacer(Modifier.height(8.dp))
+        FieldLabel("Ngày / Tháng / Năm sinh")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = state.birthDay,
+                onValueChange = { state.birthDay = it.filter { c -> c.isDigit() }.take(2) },
+                label = { Text("Ngày") },
+                modifier = Modifier.weight(1f),
+                singleLine = true
+            )
+            OutlinedTextField(
+                value = state.birthMonth,
+                onValueChange = { state.birthMonth = it.filter { c -> c.isDigit() }.take(2) },
+                label = { Text("Tháng") },
+                modifier = Modifier.weight(1f),
+                singleLine = true
+            )
+            OutlinedTextField(
+                value = state.birthYear,
+                onValueChange = { state.birthYear = it.filter { c -> c.isDigit() }.take(4) },
+                label = { Text("Năm") },
+                modifier = Modifier.weight(1.2f),
+                singleLine = true
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorshipAndContactCard(state: MemberFormState) {
+    SectionCard {
+        Text("🪷 Thông Tin Thờ Tự & Ngày Giỗ Âm Lịch", fontFamily = SerifFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = LvColors.redDark)
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = state.isDeceased, onCheckedChange = { state.isDeceased = it })
+            Text("Bậc Tiên Nhân (Đã khuất — đồng bộ Ngày Giỗ nếu biết)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LvColors.brown)
+        }
+        if (state.isDeceased) {
+            OutlinedTextField(value = state.huyName, onValueChange = { state.huyName = it }, label = { Text("Tên Húy (khấn giỗ)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.thuyName, onValueChange = { state.thuyName = it }, label = { Text("Tên Thụy / Hiệu / Pháp danh") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(
+                    value = state.lunarDeathDay,
+                    onValueChange = { state.lunarDeathDay = it.filter { c -> c.isDigit() }.take(2) },
+                    label = { Text("Ngày Giỗ (ÂL 1–30)") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = state.lunarDeathMonth,
+                    onValueChange = { state.lunarDeathMonth = it.filter { c -> c.isDigit() }.take(2) },
+                    label = { Text("Tháng Giỗ (ÂL 1–12)") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.deathYear, onValueChange = { state.deathYear = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Năm mất") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.graveLocation, onValueChange = { state.graveLocation = it }, label = { Text("Vị trí phần mộ / Khu nghĩa trang") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = state.autoSync, onCheckedChange = { state.autoSync = it })
+                Text("Tự động đưa Ngày Giỗ này sang tab \"Sổ Giỗ & Lễ Chạp\"", fontSize = 11.sp, color = LvColors.text)
+            }
+            if (state.lunarDeathDay.isBlank() || state.lunarDeathMonth.isBlank()) {
+                Text("Chưa rõ ngày/tháng mất: Chỉ lưu trên Cây Gia Phả & Tranh Phả Đồ, không tạo lịch nhắc giỗ lẻ bên Sổ Giỗ.", fontSize = 10.sp, color = LvColors.textSoft)
+            }
+        } else {
+            Text("💼 Thông Tin Liên Lạc & Kết Nối Thân Tộc", fontFamily = SerifFont, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = LvColors.redDark)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.phone, onValueChange = { state.phone = it }, label = { Text("Số điện thoại") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.zaloPhone, onValueChange = { state.zaloPhone = it }, label = { Text("Số Zalo (nếu khác SĐT)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.residence, onValueChange = { state.residence = it }, label = { Text("Nơi sinh sống / công tác") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(value = state.socialUrl, onValueChange = { state.socialUrl = it }, label = { Text("Liên kết MXH (Facebook...)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        }
+        Spacer(Modifier.height(6.dp))
+        OutlinedTextField(value = state.note, onValueChange = { state.note = it }, label = { Text("Ghi chú") }, modifier = Modifier.fillMaxWidth())
     }
 }
 

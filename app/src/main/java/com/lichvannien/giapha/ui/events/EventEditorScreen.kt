@@ -1,7 +1,5 @@
 package com.lichvannien.giapha.ui.events
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -71,22 +68,7 @@ fun EventEditorScreen(
     val existing = remember(eventId, events) { eventId?.let { id -> events.firstOrNull { it.id == id } } }
 
     if (eventId != null && existing == null) {
-        Scaffold(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            topBar = { LichTopBar("Sự kiện", onBack = onBack) },
-        ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                if (loaded) {
-                    Text(
-                        text = "Không tìm thấy sự kiện này.",
-                        modifier = Modifier.padding(24.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    LoadingState(label = "Đang tải sự kiện…")
-                }
-            }
-        }
+        MissingEventScaffold(loaded = loaded, onBack = onBack)
         return
     }
 
@@ -153,8 +135,8 @@ fun EventEditorScreen(
             errorMessage = "Số ngày nhắc phải từ 0 đến 365."
             return
         }
-        val saved = if (calendarType == CalendarType.SOLAR) {
-            Event(
+        val saved = when (calendarType) {
+            CalendarType.SOLAR -> Event(
                 id = existing?.id.orEmpty(),
                 title = cleanTitle,
                 note = note.trim(),
@@ -167,31 +149,32 @@ fun EventEditorScreen(
                 reminderMinute = reminderMinute,
                 enabled = enabled,
             )
-        } else {
-            val d = lunarDay.toIntOrNull()
-            val m = lunarMonth.toIntOrNull()
-            val y = lunarYear.toIntOrNull()
-            if (d == null || m == null || y == null) {
-                errorMessage = "Nhập đầy đủ ngày, tháng, năm âm lịch."
-                return
+            CalendarType.LUNAR -> {
+                val d = lunarDay.toIntOrNull()
+                val m = lunarMonth.toIntOrNull()
+                val y = lunarYear.toIntOrNull()
+                if (d == null || m == null || y == null) {
+                    errorMessage = "Nhập đầy đủ ngày, tháng, năm âm lịch."
+                    return
+                }
+                if (!LunarCalendar.isValidLunarDate(d, m, y)) {
+                    errorMessage = "Ngày âm lịch không hợp lệ. Kiểm tra lại ngày/tháng/năm."
+                    return
+                }
+                Event(
+                    id = existing?.id.orEmpty(),
+                    title = cleanTitle,
+                    note = note.trim(),
+                    kind = kind,
+                    calendarType = CalendarType.LUNAR,
+                    lunarDate = LunarDate(y, m, d),
+                    repeatRule = repeatRule,
+                    leadDays = lead,
+                    reminderHour = reminderHour,
+                    reminderMinute = reminderMinute,
+                    enabled = enabled,
+                )
             }
-            if (!LunarCalendar.isValidLunarDate(d, m, y)) {
-                errorMessage = "Ngày âm lịch không hợp lệ. Kiểm tra lại ngày/tháng/năm."
-                return
-            }
-            Event(
-                id = existing?.id.orEmpty(),
-                title = cleanTitle,
-                note = note.trim(),
-                kind = kind,
-                calendarType = CalendarType.LUNAR,
-                lunarDate = LunarDate(y, m, d),
-                repeatRule = repeatRule,
-                leadDays = lead,
-                reminderHour = reminderHour,
-                reminderMinute = reminderMinute,
-                enabled = enabled,
-            )
         }
         viewModel.save(saved, onBack)
     }
@@ -214,37 +197,12 @@ fun EventEditorScreen(
             )
         },
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 8.dp,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .imePadding()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                ) {
-                    FormError(errorMessage)
-                    if (!errorMessage.isNullOrBlank()) Spacer(Modifier.height(6.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = onBack,
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text("Hủy")
-                        }
-                        Button(
-                            onClick = { submit() },
-                            modifier = Modifier.weight(2f),
-                        ) {
-                            Text(if (existing == null) "Lưu sự kiện" else "Lưu thay đổi")
-                        }
-                    }
-                }
-            }
+            EventEditorBottomBar(
+                errorMessage = errorMessage,
+                saveLabel = if (existing == null) "Lưu sự kiện" else "Lưu thay đổi",
+                onCancel = onBack,
+                onSave = { submit() },
+            )
         },
     ) { padding ->
         LazyColumn(
@@ -253,172 +211,45 @@ fun EventEditorScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
-                SectionCard {
-                    Text("Sự kiện", style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(10.dp))
-                    FormLabel("Tên sự kiện")
-                    HeritageTextField(
-                        value = title,
-                        onValueChange = { title = it; errorMessage = null },
-                        placeholder = "Ví dụ: Giỗ bà nội",
-                        isError = errorMessage?.contains("tên") == true,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    FormLabel("Loại sự kiện")
-                    ChoiceChipRow(
-                        options = EventKind.entries.toList(),
-                        selected = kind,
-                        label = { it.label },
-                        onSelect = { kind = it },
-                    )
-                }
+                EventDetailsSection(
+                    title = title,
+                    onTitleChange = { title = it; errorMessage = null },
+                    titleError = errorMessage?.contains("tên") == true,
+                    kind = kind,
+                    onKindChange = { kind = it },
+                )
             }
-
             item {
-                SectionCard {
-                    Text("Thời gian", style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(10.dp))
-                    FormLabel("Loại lịch")
-                    ChoiceChipRow(
-                        options = CalendarType.entries.toList(),
-                        selected = calendarType,
-                        label = { it.label },
-                        onSelect = ::switchCalendar,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    FormLabel("Ngày")
-                    if (calendarType == CalendarType.SOLAR) {
-                        DateField("Chọn ngày", solarDate) { solarEpochDay = it.toEpochDay() }
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            HeritageTextField(
-                                value = lunarDay,
-                                onValueChange = { lunarDay = it.filter(Char::isDigit); errorMessage = null },
-                                modifier = Modifier.weight(1f),
-                                placeholder = "Ngày",
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number,
-                                    imeAction = ImeAction.Next,
-                                ),
-                            )
-                            HeritageTextField(
-                                value = lunarMonth,
-                                onValueChange = { lunarMonth = it.filter(Char::isDigit); errorMessage = null },
-                                modifier = Modifier.weight(1f),
-                                placeholder = "Tháng",
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number,
-                                    imeAction = ImeAction.Next,
-                                ),
-                            )
-                            HeritageTextField(
-                                value = lunarYear,
-                                onValueChange = { lunarYear = it.filter(Char::isDigit); errorMessage = null },
-                                modifier = Modifier.weight(1.25f),
-                                placeholder = "Năm",
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number,
-                                    imeAction = ImeAction.Done,
-                                ),
-                            )
-                        }
-                        if (lunarPreview != null) {
-                            Text(
-                                text = "Dương lịch: ${CalendarFormat.solar(lunarPreview)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 6.dp),
-                            )
-                        } else {
-                            Text(
-                                text = "Chưa xác định được ngày dương lịch.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(top = 6.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    FormLabel("Lặp lại")
-                    ChoiceChipRow(
-                        options = listOf(RepeatRule.ANNUAL, RepeatRule.NONE),
-                        selected = repeatRule,
-                        label = { it.label },
-                        onSelect = { repeatRule = it },
-                    )
-                }
+                EventTimeSection(
+                    calendarType = calendarType,
+                    onCalendarType = ::switchCalendar,
+                    solarDate = solarDate,
+                    onSolarDate = { solarEpochDay = it.toEpochDay() },
+                    lunarDay = lunarDay,
+                    onLunarDay = { lunarDay = it.filter(Char::isDigit); errorMessage = null },
+                    lunarMonth = lunarMonth,
+                    onLunarMonth = { lunarMonth = it.filter(Char::isDigit); errorMessage = null },
+                    lunarYear = lunarYear,
+                    onLunarYear = { lunarYear = it.filter(Char::isDigit); errorMessage = null },
+                    lunarPreview = lunarPreview,
+                    repeatRule = repeatRule,
+                    onRepeatRule = { repeatRule = it },
+                )
             }
-
             item {
-                SectionCard {
-                    Text("Nhắc nhở", style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(10.dp))
-                    FormLabel("Nhắc trước (ngày)")
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        HeritageTextField(
-                            value = leadDays,
-                            onValueChange = { leadDays = it.filter(Char::isDigit); errorMessage = null },
-                            modifier = Modifier.weight(1f),
-                            placeholder = "0",
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "ngày",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "0 = nhắc đúng ngày",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = "Tối đa 365 ngày",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    FormLabel("Giờ nhắc")
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TimeField(
-                            label = "",
-                            hour = reminderHour,
-                            minute = reminderMinute,
-                            modifier = Modifier.weight(1f),
-                        ) { hour, minute ->
-                            reminderHour = hour
-                            reminderMinute = minute
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = "Bật nhắc",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Switch(checked = enabled, onCheckedChange = { enabled = it })
-                    }
-                }
+                EventReminderSection(
+                    leadDays = leadDays,
+                    onLeadDays = { leadDays = it.filter(Char::isDigit); errorMessage = null },
+                    hour = reminderHour,
+                    minute = reminderMinute,
+                    onTime = { hour, minute -> reminderHour = hour; reminderMinute = minute },
+                    enabled = enabled,
+                    onEnabled = { enabled = it },
+                )
             }
-
             item {
-                SectionCard {
-                    Text("Ghi chú", style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(10.dp))
-                    HeritageTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        placeholder = "Địa điểm, người được nhắc, việc cần chuẩn bị…",
-                        singleLine = false,
-                        minLines = 3,
-                    )
-                }
+                EventNoteSection(note = note, onNote = { note = it })
             }
-
             if (existing != null) {
                 item {
                     TextButton(
@@ -442,22 +273,313 @@ fun EventEditorScreen(
     }
 
     if (showDelete && existing != null) {
-        AlertDialog(
-            onDismissRequest = { showDelete = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Xóa sự kiện?", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("Sự kiện \"${existing.title}\" và nhắc hẹn của nó sẽ bị xóa.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDelete = false
-                        viewModel.delete(existing.id, onBack)
-                    },
-                ) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+        DeleteEventDialog(
+            title = existing.title,
+            onConfirm = {
+                showDelete = false
+                viewModel.delete(existing.id, onBack)
             },
-            dismissButton = {
-                TextButton(onClick = { showDelete = false }) { Text("Giữ lại") }
-            },
+            onDismiss = { showDelete = false },
         )
     }
+}
+
+@Composable
+private fun MissingEventScaffold(loaded: Boolean, onBack: () -> Unit) {
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        topBar = { LichTopBar("Sự kiện", onBack = onBack) },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (loaded) {
+                Text(
+                    text = "Không tìm thấy sự kiện này.",
+                    modifier = Modifier.padding(24.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                LoadingState(label = "Đang tải sự kiện…")
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventEditorBottomBar(
+    errorMessage: String?,
+    saveLabel: String,
+    onCancel: () -> Unit,
+    onSave: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            FormError(errorMessage)
+            if (!errorMessage.isNullOrBlank()) Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Hủy")
+                }
+                Button(
+                    onClick = onSave,
+                    modifier = Modifier.weight(2f),
+                ) {
+                    Text(saveLabel)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventDetailsSection(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    titleError: Boolean,
+    kind: EventKind,
+    onKindChange: (EventKind) -> Unit,
+) {
+    SectionCard {
+        Text("Sự kiện", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(10.dp))
+        FormLabel("Tên sự kiện")
+        HeritageTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            placeholder = "Ví dụ: Giỗ bà nội",
+            isError = titleError,
+        )
+        Spacer(Modifier.height(12.dp))
+        FormLabel("Loại sự kiện")
+        ChoiceChipRow(
+            options = EventKind.entries.toList(),
+            selected = kind,
+            label = { it.label },
+            onSelect = onKindChange,
+        )
+    }
+}
+
+@Composable
+private fun EventTimeSection(
+    calendarType: CalendarType,
+    onCalendarType: (CalendarType) -> Unit,
+    solarDate: LocalDate,
+    onSolarDate: (LocalDate) -> Unit,
+    lunarDay: String,
+    onLunarDay: (String) -> Unit,
+    lunarMonth: String,
+    onLunarMonth: (String) -> Unit,
+    lunarYear: String,
+    onLunarYear: (String) -> Unit,
+    lunarPreview: LocalDate?,
+    repeatRule: RepeatRule,
+    onRepeatRule: (RepeatRule) -> Unit,
+) {
+    SectionCard {
+        Text("Thời gian", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(10.dp))
+        FormLabel("Loại lịch")
+        ChoiceChipRow(
+            options = CalendarType.entries.toList(),
+            selected = calendarType,
+            label = { it.label },
+            onSelect = onCalendarType,
+        )
+        Spacer(Modifier.height(12.dp))
+        FormLabel("Ngày")
+        if (calendarType == CalendarType.SOLAR) {
+            DateField("Chọn ngày", solarDate, onChange = onSolarDate)
+        } else {
+            LunarDateInputs(
+                lunarDay = lunarDay,
+                onLunarDay = onLunarDay,
+                lunarMonth = lunarMonth,
+                onLunarMonth = onLunarMonth,
+                lunarYear = lunarYear,
+                onLunarYear = onLunarYear,
+            )
+            LunarSolarPreview(lunarPreview)
+        }
+        Spacer(Modifier.height(12.dp))
+        FormLabel("Lặp lại")
+        ChoiceChipRow(
+            options = listOf(RepeatRule.ANNUAL, RepeatRule.NONE),
+            selected = repeatRule,
+            label = { it.label },
+            onSelect = onRepeatRule,
+        )
+    }
+}
+
+@Composable
+private fun LunarDateInputs(
+    lunarDay: String,
+    onLunarDay: (String) -> Unit,
+    lunarMonth: String,
+    onLunarMonth: (String) -> Unit,
+    lunarYear: String,
+    onLunarYear: (String) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HeritageTextField(
+            value = lunarDay,
+            onValueChange = onLunarDay,
+            modifier = Modifier.weight(1f),
+            placeholder = "Ngày",
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next,
+            ),
+        )
+        HeritageTextField(
+            value = lunarMonth,
+            onValueChange = onLunarMonth,
+            modifier = Modifier.weight(1f),
+            placeholder = "Tháng",
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next,
+            ),
+        )
+        HeritageTextField(
+            value = lunarYear,
+            onValueChange = onLunarYear,
+            modifier = Modifier.weight(1.25f),
+            placeholder = "Năm",
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun LunarSolarPreview(lunarPreview: LocalDate?) {
+    if (lunarPreview != null) {
+        Text(
+            text = "Dương lịch: ${CalendarFormat.solar(lunarPreview)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    } else {
+        Text(
+            text = "Chưa xác định được ngày dương lịch.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun EventReminderSection(
+    leadDays: String,
+    onLeadDays: (String) -> Unit,
+    hour: Int,
+    minute: Int,
+    onTime: (Int, Int) -> Unit,
+    enabled: Boolean,
+    onEnabled: (Boolean) -> Unit,
+) {
+    SectionCard {
+        Text("Nhắc nhở", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(10.dp))
+        FormLabel("Nhắc trước (ngày)")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HeritageTextField(
+                value = leadDays,
+                onValueChange = onLeadDays,
+                modifier = Modifier.weight(1f),
+                placeholder = "0",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "ngày",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = "0 = nhắc đúng ngày",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "Tối đa 365 ngày",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        FormLabel("Giờ nhắc")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TimeField(
+                label = "",
+                hour = hour,
+                minute = minute,
+                modifier = Modifier.weight(1f),
+            ) { h, m -> onTime(h, m) }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "Bật nhắc",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Switch(checked = enabled, onCheckedChange = onEnabled)
+        }
+    }
+}
+
+@Composable
+private fun EventNoteSection(note: String, onNote: (String) -> Unit) {
+    SectionCard {
+        Text("Ghi chú", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(10.dp))
+        HeritageTextField(
+            value = note,
+            onValueChange = onNote,
+            placeholder = "Địa điểm, người được nhắc, việc cần chuẩn bị…",
+            singleLine = false,
+            minLines = 3,
+        )
+    }
+}
+
+@Composable
+private fun DeleteEventDialog(
+    title: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text("Xóa sự kiện?", style = MaterialTheme.typography.headlineSmall) },
+        text = { Text("Sự kiện \"$title\" và nhắc hẹn của nó sẽ bị xóa.") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Giữ lại") }
+        },
+    )
 }

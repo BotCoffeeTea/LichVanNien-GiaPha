@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lichvannien.giapha.AppViewModel
 import com.lichvannien.giapha.data.BranchDelegate
+import com.lichvannien.giapha.data.FamilyTree
 import com.lichvannien.giapha.data.GiaPhaHelpers
 import com.lichvannien.giapha.data.Member
 import com.lichvannien.giapha.ui.EmptyState
@@ -168,106 +169,51 @@ fun GiaPhaTab(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PillChip("Nội Tộc (${store.noiToc.members.size})", store.activeClan == "noi-toc") { vm.switchClan("noi-toc") }
-                PillChip("Ngoại Tộc (${store.ngoaiToc.members.size})", store.activeClan == "ngoai-toc") { vm.switchClan("ngoai-toc") }
-                OutlineButton("✏️ Đổi tên Họ") { showClanMeta = true }
-            }
+            ClanSwitchRow(
+                activeClan = store.activeClan,
+                noiCount = store.noiToc.members.size,
+                ngoaiCount = store.ngoaiToc.members.size,
+                onSwitchClan = { vm.switchClan(it) },
+                onRename = { showClanMeta = true },
+            )
         }
 
         item {
-            SectionCard(background = LvColors.creamLight) {
-                Text("🏮 ${tree.clanTitle}", fontFamily = SerifFont, fontWeight = FontWeight.Black, fontSize = 17.sp, color = LvColors.redDark)
-                if (tree.ancestralHallLocation.isNotBlank()) {
-                    Text("Từ đường: ${tree.ancestralHallLocation}", fontSize = 11.sp, color = LvColors.textSoft)
-                }
-                if (tree.patriarchName.isNotBlank()) {
-                    Text("Người quản sổ / Trưởng tộc: ${tree.patriarchName}", fontSize = 11.sp, color = LvColors.textSoft)
-                }
-                Spacer(Modifier.height(4.dp))
-                Text("💾 Lưu trên máy • Ngoại tuyến • ${members.size} thành viên ($livingCount hiện tiền, $deceasedCount tiên nhân)", fontSize = 11.sp, color = LvColors.greenDark, fontWeight = FontWeight.Bold)
-                if (tree.isSampleDemo) {
-                    Spacer(Modifier.height(6.dp))
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(LvColors.cream)
-                            .border(1.dp, LvColors.amber, RoundedCornerShape(9.dp))
-                            .padding(8.dp)
-                    ) {
-                        Text("Đang hiển thị Cây Mẫu 4 Đời (3 Chi) xếp chuẩn tôn ti trưởng thứ.", fontSize = 11.sp, color = LvColors.brownDark, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(5.dp))
-                        OutlineButton("Xóa Cây Mẫu & Lập ${if (store.activeClan == "noi-toc") "Nội Tộc" else "Ngoại Tộc"}") {
-                            vm.clearTree(if (store.activeClan == "noi-toc") "Gia Phả Nội Tộc" else "Gia Phả Ngoại Tộc")
-                        }
-                    }
-                } else if (members.isEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    OutlineButton("🌳 Nạp Cây Gia Phả Mẫu 4 Đời") { vm.resetToSampleTree() }
-                }
-            }
+            ClanHeaderCard(
+                tree = tree,
+                livingCount = livingCount,
+                deceasedCount = deceasedCount,
+                noiToc = store.activeClan == "noi-toc",
+                onClearTree = {
+                    vm.clearTree(if (store.activeClan == "noi-toc") "Gia Phả Nội Tộc" else "Gia Phả Ngoại Tộc")
+                },
+                onResetSample = { vm.resetToSampleTree() },
+            )
         }
 
         item {
-            SectionCard {
-                Text("🧭 Xem xưng hô theo vai của:", fontSize = 11.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    PillChip("Chưa chọn", viewer == null) { vm.setViewerMember(null) }
-                    members.filter { !it.isDeceased }.take(12).forEach { m ->
-                        PillChip(m.fullName, viewer?.id == m.id) { vm.setViewerMember(m.id) }
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("bac", "trung", "nam").forEach { key ->
-                        PillChip(GiaPhaHelpers.regionShortLabels[key] ?: key, region == key) { vm.setRegion(key) }
-                    }
-                }
-                Text(
-                    if (viewer != null) "Đang xem xưng hô từ góc nhìn của \"${viewer.fullName}\" (${GiaPhaHelpers.regionLabels[region]})."
-                    else "Chọn một thành viên hiện tiền để xem cách gọi chuẩn theo 3 miền Bắc – Trung – Nam.",
-                    fontSize = 10.sp, color = LvColors.textSoft
-                )
-            }
+            ViewerRegionCard(
+                viewer = viewer,
+                members = members,
+                region = region,
+                onSelectViewer = { vm.setViewerMember(it) },
+                onSelectRegion = { vm.setRegion(it) },
+            )
         }
 
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
-                RedButton("＋ Thêm Thành Viên", modifier = Modifier.weight(1.2f)) {
-                    onOpenMemberForm(null, null, null, false)
-                }
-                OutlineButton("Xuất Tranh", modifier = Modifier.weight(1f)) { onOpenTranh() }
-                OutlineButton("Tuỳ Chỉnh", modifier = Modifier.weight(1f)) { showCustomize = true }
-            }
+            GiaPhaActionRow(
+                onAddMember = { onOpenMemberForm(null, null, null, false) },
+                onOpenTranh = onOpenTranh,
+                onCustomize = { showCustomize = true },
+            )
         }
 
         item {
-            Column {
-                Text("Chế độ xem", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    listOf(
-                        "branch-tree" to "🌿 Cội Nhánh",
-                        "map-tree" to "🌳 Dạng Cây",
-                        "by-gen" to "📶 Theo Đời",
-                        "directory" to "📇 Danh Bạ"
-                    ).forEach { (mode, label) ->
-                        PillChip(label, vm.giaPhaViewMode == mode) { vm.updateGiaPhaViewMode(mode) }
-                    }
-                }
-            }
+            GiaPhaViewModeRow(
+                currentMode = vm.giaPhaViewMode,
+                onModeChange = { vm.updateGiaPhaViewMode(it) },
+            )
         }
 
         item {
@@ -281,81 +227,41 @@ fun GiaPhaTab(
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                PillChip("Tất cả (${members.size})", filterKind == "all") { filterKind = "all" }
-                PillChip("Hiện tiền ($livingCount)", filterKind == "living") { filterKind = "living" }
-                PillChip("Tiên nhân ($deceasedCount)", filterKind == "deceased") { filterKind = "deceased" }
-                PillChip("Mọi Chi (${branchNames.size})", branchFilter == "all") { branchFilter = "all" }
-                (listOf("Thủy Tổ") + branchNames).distinct().forEach { b ->
-                    PillChip(b, branchFilter == b) { branchFilter = b }
-                }
-            }
+            MemberKindBranchFilterRow(
+                members = members,
+                livingCount = livingCount,
+                deceasedCount = deceasedCount,
+                branchNames = branchNames,
+                filterKind = filterKind,
+                branchFilter = branchFilter,
+                onKindChange = { filterKind = it },
+                onBranchChange = { branchFilter = it },
+            )
         }
 
         item {
-            Column {
-                Text("Lọc theo đời (chọn một hoặc nhiều)", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    PillChip("Tất cả", selectedGenerations.isEmpty()) { selectedGenerations = emptySet() }
-                    (1..12).forEach { gen ->
-                        val selected = gen in selectedGenerations
-                        PillChip(GiaPhaHelpers.generationRoman(gen), selected) {
-                            selectedGenerations = if (selected) selectedGenerations - gen else selectedGenerations + gen
-                        }
-                    }
-                }
-            }
+            GenerationFilterRow(
+                selectedGenerations = selectedGenerations,
+                onChange = { selectedGenerations = it },
+            )
         }
 
         item {
-            Column {
-                Text("Lọc theo khoảng năm sinh (bỏ trống để bỏ qua)", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = birthFrom,
-                        onValueChange = { input -> birthFrom = input.filter { it.isDigit() }.take(4) },
-                        label = { Text("Từ năm sinh") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    OutlinedTextField(
-                        value = birthTo,
-                        onValueChange = { input -> birthTo = input.filter { it.isDigit() }.take(4) },
-                        label = { Text("Đến năm sinh") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                }
-            }
+            BirthYearFilterRow(
+                birthFrom = birthFrom,
+                birthTo = birthTo,
+                onBirthFromChange = { birthFrom = it },
+                onBirthToChange = { birthTo = it },
+            )
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    "Hiển thị ${filtered.size}/${members.size} thành viên",
-                    fontSize = 11.sp,
-                    color = LvColors.brownDark,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                if (hasActiveFilters) {
-                    OutlineButton("Xóa mọi bộ lọc") { clearAllFilters() }
-                }
-            }
+            FilterSummaryRow(
+                shownCount = filtered.size,
+                totalCount = members.size,
+                hasActiveFilters = hasActiveFilters,
+                onClear = { clearAllFilters() },
+            )
         }
 
         if (members.isEmpty()) {
@@ -393,23 +299,12 @@ fun GiaPhaTab(
                     val list = grouped[branch].orEmpty().sortedWith { a, b -> GiaPhaHelpers.compareMemberOrder(a, b) }
                     val collapsed = collapsedBranches[branch] == true
                     item(key = "branch-$branch") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(LvColors.cream)
-                                .border(1.dp, LvColors.borderGold, RoundedCornerShape(10.dp))
-                                .clickable { collapsedBranches[branch] = !collapsed }
-                                .padding(9.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                if (branch == "Thủy Tổ") "🏛️ $branch (${list.size})" else "🌿 $branch (${list.size})",
-                                fontFamily = SerifFont, fontWeight = FontWeight.Black, color = LvColors.redDark, fontSize = 13.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(if (collapsed) "Mở nhánh ▾" else "Thu gọn ▴", fontSize = 11.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
-                        }
+                        BranchHeaderRow(
+                            branch = branch,
+                            count = list.size,
+                            collapsed = collapsed,
+                            onToggle = { collapsedBranches[branch] = !collapsed },
+                        )
                     }
                     if (!collapsed) {
                         items(list, key = { it.id }) { member ->
@@ -433,16 +328,10 @@ fun GiaPhaTab(
         }
 
         item {
-            SectionCard {
-                Text("🤝 Chia sẻ & Phân quyền Chi (ngoại tuyến)", fontFamily = SerifFont, fontWeight = FontWeight.Bold, color = LvColors.redDark, fontSize = 14.sp)
-                Spacer(Modifier.height(4.dp))
-                Text("Cây Gia Phả lưu hoàn toàn trên máy. Dùng Sao lưu .JSON để gửi con cháu, hoặc xuất Excel .CSV để mở bằng bảng tính.", fontSize = 11.sp, color = LvColors.textSoft)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlineButton("🔑 Phân Quyền Đại Diện Chi", modifier = Modifier.weight(1f)) { showDelegate = true }
-                    OutlineButton("🌳 Xuất Tranh Phả Đồ", modifier = Modifier.weight(1f)) { onOpenTranh() }
-                }
-            }
+            GiaPhaShareCard(
+                onDelegate = { showDelegate = true },
+                onOpenTranh = onOpenTranh,
+            )
         }
     }
 
@@ -710,4 +599,282 @@ private fun DeleteMemberDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } }
     )
+}
+
+
+@Composable
+private fun ClanSwitchRow(
+    activeClan: String,
+    noiCount: Int,
+    ngoaiCount: Int,
+    onSwitchClan: (String) -> Unit,
+    onRename: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PillChip("Nội Tộc ($noiCount)", activeClan == "noi-toc") { onSwitchClan("noi-toc") }
+        PillChip("Ngoại Tộc ($ngoaiCount)", activeClan == "ngoai-toc") { onSwitchClan("ngoai-toc") }
+        OutlineButton("✏️ Đổi tên Họ") { onRename() }
+    }
+}
+
+@Composable
+private fun ClanHeaderCard(
+    tree: FamilyTree,
+    livingCount: Int,
+    deceasedCount: Int,
+    noiToc: Boolean,
+    onClearTree: () -> Unit,
+    onResetSample: () -> Unit,
+) {
+    SectionCard(background = LvColors.creamLight) {
+        Text("🏮 ${tree.clanTitle}", fontFamily = SerifFont, fontWeight = FontWeight.Black, fontSize = 17.sp, color = LvColors.redDark)
+        if (tree.ancestralHallLocation.isNotBlank()) {
+            Text("Từ đường: ${tree.ancestralHallLocation}", fontSize = 11.sp, color = LvColors.textSoft)
+        }
+        if (tree.patriarchName.isNotBlank()) {
+            Text("Người quản sổ / Trưởng tộc: ${tree.patriarchName}", fontSize = 11.sp, color = LvColors.textSoft)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text("💾 Lưu trên máy • Ngoại tuyến • ${tree.members.size} thành viên ($livingCount hiện tiền, $deceasedCount tiên nhân)", fontSize = 11.sp, color = LvColors.greenDark, fontWeight = FontWeight.Bold)
+        if (tree.isSampleDemo) {
+            Spacer(Modifier.height(6.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(LvColors.cream)
+                    .border(1.dp, LvColors.amber, RoundedCornerShape(9.dp))
+                    .padding(8.dp)
+            ) {
+                Text("Đang hiển thị Cây Mẫu 4 Đời (3 Chi) xếp chuẩn tôn ti trưởng thứ.", fontSize = 11.sp, color = LvColors.brownDark, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(5.dp))
+                OutlineButton("Xóa Cây Mẫu & Lập ${if (noiToc) "Nội Tộc" else "Ngoại Tộc"}") { onClearTree() }
+            }
+        } else if (tree.members.isEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            OutlineButton("🌳 Nạp Cây Gia Phả Mẫu 4 Đời") { onResetSample() }
+        }
+    }
+}
+
+@Composable
+private fun ViewerRegionCard(
+    viewer: Member?,
+    members: List<Member>,
+    region: String,
+    onSelectViewer: (String?) -> Unit,
+    onSelectRegion: (String) -> Unit,
+) {
+    SectionCard {
+        Text("🧭 Xem xưng hô theo vai của:", fontSize = 11.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PillChip("Chưa chọn", viewer == null) { onSelectViewer(null) }
+            members.filter { !it.isDeceased }.take(12).forEach { m ->
+                PillChip(m.fullName, viewer?.id == m.id) { onSelectViewer(m.id) }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("bac", "trung", "nam").forEach { key ->
+                PillChip(GiaPhaHelpers.regionShortLabels[key] ?: key, region == key) { onSelectRegion(key) }
+            }
+        }
+        Text(
+            if (viewer != null) "Đang xem xưng hô từ góc nhìn của \"${viewer.fullName}\" (${GiaPhaHelpers.regionLabels[region]})."
+            else "Chọn một thành viên hiện tiền để xem cách gọi chuẩn theo 3 miền Bắc – Trung – Nam.",
+            fontSize = 10.sp, color = LvColors.textSoft
+        )
+    }
+}
+
+@Composable
+private fun GiaPhaActionRow(
+    onAddMember: () -> Unit,
+    onOpenTranh: () -> Unit,
+    onCustomize: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+        RedButton("＋ Thêm Thành Viên", modifier = Modifier.weight(1.2f)) { onAddMember() }
+        OutlineButton("Xuất Tranh", modifier = Modifier.weight(1f)) { onOpenTranh() }
+        OutlineButton("Tuỳ Chỉnh", modifier = Modifier.weight(1f)) { onCustomize() }
+    }
+}
+
+@Composable
+private fun GiaPhaViewModeRow(
+    currentMode: String,
+    onModeChange: (String) -> Unit,
+) {
+    Column {
+        Text("Chế độ xem", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            listOf(
+                "branch-tree" to "🌿 Cội Nhánh",
+                "map-tree" to "🌳 Dạng Cây",
+                "by-gen" to "📶 Theo Đời",
+                "directory" to "📇 Danh Bạ"
+            ).forEach { (mode, label) ->
+                PillChip(label, currentMode == mode) { onModeChange(mode) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MemberKindBranchFilterRow(
+    members: List<Member>,
+    livingCount: Int,
+    deceasedCount: Int,
+    branchNames: List<String>,
+    filterKind: String,
+    branchFilter: String,
+    onKindChange: (String) -> Unit,
+    onBranchChange: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        PillChip("Tất cả (${members.size})", filterKind == "all") { onKindChange("all") }
+        PillChip("Hiện tiền ($livingCount)", filterKind == "living") { onKindChange("living") }
+        PillChip("Tiên nhân ($deceasedCount)", filterKind == "deceased") { onKindChange("deceased") }
+        PillChip("Mọi Chi (${branchNames.size})", branchFilter == "all") { onBranchChange("all") }
+        (listOf("Thủy Tổ") + branchNames).distinct().forEach { b ->
+            PillChip(b, branchFilter == b) { onBranchChange(b) }
+        }
+    }
+}
+
+@Composable
+private fun GenerationFilterRow(
+    selectedGenerations: Set<Int>,
+    onChange: (Set<Int>) -> Unit,
+) {
+    Column {
+        Text("Lọc theo đời (chọn một hoặc nhiều)", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            PillChip("Tất cả", selectedGenerations.isEmpty()) { onChange(emptySet()) }
+            (1..12).forEach { gen ->
+                val selected = gen in selectedGenerations
+                PillChip(GiaPhaHelpers.generationRoman(gen), selected) {
+                    onChange(if (selected) selectedGenerations - gen else selectedGenerations + gen)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BirthYearFilterRow(
+    birthFrom: String,
+    birthTo: String,
+    onBirthFromChange: (String) -> Unit,
+    onBirthToChange: (String) -> Unit,
+) {
+    Column {
+        Text("Lọc theo khoảng năm sinh (bỏ trống để bỏ qua)", fontSize = 10.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = birthFrom,
+                onValueChange = { input -> onBirthFromChange(input.filter { it.isDigit() }.take(4)) },
+                label = { Text("Từ năm sinh") },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+            OutlinedTextField(
+                value = birthTo,
+                onValueChange = { input -> onBirthToChange(input.filter { it.isDigit() }.take(4)) },
+                label = { Text("Đến năm sinh") },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+        }
+    }
+}
+
+@Composable
+private fun FilterSummaryRow(
+    shownCount: Int,
+    totalCount: Int,
+    hasActiveFilters: Boolean,
+    onClear: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            "Hiển thị $shownCount/$totalCount thành viên",
+            fontSize = 11.sp,
+            color = LvColors.brownDark,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f)
+        )
+        if (hasActiveFilters) {
+            OutlineButton("Xóa mọi bộ lọc") { onClear() }
+        }
+    }
+}
+
+@Composable
+private fun BranchHeaderRow(
+    branch: String,
+    count: Int,
+    collapsed: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(LvColors.cream)
+            .border(1.dp, LvColors.borderGold, RoundedCornerShape(10.dp))
+            .clickable { onToggle() }
+            .padding(9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            if (branch == "Thủy Tổ") "🏛️ $branch ($count)" else "🌿 $branch ($count)",
+            fontFamily = SerifFont, fontWeight = FontWeight.Black, color = LvColors.redDark, fontSize = 13.sp,
+            modifier = Modifier.weight(1f)
+        )
+        Text(if (collapsed) "Mở nhánh ▾" else "Thu gọn ▴", fontSize = 11.sp, color = LvColors.brown, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun GiaPhaShareCard(
+    onDelegate: () -> Unit,
+    onOpenTranh: () -> Unit,
+) {
+    SectionCard {
+        Text("🤝 Chia sẻ & Phân quyền Chi (ngoại tuyến)", fontFamily = SerifFont, fontWeight = FontWeight.Bold, color = LvColors.redDark, fontSize = 14.sp)
+        Spacer(Modifier.height(4.dp))
+        Text("Cây Gia Phả lưu hoàn toàn trên máy. Dùng Sao lưu .JSON để gửi con cháu, hoặc xuất Excel .CSV để mở bằng bảng tính.", fontSize = 11.sp, color = LvColors.textSoft)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlineButton("🔑 Phân Quyền Đại Diện Chi", modifier = Modifier.weight(1f)) { onDelegate() }
+            OutlineButton("🌳 Xuất Tranh Phả Đồ", modifier = Modifier.weight(1f)) { onOpenTranh() }
+        }
+    }
 }
