@@ -89,6 +89,9 @@ fun EventEditorScreen(
     var lunarYear by rememberSaveable(existing?.id) {
         mutableStateOf((existing?.lunarDate?.year ?: LunarCalendar.solarToLunar(startDate).year).toString())
     }
+    var lunarLeap by rememberSaveable(existing?.id) {
+        mutableStateOf(existing?.lunarDate?.isLeapMonth ?: false)
+    }
     var repeatRule by rememberSaveable(existing?.id) { mutableStateOf(existing?.repeatRule ?: RepeatRule.ANNUAL) }
     var leadDays by rememberSaveable(existing?.id) { mutableStateOf((existing?.leadDays ?: 0).toString()) }
     var reminderHour by rememberSaveable(existing?.id) { mutableStateOf(existing?.reminderHour ?: 8) }
@@ -98,12 +101,12 @@ fun EventEditorScreen(
     var showDelete by remember { mutableStateOf(false) }
 
     val solarDate = LocalDate.ofEpochDay(solarEpochDay)
-    val lunarPreview = remember(lunarDay, lunarMonth, lunarYear) {
+    val lunarPreview = remember(lunarDay, lunarMonth, lunarYear, lunarLeap) {
         val d = lunarDay.toIntOrNull()
         val m = lunarMonth.toIntOrNull()
         val y = lunarYear.toIntOrNull()
-        if (d != null && m != null && y != null && LunarCalendar.isValidLunarDate(d, m, y)) {
-            runCatching { LunarCalendar.lunarToSolar(LunarDate(y, m, d)) }.getOrNull()
+        if (d != null && m != null && y != null && LunarCalendar.isValidLunarDate(d, m, y, lunarLeap)) {
+            runCatching { LunarCalendar.lunarToSolar(LunarDate(y, m, d, lunarLeap)) }.getOrNull()
         } else {
             null
         }
@@ -116,6 +119,7 @@ fun EventEditorScreen(
             lunarDay = lunar.day.toString()
             lunarMonth = lunar.month.toString()
             lunarYear = lunar.year.toString()
+            lunarLeap = lunar.isLeapMonth
         } else {
             lunarPreview?.let { solarEpochDay = it.toEpochDay() }
         }
@@ -157,7 +161,7 @@ fun EventEditorScreen(
                     errorMessage = "Nhập đầy đủ ngày, tháng, năm âm lịch."
                     return
                 }
-                if (!LunarCalendar.isValidLunarDate(d, m, y)) {
+                if (!LunarCalendar.isValidLunarDate(d, m, y, lunarLeap)) {
                     errorMessage = "Ngày âm lịch không hợp lệ. Kiểm tra lại ngày/tháng/năm."
                     return
                 }
@@ -167,7 +171,7 @@ fun EventEditorScreen(
                     note = note.trim(),
                     kind = kind,
                     calendarType = CalendarType.LUNAR,
-                    lunarDate = LunarDate(y, m, d),
+                    lunarDate = LunarDate(y, m, d, lunarLeap),
                     repeatRule = repeatRule,
                     leadDays = lead,
                     reminderHour = reminderHour,
@@ -226,11 +230,12 @@ fun EventEditorScreen(
                     solarDate = solarDate,
                     onSolarDate = { solarEpochDay = it.toEpochDay() },
                     lunarDay = lunarDay,
-                    onLunarDay = { lunarDay = it.filter(Char::isDigit); errorMessage = null },
+                    onLunarDay = { lunarDay = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
                     lunarMonth = lunarMonth,
-                    onLunarMonth = { lunarMonth = it.filter(Char::isDigit); errorMessage = null },
+                    onLunarMonth = { lunarMonth = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
                     lunarYear = lunarYear,
-                    onLunarYear = { lunarYear = it.filter(Char::isDigit); errorMessage = null },
+                    onLunarYear = { lunarYear = it.filter(Char::isDigit); lunarLeap = false; errorMessage = null },
+                    lunarLeap = lunarLeap,
                     lunarPreview = lunarPreview,
                     repeatRule = repeatRule,
                     onRepeatRule = { repeatRule = it },
@@ -385,6 +390,7 @@ private fun EventTimeSection(
     onLunarMonth: (String) -> Unit,
     lunarYear: String,
     onLunarYear: (String) -> Unit,
+    lunarLeap: Boolean,
     lunarPreview: LocalDate?,
     repeatRule: RepeatRule,
     onRepeatRule: (RepeatRule) -> Unit,
@@ -412,6 +418,14 @@ private fun EventTimeSection(
                 lunarYear = lunarYear,
                 onLunarYear = onLunarYear,
             )
+            if (lunarLeap) {
+                Text(
+                    text = "Tháng nhuận",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             LunarSolarPreview(lunarPreview)
         }
         Spacer(Modifier.height(12.dp))
