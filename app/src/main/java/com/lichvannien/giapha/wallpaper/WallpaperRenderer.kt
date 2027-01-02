@@ -1,383 +1,622 @@
 package com.lichvannien.giapha.wallpaper
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
-import com.lichvannien.giapha.core.calendar.CalendarFormat
+import android.util.Base64
+import com.caverock.androidsvg.SVG
 import com.lichvannien.giapha.core.calendar.DayInfo
+import com.lichvannien.giapha.core.calendar.LunarCalendar
+import com.lichvannien.giapha.core.calendar.LunarDate
+import com.lichvannien.giapha.data.model.EventKind
+import com.lichvannien.giapha.data.model.WallpaperTemplate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.random.Random
 
-data class WallpaperEvent(val title: String, val date: LocalDate)
+data class WallpaperEvent(
+    val title: String,
+    val date: LocalDate,
+    val kind: EventKind = EventKind.PERSONAL,
+)
 
 /**
- * Lock-screen artwork renderer.
- *
- * Visual direction: warm Vietnamese heritage paper, navy/vermillion typography,
- * restrained gold details and a clear solar/lunar calendar panel. All displayed
- * calendar values are sourced from DayInfo; this class does not calculate dates.
+ * The wallpaper is a composition of repository-owned, static Vietnamese heritage artwork
+ * and date-dependent information. The operating system draws its own clock/status controls.
+ * Only the calendar/event text is rendered here, so daily refreshes never flatten or replace
+ * the paper texture, temple illustration, clouds, plum blossoms, lotus flowers or borders.
  */
 object WallpaperRenderer {
-    private const val PAPER = 0xFFF4E8C8.toInt()
-    private const val PAPER_HIGHLIGHT = 0xFFFFF8E6.toInt()
-    private const val INK = 0xFF172D46.toInt()
-    private const val RED = 0xFFB83A2D.toInt()
-    private const val GOLD = 0xFFC17C22.toInt()
-    private const val BROWN = 0xFF75543A.toInt()
-    private const val PALE_GOLD = 0xFFE9D8AF.toInt()
-    private const val WHITE = 0xFFFFF9E9.toInt()
+    private data class Palette(
+        val ink: Int,
+        val red: Int,
+        val muted: Int,
+        val cream: Int,
+    )
 
-    private val quotes = listOf(
-        "Mỗi ngày là một khởi đầu, an lành ở trong tâm.",
-        "Sống chậm lại để nghe rõ hơn tiếng lòng.",
-        "Gia đình là nơi ta luôn có thể trở về.",
-        "Biết ơn điều nhỏ bé, ngày thường cũng đủ đầy.",
-        "Tâm an thì ngày mới an.",
-        "Giữ gìn điều đã qua, trân trọng điều đang có.",
-        "Một lời hiếu kính, hơn ngàn lễ vật."
+    private fun palette(template: WallpaperTemplate): Palette = when (template) {
+        WallpaperTemplate.CUSTOM, WallpaperTemplate.GIAY_DO -> Palette(
+            ink = 0xFF102239.toInt(),
+            red = 0xFFA52624.toInt(),
+            muted = 0xFF76502F.toInt(),
+            cream = 0xFFF8F0DC.toInt(),
+        )
+        WallpaperTemplate.HOANG_GIA -> Palette(
+            ink = 0xFF102239.toInt(),
+            red = 0xFF8E211E.toInt(),
+            muted = 0xFF65451F.toInt(),
+            cream = 0xFFFFF0CF.toInt(),
+        )
+        WallpaperTemplate.DONG_SON -> Palette(
+            ink = 0xFF102239.toInt(),
+            red = 0xFFA52624.toInt(),
+            muted = 0xFF76502F.toInt(),
+            cream = 0xFFF8F0DC.toInt(),
+        )
+        WallpaperTemplate.TOI_GIAN -> Palette(
+            ink = 0xFF102239.toInt(),
+            red = 0xFFA52624.toInt(),
+            muted = 0xFF76502F.toInt(),
+            cream = 0xFFFFF8E6.toInt(),
+        )
+    }
+
+    private fun assetFor(template: WallpaperTemplate): String = when (template) {
+        WallpaperTemplate.CUSTOM -> error("Custom artwork is stored locally")
+        WallpaperTemplate.GIAY_DO -> "wallpapers/giay-do-template.webp.b64"
+        WallpaperTemplate.HOANG_GIA -> "wallpapers/royal.svg"
+        WallpaperTemplate.DONG_SON -> "wallpapers/dong-son.svg"
+        WallpaperTemplate.TOI_GIAN -> "wallpapers/minimal.svg"
+    }
+
+    /** Geometry of the printable panels, measured against each artwork template. */
+    private data class Layout(
+        val brandBaseline: Float,
+        val ornamentY: Float?,
+        val plaque: Boolean,
+        val plaqueCenterY: Float,
+        val headingsBaseline: Float,
+        val numbersBaseline: Float,
+        val numbersSize: Float,
+        val monthsBaseline: Float,
+        val hoursBaseline1: Float,
+        val hoursBaseline2: Float,
+        val navyCenterY: Float,
+        val leftPanelCenterX: Float,
+        val rightPanelCenterX: Float,
+        val leftColumnX: Float,
+        val rightColumnX: Float,
+        val iconLeft: Float,
+        val titleLeft: Float,
+        val countRight: Float,
+        val eventsStartBaseline: Float,
+        val eventsRowSpacing: Float,
+        val rightStartBaseline: Float,
+        val rightRowSpacing: Float,
+        val bannerBaseline: Float,
+    )
+
+    /** Supplied raster Giấy dó artwork: its panels sit slightly higher than the vector themes. */
+    private val rasterLayout = Layout(
+        brandBaseline = 168f,
+        ornamentY = 212f,
+        plaque = true,
+        plaqueCenterY = 756f,
+        headingsBaseline = 880f,
+        numbersBaseline = 1080f,
+        numbersSize = 225f,
+        monthsBaseline = 1148f,
+        hoursBaseline1 = 1238f,
+        hoursBaseline2 = 1288f,
+        navyCenterY = 1416f,
+        leftPanelCenterX = 310f,
+        rightPanelCenterX = 836f,
+        leftColumnX = 298f,
+        rightColumnX = 788f,
+        iconLeft = 120f,
+        titleLeft = 168f,
+        countRight = 500f,
+        eventsStartBaseline = 1490f,
+        eventsRowSpacing = 56f,
+        rightStartBaseline = 1490f,
+        rightRowSpacing = 58f,
+        bannerBaseline = 1774f,
+    )
+
+    private val vectorLayout = Layout(
+        brandBaseline = 232f,
+        ornamentY = null,
+        plaque = false,
+        plaqueCenterY = 0f,
+        headingsBaseline = 880f,
+        numbersBaseline = 1075f,
+        numbersSize = 210f,
+        monthsBaseline = 1140f,
+        hoursBaseline1 = 1248f,
+        hoursBaseline2 = 1298f,
+        navyCenterY = 1451f,
+        leftPanelCenterX = 283f,
+        rightPanelCenterX = 797f,
+        leftColumnX = 298f,
+        rightColumnX = 788f,
+        iconLeft = 88f,
+        titleLeft = 136f,
+        countRight = 494f,
+        eventsStartBaseline = 1530f,
+        eventsRowSpacing = 60f,
+        rightStartBaseline = 1532f,
+        rightRowSpacing = 60f,
+        bannerBaseline = 1849f,
     )
 
     fun render(
+        context: Context,
         dayInfo: DayInfo,
-        upcomingEvent: WallpaperEvent?,
+        upcomingEvents: List<WallpaperEvent>,
+        template: WallpaperTemplate = WallpaperTemplate.GIAY_DO,
         width: Int = 1080,
         height: Int = 2400,
     ): Bitmap {
+        // Same 9:20 family (including the 270 x 600 template previews): draw directly.
+        if (width.toLong() * 2400L == height.toLong() * 1080L) {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.scale(width / 1080f, height / 2400f)
+            drawPortraitComposition(
+                context, canvas, newPaint(), dayInfo, upcomingEvents, template,
+            )
+            return bitmap
+        }
+
+        // Other frames compose from the canonical portrait artwork, scaled uniformly so
+        // the background, seal and every text line keep their proportions.
+        val base = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888)
+        drawPortraitComposition(
+            context, Canvas(base), newPaint(), dayInfo, upcomingEvents, template,
+        )
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val sx = width / 1080f
-        val sy = height / 2400f
-        canvas.save()
-        canvas.scale(sx, sy)
-
-        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
-        canvas.drawColor(PAPER)
-        drawPaper(canvas, p)
-        drawFrame(canvas, p)
-
-        // Brand header
-        drawSeal(canvas, p, 104f, 122f)
-        tp.color = RED
-        tp.typeface = sans(true)
-        tp.textSize = 31f
-        drawFit(canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 170f, 133f, 820f, tp, 23f)
-        tp.color = BROWN
-        tp.typeface = serif(false)
-        tp.textSize = 27f
-        drawCentered(canvas, dayInfo.weekday.replaceFirstChar { it.uppercase() }, 540f, 220f, tp)
-
-        // Oversized lock-screen clock; OS status and lock controls remain native.
-        tp.color = INK
-        tp.typeface = sans(true)
-        tp.textSize = 190f
-        drawCentered(canvas, "%02d:%02d".format(
-            java.time.LocalTime.now().hour,
-            java.time.LocalTime.now().minute
-        ), 540f, 430f, tp)
-
-        tp.color = BROWN
-        tp.typeface = serif(false)
-        tp.textSize = 40f
-        drawCentered(canvas, CalendarFormat.solar(dayInfo.date), 540f, 505f, tp)
-        drawRule(canvas, p, 130f, 548f, 950f, GOLD, 2.5f)
-
-        // Main dual calendar panel
-        val panel = RectF(48f, 600f, 1032f, 1265f)
-        drawPanel(canvas, p, panel, RED)
-        tp.color = INK
-        tp.typeface = serif(true)
-        tp.textSize = 47f
-        drawCentered(canvas, dayInfo.weekday.replaceFirstChar { it.uppercase() }, 540f, 680f, tp)
-
-        p.color = GOLD
-        p.strokeWidth = 2.5f
-        canvas.drawLine(540f, 730f, 540f, 1085f, p)
-
-        tp.color = INK
-        tp.typeface = sans(true)
-        tp.textSize = 34f
-        drawCentered(canvas, "DƯƠNG LỊCH", 292f, 760f, tp)
-        drawCentered(canvas, "ÂM LỊCH", 788f, 760f, tp)
-
-        tp.color = RED
-        tp.typeface = serif(true)
-        tp.textSize = 160f
-        drawCentered(canvas, dayInfo.date.dayOfMonth.toString(), 292f, 930f, tp)
-        tp.color = INK
-        drawCentered(canvas, dayInfo.lunar.day.toString(), 788f, 930f, tp)
-
-        tp.color = BROWN
-        tp.typeface = sans(false)
-        tp.textSize = 31f
-        drawCentered(canvas, "Tháng ${dayInfo.date.monthValue} - ${dayInfo.date.year}", 292f, 1000f, tp)
-        drawCentered(canvas, "Tháng ${dayInfo.lunar.month} - ${dayInfo.lunar.year}", 788f, 1000f, tp)
-        if (dayInfo.lunar.isLeapMonth) {
-            tp.color = RED
-            tp.textSize = 23f
-            drawCentered(canvas, "THÁNG NHUẬN", 788f, 1038f, tp)
-        }
-
-        drawRule(canvas, p, 95f, 1065f, 985f, GOLD, 2f)
-        tp.color = INK
-        tp.typeface = sans(false)
-        tp.textSize = 25f
-        val hours = dayInfo.auspiciousHours.take(6).map {
-            "${it.branch} (${it.startHour}-${it.endHour}h)"
-        }
-        drawCentered(canvas, hours.take(3).joinToString("   "), 540f, 1110f, tp)
-        drawCentered(canvas, hours.drop(3).joinToString("   "), 540f, 1150f, tp)
-        tp.color = BROWN
-        tp.textSize = 25f
-        drawCentered(canvas, "Ngày ${dayInfo.dayCanChi}  ·  Tháng ${dayInfo.monthCanChi}", 540f, 1210f, tp)
-
-        // Two balanced information blocks
-        val left = RectF(48f, 1310f, 520f, 1635f)
-        val right = RectF(560f, 1310f, 1032f, 1635f)
-        drawInfoPanel(canvas, p, left, "SỰ KIỆN SẮP TỚI")
-        drawInfoPanel(canvas, p, right, "THÔNG TIN NGÀY")
-
-        tp.color = INK
-        tp.typeface = serif(true)
-        tp.textSize = 31f
-        val eventTitle = upcomingEvent?.title ?: "Chưa có sự kiện"
-        drawFit(canvas, eventTitle, left.left + 25f, 1450f, left.width() - 50f, tp, 21f)
-        tp.color = BROWN
-        tp.typeface = sans(false)
-        tp.textSize = 26f
-        val eventSubtitle = upcomingEvent?.let {
-            val remaining = ChronoUnit.DAYS.between(dayInfo.date, it.date).toInt()
-            when {
-                remaining < 0 -> "Ngày kỷ niệm đã qua"
-                remaining == 0 -> "Diễn ra hôm nay"
-                else -> "Còn $remaining ngày"
+        val paint = newPaint()
+        val scaledHeight = 2400f * width / 1080f
+        val backdrop = if (template == WallpaperTemplate.CUSTOM) WallpaperTemplate.GIAY_DO else template
+        when {
+            width > height -> {
+                drawArtworkCover(context, canvas, paint, backdrop, width, height)
+                val cardWidth = 1080f * height / 2400f
+                val left = (width - cardWidth) / 2f
+                canvas.drawBitmap(
+                    base, null, RectF(left, 0f, left + cardWidth, height.toFloat()), paint,
+                )
+                drawCardBorder(canvas, paint, RectF(left + 2f, 2f, left + cardWidth - 2f, height - 2f))
             }
-        } ?: "Thêm ngày kỷ niệm gia đình"
-        drawFit(canvas, eventSubtitle, left.left + 25f, 1515f, left.width() - 50f, tp, 20f)
-        upcomingEvent?.let {
-            tp.textSize = 24f
-            drawFit(canvas, CalendarFormat.solar(it.date), left.left + 25f, 1570f, left.width() - 50f, tp, 19f)
+            scaledHeight >= height -> {
+                canvas.drawBitmap(
+                    base, null, RectF(0f, 0f, width.toFloat(), scaledHeight), paint,
+                )
+            }
+            else -> {
+                drawArtworkCover(context, canvas, paint, backdrop, width, height)
+                val top = (height - scaledHeight) / 2f
+                canvas.drawBitmap(
+                    base, null, RectF(0f, top, width.toFloat(), top + scaledHeight), paint,
+                )
+                drawCardBorder(canvas, paint, RectF(2f, top + 2f, width - 2f, top + scaledHeight - 2f))
+            }
         }
-
-        tp.color = INK
-        tp.typeface = serif(true)
-        tp.textSize = 28f
-        drawCentered(canvas, "Ngày ${dayInfo.dayCanChi}", right.centerX(), 1445f, tp)
-        tp.typeface = sans(false)
-        tp.textSize = 25f
-        drawCentered(canvas, "Tháng ${dayInfo.monthCanChi}", right.centerX(), 1505f, tp)
-        drawCentered(canvas, "Năm ${dayInfo.yearCanChi}", right.centerX(), 1560f, tp)
-        tp.color = RED
-        tp.textSize = 24f
-        drawCentered(canvas, "Tiết ${dayInfo.solarTerm}", right.centerX(), 1605f, tp)
-
-        // Holiday or daily message, with consistent content hierarchy
-        val message = dayInfo.holidays.firstOrNull()?.name
-            ?: quotes[dayInfo.date.dayOfYear % quotes.size]
-        drawMessageRibbon(canvas, p, message, 1680f)
-
-        // Quiet Vietnamese heritage illustration in the lower third
-        drawLandscape(canvas, p, 1810f)
-
-        tp.color = BROWN
-        tp.typeface = sans(true)
-        tp.textSize = 23f
-        drawCentered(canvas, "LỊCH VẠN NIÊN & GIA PHẢ VIỆT", 540f, 2350f, tp)
-
-        canvas.restore()
+        base.recycle()
         return bitmap
     }
 
-    private fun drawPaper(c: Canvas, p: Paint) {
-        val random = Random(20261231)
-        repeat(14500) {
-            p.color = if (it % 4 == 0) 0x22A66F2C else 0x16B18A48
-            p.alpha = random.nextInt(5, 23)
-            val x = random.nextFloat() * 1080f
-            val y = random.nextFloat() * 2400f
-            c.drawCircle(x, y, random.nextFloat() * 1.8f + .3f, p)
-        }
-        p.alpha = 255
-        p.color = 0x20A87838
-        p.strokeWidth = 1f
-        repeat(39) { i ->
-            val y = 40f + i * 60f
-            c.drawLine(42f, y, 1038f, y + (i % 2), p)
-        }
+    private fun newPaint() = Paint(
+        Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.FILTER_BITMAP_FLAG,
+    )
+
+    private fun drawCardBorder(canvas: Canvas, paint: Paint, rect: RectF) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 4f
+        paint.color = 0xFFA52624.toInt()
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
     }
 
-    private fun drawFrame(c: Canvas, p: Paint) {
-        p.style = Paint.Style.STROKE
-        p.color = BROWN
-        p.strokeWidth = 3f
-        c.drawRoundRect(RectF(18f, 18f, 1062f, 2382f), 42f, 42f, p)
-        p.color = GOLD
-        p.strokeWidth = 1.5f
-        c.drawRoundRect(RectF(30f, 30f, 1050f, 2370f), 34f, 34f, p)
-        p.style = Paint.Style.FILL
+    /** Draws the artwork scaled uniformly to cover an arbitrary frame, centered and cropped. */
+    private fun drawArtworkCover(
+        context: Context,
+        canvas: Canvas,
+        paint: Paint,
+        template: WallpaperTemplate,
+        width: Int,
+        height: Int,
+    ) {
+        val scale = maxOf(width / 1080f, height / 2400f)
+        val save = canvas.save()
+        canvas.translate((width - 1080f * scale) / 2f, (height - 2400f * scale) / 2f)
+        canvas.scale(scale, scale)
+        paint.style = Paint.Style.FILL
+        paint.alpha = 255
+        paint.clearShadowLayer()
+        drawArtwork(context, canvas, paint, template)
+        canvas.restoreToCount(save)
     }
 
-    private fun drawPanel(c: Canvas, p: Paint, r: RectF, accent: Int) {
-        p.color = PAPER_HIGHLIGHT
-        c.drawRoundRect(r, 30f, 30f, p)
-        p.style = Paint.Style.STROKE
-        p.color = accent
-        p.strokeWidth = 5f
-        c.drawRoundRect(r, 30f, 30f, p)
-        p.color = GOLD
-        p.strokeWidth = 1.5f
-        c.drawRoundRect(RectF(r.left + 10f, r.top + 10f, r.right - 10f, r.bottom - 10f), 23f, 23f, p)
-        p.style = Paint.Style.FILL
-        listOf(
-            r.left + 27f to r.top + 27f, r.right - 27f to r.top + 27f,
-            r.left + 27f to r.bottom - 27f, r.right - 27f to r.bottom - 27f
-        ).forEach { (x, y) ->
-            p.color = GOLD
-            c.drawCircle(x, y, 4f, p)
-        }
-    }
-
-    private fun drawInfoPanel(c: Canvas, p: Paint, r: RectF, title: String) {
-        p.color = 0xFFFFF4D8.toInt()
-        c.drawRoundRect(r, 22f, 22f, p)
-        p.style = Paint.Style.STROKE
-        p.color = 0xFFB99A65.toInt()
-        p.strokeWidth = 2f
-        c.drawRoundRect(r, 22f, 22f, p)
-        p.style = Paint.Style.FILL
-        p.color = INK
-        c.drawRoundRect(RectF(r.left, r.top, r.right, r.top + 67f), 20f, 20f, p)
-        c.drawRect(r.left, r.top + 32f, r.right, r.top + 67f, p)
-        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = WHITE
-            typeface = sans(true)
-            textSize = 25f
-        }
-        drawCentered(c, title, r.centerX(), r.top + 44f, titlePaint)
-    }
-
-    private fun drawMessageRibbon(c: Canvas, p: Paint, message: String, top: Float) {
-        val r = RectF(72f, top, 1008f, top + 92f)
-        p.color = 0xFFEBD5A8.toInt()
-        c.drawRoundRect(r, 24f, 24f, p)
-        p.style = Paint.Style.STROKE
-        p.color = GOLD
-        p.strokeWidth = 2f
-        c.drawRoundRect(r, 24f, 24f, p)
-        p.style = Paint.Style.FILL
-        val t = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = RED
-            typeface = serif(true)
-            textSize = 29f
-        }
-        drawFit(c, message, r.left + 25f, r.centerY() + 10f, r.width() - 50f, t, 19f)
-    }
-
-    private fun drawLandscape(c: Canvas, p: Paint, top: Float) {
-        // Layered hills
-        p.color = 0xFFDDC99E.toInt()
-        val hills = Path().apply {
-            moveTo(0f, top + 340f)
-            cubicTo(180f, top + 170f, 300f, top + 270f, 470f, top + 220f)
-            cubicTo(680f, top + 120f, 850f, top + 260f, 1080f, top + 155f)
-            lineTo(1080f, 560f); lineTo(0f, 560f); close()
-        }
-        c.drawPath(hills, p)
-        p.color = 0xFFBBA77F.toInt()
-        val farHill = Path().apply {
-            moveTo(0f, top + 420f)
-            cubicTo(230f, top + 290f, 390f, top + 390f, 570f, top + 330f)
-            cubicTo(780f, top + 240f, 930f, top + 370f, 1080f, top + 300f)
-            lineTo(1080f, 560f); lineTo(0f, 560f); close()
-        }
-        c.drawPath(farHill, p)
-
-        // Small traditional pavilion silhouette, intentionally subtle.
-        p.color = BROWN
-        p.strokeWidth = 7f
-        p.style = Paint.Style.STROKE
-        c.drawLine(390f, top + 360f, 690f, top + 360f, p)
-        c.drawRect(RectF(430f, top + 365f, 650f, top + 500f), p)
-        val roof = Path().apply {
-            moveTo(365f, top + 365f); lineTo(470f, top + 295f)
-            lineTo(610f, top + 295f); lineTo(715f, top + 365f)
-            lineTo(650f, top + 348f); lineTo(430f, top + 348f); close()
-        }
-        c.drawPath(roof, p)
-        c.drawLine(470f, top + 295f, 450f, top + 275f, p)
-        c.drawLine(610f, top + 295f, 630f, top + 275f, p)
-        c.drawLine(500f, top + 405f, 500f, top + 500f, p)
-        c.drawLine(580f, top + 405f, 580f, top + 500f, p)
-        p.style = Paint.Style.FILL
-
-        // Pine/lotus silhouettes and gentle water strokes
-        p.color = 0xFF526052.toInt()
-        repeat(5) { i ->
-            val x = 115f + i * 42f
-            c.drawCircle(x, top + 390f - (i % 2) * 22f, 34f, p)
-            c.drawRect(x - 5f, top + 405f, x + 5f, top + 490f, p)
-        }
-        repeat(5) { i ->
-            val x = 830f + i * 38f
-            c.drawCircle(x, top + 385f - (i % 3) * 18f, 32f, p)
-            c.drawRect(x - 5f, top + 405f, x + 5f, top + 490f, p)
-        }
-        p.color = 0xFF8E8064.toInt()
-        p.strokeWidth = 3f
-        p.style = Paint.Style.STROKE
-        repeat(4) { i ->
-            val y = top + 520f + i * 12f
-            val wave = Path().apply {
-                moveTo(80f, y)
-                cubicTo(270f, y - 18f, 370f, y + 18f, 540f, y)
-                cubicTo(720f, y - 18f, 850f, y + 18f, 1000f, y)
+    /** Draws the full 1080 x 2400 composition in its canonical coordinates. */
+    private fun drawPortraitComposition(
+        context: Context,
+        canvas: Canvas,
+        paint: Paint,
+        dayInfo: DayInfo,
+        upcomingEvents: List<WallpaperEvent>,
+        template: WallpaperTemplate,
+    ) {
+        if (template == WallpaperTemplate.CUSTOM) {
+            val saved = PhotoStore.load(context)
+            if (saved != null) {
+                canvas.drawBitmap(saved.photo, null, RectF(0f, 0f, 1080f, 2400f), paint)
+                drawLines(canvas, paint, lines(dayInfo, upcomingEvents), saved.styles, placeholders = false)
+                return
             }
-            c.drawPath(wave, p)
         }
-        p.style = Paint.Style.FILL
-    }
+        // A missing or unreadable photo falls back to the Giấy dó theme instead of failing.
+        val theme = if (template == WallpaperTemplate.CUSTOM) WallpaperTemplate.GIAY_DO else template
+        val colors = palette(theme)
+        val layout = if (theme == WallpaperTemplate.GIAY_DO) rasterLayout else vectorLayout
+        drawArtwork(context, canvas, paint, theme)
 
-    private fun drawSeal(c: Canvas, p: Paint, x: Float, y: Float) {
-        p.color = RED
-        c.drawCircle(x, y, 38f, p)
-        p.color = PAPER_HIGHLIGHT
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 2f
-        c.drawCircle(x, y, 30f, p)
-        c.drawLine(x - 14f, y - 12f, x + 14f, y + 12f, p)
-        c.drawLine(x + 14f, y - 12f, x - 14f, y + 12f, p)
-        p.style = Paint.Style.FILL
-    }
-
-    private fun drawRule(c: Canvas, p: Paint, x1: Float, y: Float, x2: Float, color: Int, stroke: Float) {
-        p.color = color
-        p.strokeWidth = stroke
-        c.drawLine(x1, y, x2, y, p)
-        c.drawCircle((x1 + x2) / 2f, y, 5f, p)
-    }
-
-    private fun drawCentered(c: Canvas, text: String, centerX: Float, baseline: Float, p: Paint) {
-        c.drawText(text, centerX - p.measureText(text) / 2f, baseline, p)
-    }
-
-    private fun drawFit(c: Canvas, text: String, x: Float, baseline: Float, maxWidth: Float, p: Paint, minSize: Float) {
-        val original = p.textSize
-        if (p.measureText(text) > maxWidth) {
-            p.textSize = max(minSize, original * maxWidth / p.measureText(text))
+        // Leave room for the system clock.
+        textCentered(
+            canvas, "LỊCH VẠN NIÊN  ·  GIA PHẢ VIỆT", 540f, layout.brandBaseline, 34f,
+            colors.red, true, paint, maxWidth = 820f,
+        )
+        layout.ornamentY?.let { drawLotusRule(canvas, paint, colors.red, it) }
+        if (layout.plaque) {
+            textCentered(
+                canvas, dayInfo.weekday, 540f, layout.plaqueCenterY + 18f, 50f,
+                colors.cream, true, paint, maxWidth = 480f,
+            )
         }
-        c.drawText(text, x, baseline, p)
-        p.textSize = original
+
+        // Solar and lunar date panel.
+        textCentered(canvas, "Dương Lịch", layout.leftColumnX, layout.headingsBaseline, 40f, colors.ink, true, paint)
+        textCentered(canvas, "Âm Lịch", layout.rightColumnX, layout.headingsBaseline, 40f, colors.ink, true, paint)
+        fitCentered(
+            canvas, dayInfo.date.dayOfMonth.toString(), layout.leftColumnX, layout.numbersBaseline,
+            400f, layout.numbersSize, colors.ink, true, paint,
+        )
+        fitCentered(
+            canvas, dayInfo.lunar.day.toString(), layout.rightColumnX, layout.numbersBaseline,
+            400f, layout.numbersSize, colors.red, true, paint,
+        )
+        textCentered(
+            canvas, "Tháng ${dayInfo.date.monthValue} - ${dayInfo.date.year}", layout.leftColumnX,
+            layout.monthsBaseline, 36f, colors.muted, true, paint, maxWidth = 430f,
+        )
+        val lunarMonth = "Tháng ${dayInfo.lunar.month}${if (dayInfo.lunar.isLeapMonth) " nhuận" else ""} - ${dayInfo.lunar.year}"
+        textCentered(
+            canvas, lunarMonth, layout.rightColumnX, layout.monthsBaseline, 36f,
+            colors.muted, true, paint, maxWidth = 430f,
+        )
+
+        val hours = dayInfo.auspiciousHours.take(6).map { hour ->
+            "${hour.branch} (${hour.startHour}-${hour.endHour}h)"
+        }
+        textCentered(
+            canvas, hours.take(3).joinToString(", "), 540f, layout.hoursBaseline1, 28f,
+            colors.ink, false, paint, serif = false, maxWidth = 880f,
+        )
+        textCentered(
+            canvas, hours.drop(3).joinToString(", "), 540f, layout.hoursBaseline2, 28f,
+            colors.ink, false, paint, serif = false, maxWidth = 880f,
+        )
+
+        // Upcoming family events: three rows, populated from EventRepository.
+        textCentered(
+            canvas, "Sự Kiện Sắp Tới", layout.leftPanelCenterX, layout.navyCenterY + 11f, 30f,
+            colors.cream, true, paint, maxWidth = 330f,
+        )
+        textCentered(
+            canvas, "Ngày ${dayInfo.dayCanChi}", layout.rightPanelCenterX, layout.navyCenterY + 11f,
+            30f, colors.cream, true, paint, maxWidth = 320f,
+        )
+
+        val events = upcomingEvents.take(3)
+        if (events.isEmpty()) {
+            fitText(
+                canvas, "Chưa có sự kiện", layout.titleLeft, layout.eventsStartBaseline, 300f, 28f,
+                colors.ink, true, paint,
+            )
+            fitText(
+                canvas, "Thêm ngày kỷ niệm gia đình", layout.iconLeft,
+                layout.eventsStartBaseline + layout.eventsRowSpacing,
+                layout.countRight - layout.iconLeft, 23f, colors.muted, false, paint,
+            )
+        } else {
+            events.forEachIndexed { index, event ->
+                val baseline = layout.eventsStartBaseline + index * layout.eventsRowSpacing
+                drawEventIcon(
+                    canvas, paint, event.kind, layout.iconLeft, baseline - 40f, 38f,
+                    colors.red, colors.cream,
+                )
+                fitText(
+                    canvas, event.title, layout.titleLeft, baseline,
+                    layout.countRight - layout.titleLeft - 110f, 30f, colors.ink, true, paint,
+                )
+                val remaining = ChronoUnit.DAYS.between(dayInfo.date, event.date).coerceAtLeast(0)
+                textRight(
+                    canvas, "$remaining Ngày", layout.countRight, baseline, 26f,
+                    colors.ink, false, paint, serif = false,
+                )
+            }
+        }
+
+        textCentered(
+            canvas, "Tháng ${dayInfo.monthCanChi}", layout.rightPanelCenterX, layout.rightStartBaseline,
+            32f, colors.ink, true, paint, maxWidth = 320f,
+        )
+        textCentered(
+            canvas, "Năm ${dayInfo.yearCanChi}", layout.rightPanelCenterX,
+            layout.rightStartBaseline + layout.rightRowSpacing, 32f, colors.ink, true, paint,
+            maxWidth = 320f,
+        )
+        textCentered(
+            canvas, "Tiết ${dayInfo.solarTerm}", layout.rightPanelCenterX,
+            layout.rightStartBaseline + 2f * layout.rightRowSpacing, 30f, colors.red, true, paint,
+            maxWidth = 320f,
+        )
+
+        // Countdown to the next lunar new year.
+        fitCentered(
+            canvas, tetText(dayInfo), 540f, layout.bannerBaseline, 700f, 38f,
+            colors.cream, true, paint, italic = true,
+        )
     }
 
-    private fun serif(bold: Boolean) =
-        Typeface.create("serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+    private fun tetText(dayInfo: DayInfo): String {
+        val nextTet = runCatching {
+            val thisYearTet = LunarCalendar.lunarToSolar(LunarDate(dayInfo.lunar.year, 1, 1, false))
+            if (thisYearTet.isBefore(dayInfo.date)) {
+                LunarCalendar.lunarToSolar(LunarDate(dayInfo.lunar.year + 1, 1, 1, false))
+            } else {
+                thisYearTet
+            }
+        }.getOrNull()
+        val daysToTet = nextTet?.let { ChronoUnit.DAYS.between(dayInfo.date, it).coerceAtLeast(0) }
+        val tetLabel = when (daysToTet) {
+            0L -> "CHÚC MỪNG NĂM MỚI"
+            null -> "AN KHANG  ·  SUM VẦY  ·  HẠNH PHÚC"
+            else -> "Còn $daysToTet ngày nữa tới Tết Nguyên Đán"
+        }
+        return tetLabel
+    }
 
-    private fun sans(bold: Boolean) =
-        Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+    /** Text of every custom line for one day. Null means the line has no content that day. */
+    fun lines(day: DayInfo, events: List<WallpaperEvent>): Map<WallpaperLine, String?> {
+        val hours = day.auspiciousHours.take(6).map { "${it.branch} (${it.startHour}-${it.endHour}h)" }
+        val leap = if (day.lunar.isLeapMonth) " nhuận" else ""
+        return mapOf(
+            WallpaperLine.WEEKDAY to day.weekday,
+            WallpaperLine.SOLAR_LABEL to "Dương lịch",
+            WallpaperLine.SOLAR_DAY to day.date.dayOfMonth.toString(),
+            WallpaperLine.SOLAR_MONTH to "Tháng ${day.date.monthValue} · ${day.date.year}",
+            WallpaperLine.LUNAR_LABEL to "Âm lịch",
+            WallpaperLine.LUNAR_DAY to day.lunar.day.toString(),
+            WallpaperLine.LUNAR_MONTH to "Tháng ${day.lunar.month}$leap · ${day.lunar.year}",
+            WallpaperLine.HOURS_1 to hours.take(3).joinToString(" · ").takeIf { it.isNotEmpty() },
+            WallpaperLine.HOURS_2 to hours.drop(3).joinToString(" · ").takeIf { it.isNotEmpty() },
+            WallpaperLine.EVENTS_TITLE to "Sự kiện sắp tới",
+            WallpaperLine.EVENT_1 to (eventLine(day, events.getOrNull(0)) ?: "Chưa có sự kiện"),
+            WallpaperLine.EVENT_2 to eventLine(day, events.getOrNull(1)),
+            WallpaperLine.EVENT_3 to eventLine(day, events.getOrNull(2)),
+            WallpaperLine.STEMS_DAY to "Ngày ${day.dayCanChi}",
+            WallpaperLine.STEMS_MONTH to "Tháng ${day.monthCanChi}",
+            WallpaperLine.STEMS_YEAR to "Năm ${day.yearCanChi}",
+            WallpaperLine.STEMS_TERM to "Tiết ${day.solarTerm}",
+            WallpaperLine.TET to tetText(day),
+        )
+    }
+
+    private fun eventLine(day: DayInfo, event: WallpaperEvent?): String? {
+        if (event == null) return null
+        val days = ChronoUnit.DAYS.between(day.date, event.date).coerceAtLeast(0)
+        return "${event.title.take(48)} · $days ngày"
+    }
+
+    private data class LineBox(val left: Float, val baseline: Float, val width: Float)
+
+    private fun measureLine(paint: Paint, text: String, line: WallpaperLine, style: LineStyle): LineBox {
+        paint.color = style.color
+        paint.typeface = Typeface.create("serif", Typeface.BOLD)
+        paint.textSize = line.defaultSize * style.scale
+        val measured = paint.measureText(text)
+        if (measured > MAX_LINE_WIDTH) {
+            paint.textSize = paint.textSize * MAX_LINE_WIDTH / measured
+        }
+        val width = paint.measureText(text)
+        val metrics = paint.fontMetrics
+        val left = (style.x - width / 2f).coerceIn(10f, 1070f - width)
+        val baseline = (style.y - (metrics.ascent + metrics.descent) / 2f)
+            .coerceIn(6f - metrics.ascent, 2394f - metrics.descent)
+        return LineBox(left, baseline, width)
+    }
+
+    /** Bounds of a line in 1080 x 2400 coordinates, used for selecting and highlighting it. */
+    fun lineBounds(paint: Paint, text: String, line: WallpaperLine, style: LineStyle): RectF {
+        val box = measureLine(paint, text, line, style)
+        val metrics = paint.fontMetrics
+        return RectF(box.left, box.baseline + metrics.ascent, box.left + box.width, box.baseline + metrics.descent)
+    }
+
+    /**
+     * Draws every enabled line of the custom layout. When [placeholders] is true lines without
+     * data that day are drawn faintly with their label so the editor can still place them.
+     */
+    fun drawLines(
+        canvas: Canvas,
+        paint: Paint,
+        texts: Map<WallpaperLine, String?>,
+        styles: Map<WallpaperLine, LineStyle>,
+        placeholders: Boolean,
+    ) {
+        WallpaperLine.entries.forEach { line ->
+            val style = (styles[line] ?: line.defaultStyle).clamped()
+            if (!style.enabled) return@forEach
+            val text = texts[line] ?: if (placeholders) "(${line.label})" else return@forEach
+            val box = measureLine(paint, text, line, style)
+            paint.alpha = if (texts[line] == null) 110 else 255
+            paint.setShadowLayer(8f, 0f, 3f, 0x99000000.toInt())
+            canvas.drawText(text, box.left, box.baseline, paint)
+            paint.clearShadowLayer()
+        }
+        paint.alpha = 255
+    }
+
+    private const val MAX_LINE_WIDTH = 1010f
+
+        private fun drawArtwork(context: Context, canvas: Canvas, paint: Paint, template: WallpaperTemplate) {
+        if (template == WallpaperTemplate.GIAY_DO) {
+            val encoded = context.assets.open(assetFor(template)).bufferedReader().use { it.readText() }
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            val background = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: error("Không thể giải mã ảnh nền Giấy dó")
+            canvas.drawBitmap(background, null, RectF(0f, 0f, 1080f, 2400f), paint)
+            background.recycle()
+        } else {
+            SVG.getFromAsset(context.assets, assetFor(template))
+                .renderToCanvas(canvas, RectF(0f, 0f, 1080f, 2400f))
+        }
+    }
+
+    /** Thin rules with a small lotus mark, echoing the header ornament of the heritage mockups. */
+    private fun drawLotusRule(canvas: Canvas, paint: Paint, color: Int, y: Float) {
+        paint.color = color
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 3f
+        canvas.drawLine(350f, y, 484f, y, paint)
+        canvas.drawLine(596f, y, 730f, y, paint)
+        canvas.drawOval(RectF(531f, y - 18f, 549f, y - 2f), paint)
+        canvas.drawOval(RectF(517f, y - 10f, 535f, y + 6f), paint)
+        canvas.drawOval(RectF(545f, y - 10f, 563f, y + 6f), paint)
+        paint.style = Paint.Style.FILL
+    }
+
+
+    private fun drawEventIcon(
+        canvas: Canvas,
+        paint: Paint,
+        kind: EventKind,
+        left: Float,
+        top: Float,
+        size: Float,
+        color: Int,
+        paper: Int,
+    ) {
+        val right = left + size
+        val bottom = top + size
+        paint.style = Paint.Style.FILL
+        paint.color = color
+        when (kind) {
+            EventKind.PERSONAL -> {
+                canvas.drawRoundRect(RectF(left + 2f, top + size * 0.55f, right - 2f, bottom), 4f, 4f, paint)
+                canvas.drawRoundRect(RectF(left + 7f, top + size * 0.34f, right - 7f, top + size * 0.55f), 3f, 3f, paint)
+                for (i in 0 until 3) {
+                    val cx = left + size * (0.25f + 0.25f * i)
+                    canvas.drawRect(cx - 1.5f, top + 4f, cx + 1.5f, top + size * 0.32f, paint)
+                    canvas.drawOval(RectF(cx - 3f, top, cx + 3f, top + 7f), paint)
+                }
+            }
+            EventKind.MEMORIAL -> {
+                val roof = Path().apply {
+                    moveTo(left, top + size * 0.42f)
+                    lineTo(left + size / 2f, top)
+                    lineTo(right, top + size * 0.42f)
+                    close()
+                }
+                canvas.drawPath(roof, paint)
+                canvas.drawRect(left + 3f, top + size * 0.44f, right - 3f, top + size * 0.58f, paint)
+                for (i in 0 until 3) {
+                    val cx = left + size * (0.22f + 0.28f * i)
+                    canvas.drawRect(cx - 2.5f, top + size * 0.58f, cx + 2.5f, bottom - 3f, paint)
+                }
+                canvas.drawRect(left, bottom - 3f, right, bottom, paint)
+            }
+            EventKind.OTHER -> {
+                canvas.drawRect(left + 3f, top + size * 0.34f, right - 3f, bottom, paint)
+                canvas.drawRect(left + 1f, top + size * 0.24f, right - 1f, top + size * 0.4f, paint)
+                paint.color = paper
+                canvas.drawRect(left + size / 2f - 2f, top + size * 0.24f, left + size / 2f + 2f, bottom, paint)
+                paint.color = color
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3f
+                canvas.drawOval(RectF(left + 4f, top, left + size / 2f, top + size * 0.26f), paint)
+                canvas.drawOval(RectF(left + size / 2f, top, right - 4f, top + size * 0.26f), paint)
+                paint.strokeWidth = 0f
+                paint.style = Paint.Style.FILL
+            }
+        }
+    }
+
+    private fun textCentered(
+        canvas: Canvas, value: String, center: Float, baseline: Float, size: Float,
+        color: Int, bold: Boolean, paint: Paint, serif: Boolean = true,
+        maxWidth: Float? = null, italic: Boolean = false,
+    ) {
+        configure(paint, size, color, bold, serif, italic)
+        if (maxWidth != null && paint.measureText(value) > maxWidth) {
+            paint.textSize = size * maxWidth / paint.measureText(value)
+        }
+        canvas.drawText(value, center - paint.measureText(value) / 2f, baseline, paint)
+    }
+
+    private fun textRight(
+        canvas: Canvas, value: String, right: Float, baseline: Float, size: Float,
+        color: Int, bold: Boolean, paint: Paint, serif: Boolean = true,
+    ) {
+        configure(paint, size, color, bold, serif)
+        canvas.drawText(value, right - paint.measureText(value), baseline, paint)
+    }
+
+    private fun fitText(
+        canvas: Canvas, value: String, x: Float, baseline: Float, maxWidth: Float, size: Float,
+        color: Int, bold: Boolean, paint: Paint, serif: Boolean = true,
+    ) {
+        configure(paint, size, color, bold, serif)
+        while (paint.measureText(value) > maxWidth && paint.textSize > 18f) paint.textSize -= 1f
+        val shown = if (paint.measureText(value) <= maxWidth) value else {
+            var end = value.length
+            while (end > 1 && paint.measureText(value.substring(0, end) + "…") > maxWidth) end--
+            value.substring(0, end).trimEnd() + "…"
+        }
+        canvas.drawText(shown, x, baseline, paint)
+    }
+
+    private fun fitCentered(
+        canvas: Canvas, value: String, center: Float, baseline: Float, maxWidth: Float,
+        size: Float, color: Int, bold: Boolean, paint: Paint, italic: Boolean = false,
+    ) {
+        configure(paint, size, color, bold, true, italic)
+        while (paint.measureText(value) > maxWidth && paint.textSize > 18f) paint.textSize -= 1f
+        canvas.drawText(value, center - paint.measureText(value) / 2f, baseline, paint)
+    }
+
+    private fun configure(
+        paint: Paint,
+        size: Float,
+        color: Int,
+        bold: Boolean,
+        serif: Boolean,
+        italic: Boolean = false,
+    ) {
+        paint.color = color
+        paint.textSize = size
+        val style = when {
+            bold && italic -> Typeface.BOLD_ITALIC
+            bold -> Typeface.BOLD
+            italic -> Typeface.ITALIC
+            else -> Typeface.NORMAL
+        }
+        paint.typeface = Typeface.create(if (serif) "serif" else "sans-serif", style)
+    }
 }

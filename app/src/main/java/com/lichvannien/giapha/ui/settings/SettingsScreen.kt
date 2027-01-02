@@ -1,14 +1,5 @@
 package com.lichvannien.giapha.ui.settings
 
-import android.Manifest
-import android.app.AlarmManager
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,9 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,26 +29,39 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lichvannien.giapha.data.model.ThemeMode
+import com.lichvannien.giapha.data.model.WallpaperTemplate
 import com.lichvannien.giapha.ui.components.ChoiceChipRow
 import com.lichvannien.giapha.ui.components.LichTopBar
 import com.lichvannien.giapha.ui.components.Pill
 import com.lichvannien.giapha.ui.components.SectionCard
+import com.lichvannien.giapha.ui.events.EventBackupButtons
+import com.lichvannien.giapha.ui.theme.DarkSuccess
+import com.lichvannien.giapha.ui.theme.DarkWarning
+import com.lichvannien.giapha.ui.theme.LocalDarkTheme
+import com.lichvannien.giapha.ui.theme.Success
+import com.lichvannien.giapha.ui.theme.Warning
 import kotlinx.coroutines.launch
+
+private val themeOrder = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM)
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onOpenWallpaper: () -> Unit,
+    onOpenTemplates: () -> Unit = {},
+    onOpenAutoWallpaper: () -> Unit = {},
+    onOpenAppearance: () -> Unit = {},
+    onOpenPermissions: () -> Unit = {},
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -66,6 +70,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var notificationsEnabled by remember { mutableStateOf(hasNotificationPermission(context)) }
     var exactAlarmAllowed by remember { mutableStateOf(canScheduleExact(context)) }
+    var snackMessage by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -78,76 +83,70 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted -> notificationsEnabled = granted && hasNotificationPermission(context) }
-
-    fun openNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { context.startActivity(intent) }
+    LaunchedEffect(snackMessage) {
+        val message = snackMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        snackMessage = null
     }
 
-    fun requestNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            openNotificationSettings()
-        }
-    }
-
-    fun openExactAlarmSettings() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                data = Uri.parse("package:${context.packageName}")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            runCatching { context.startActivity(intent) }
-        }
-    }
+    val templateIndex = WallpaperTemplate.entries.indexOf(settings.wallpaperTemplate) + 1
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = { LichTopBar("Cài đặt", onBack = onBack) },
+        topBar = {
+            LichTopBar(
+                title = "Cài đặt",
+                subtitle = "Giao diện · Ảnh lịch · Quyền hệ thống",
+                onBack = onBack,
+            )
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { SettingsLabel("GIAO DIỆN") }
             item {
                 SectionCard {
-                    Text("Giao diện", style = MaterialTheme.typography.titleMedium)
+                    Text("Chế độ hiển thị", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "${settings.themeMode.label} · giữ nhận diện đỏ son và navy",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Spacer(Modifier.height(8.dp))
                     ChoiceChipRow(
-                        options = ThemeMode.entries.toList(),
+                        options = themeOrder,
                         selected = settings.themeMode,
                         label = { it.label },
                         onSelect = viewModel::setTheme,
                     )
+                    Text(
+                        text = "Xem trước & chọn giao diện →",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable(onClick = onOpenAppearance).padding(top = 8.dp, bottom = 2.dp),
+                    )
                 }
             }
 
+            item { SettingsLabel("ẢNH LỊCH") }
             item {
                 SectionCard {
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable {
                             viewModel.setAutoWallpaper(!settings.autoWallpaper) { message ->
-                                scope.launch { snackbarHostState.showSnackbar(message) }
+                                snackMessage = message
                             }
                         },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Tự đổi ảnh lịch mỗi ngày", style = MaterialTheme.typography.titleMedium)
+                            Text("Tự động thay ảnh mỗi ngày", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Tạo và đặt ảnh màn hình khóa mới khi sang ngày mới.",
+                                "Tạo và đặt ảnh màn hình khóa khi sang ngày mới",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -156,101 +155,176 @@ fun SettingsScreen(
                         Switch(
                             checked = settings.autoWallpaper,
                             onCheckedChange = { enabled ->
-                                viewModel.setAutoWallpaper(enabled) { message ->
-                                    scope.launch { snackbarHostState.showSnackbar(message) }
-                                }
+                                viewModel.setAutoWallpaper(enabled) { message -> snackMessage = message }
                             },
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Button(onClick = onOpenWallpaper, modifier = Modifier.fillMaxWidth()) {
-                        Text("Xem và đặt ảnh hôm nay")
-                    }
-                    Text(
-                        text = "Một số hãng điện thoại không cho ứng dụng đặt riêng màn hình khóa. Khi đó ảnh vẫn được lưu vào thư viện để bạn tự đặt.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp),
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(vertical = 10.dp),
                     )
-                }
-            }
-
-            item {
-                SectionCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            viewModel.setLockscreenCalendar(!settings.lockscreenCalendar) { message ->
+                                snackMessage = message
+                            }
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Thông báo nhắc hẹn", style = MaterialTheme.typography.titleMedium)
+                            Text("Lịch trên màn hình khóa", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (notificationsEnabled) "Đang bật" else "Đang tắt",
+                                "Thanh lịch Âm Dương, Can Chi và đếm ngược lễ/giỗ, không cần đổi ảnh nền",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Pill(
-                            text = if (notificationsEnabled) "Bật" else "Tắt",
-                            color = if (notificationsEnabled) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.error,
+                        Spacer(Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.lockscreenCalendar,
+                            onCheckedChange = { enabled ->
+                                viewModel.setLockscreenCalendar(enabled) { message -> snackMessage = message }
+                            },
                         )
                     }
-                    if (!notificationsEnabled) {
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = { requestNotification() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Cấp quyền thông báo")
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(vertical = 10.dp),
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Mẫu ảnh", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (settings.wallpaperTemplate == WallpaperTemplate.CUSTOM) "Ảnh của tôi" else "${settings.wallpaperTemplate.label} · Mẫu $templateIndex/4",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
+                        Text(
+                            text = "Đổi mẫu →",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable(onClick = onOpenTemplates).padding(6.dp),
+                        )
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Text(
+                            text = "Xem trước ảnh lịch",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable(onClick = onOpenWallpaper).padding(vertical = 4.dp),
+                        )
+                        Text(
+                            text = "Cài đặt tự động →",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.clickable(onClick = onOpenAutoWallpaper).padding(vertical = 6.dp),
+                        )
+                    }
+                }
+            }
+
+            item { SettingsLabel("THÔNG BÁO & QUYỀN") }
+            item {
+                SectionCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Quyền thông báo", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Nhắc sự kiện, ngày giỗ, ảnh lịch và lịch màn hình khóa",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Pill(
+                            text = if (notificationsEnabled) "Đang bật" else "Chưa cấp",
+                            color = if (notificationsEnabled) okColor() else warnColor(),
+                        )
+                    }
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(vertical = 10.dp),
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Nhắc đúng giờ", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (exactAlarmAllowed) "Đang cho phép báo thức chính xác."
-                                else "Chưa cho phép; nhắc có thể trễ vài phút.",
+                                "Quyền báo thức chính xác của Android",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (!exactAlarmAllowed) {
-                            OutlinedButton(onClick = { openExactAlarmSettings() }) {
-                                Text("Cho phép")
-                            }
-                        }
+                        Spacer(Modifier.width(8.dp))
+                        Pill(
+                            text = if (exactAlarmAllowed) "Đang bật" else "Chưa cho phép",
+                            color = if (exactAlarmAllowed) okColor() else warnColor(),
+                        )
                     }
+                    Text(
+                        text = "Quản lý thông báo và quyền →",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable(onClick = onOpenPermissions).padding(top = 10.dp, bottom = 2.dp),
+                    )
                 }
             }
 
+            item { SettingsLabel("DỮ LIỆU & THÔNG TIN") }
             item {
                 SectionCard {
-                    Text("Giới thiệu", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(6.dp))
+                    Text("Dữ liệu & thông tin", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        "Lịch Vạn Niên & Gia Phả Việt · 1.0.0",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        "Lịch âm, ngày lễ, gia phả, văn khấn và ảnh lịch màn hình khóa. Dữ liệu chỉ được lưu trên thiết bị của bạn; ứng dụng không có tài khoản, không quảng cáo và không gửi dữ liệu ra ngoài.",
+                        "Gia phả và sự kiện được lưu cục bộ trên thiết bị.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    Text(
+                        "Phiên bản 1.0.0 · Không tài khoản, không quảng cáo.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "Sổ Giỗ và Gia phả xuất/nhập JSON, CSV trong tab Gia phả; Sự kiện có thể xuất/nhập tệp JSON bên dưới.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    EventBackupButtons(
+                        service = viewModel.backupService,
+                        onMessage = { message -> snackMessage = message },
                     )
                 }
+            }
+            item {
+                Text(
+                    text = "Chính sách quyền riêng tư: dữ liệu chỉ nằm trên thiết bị.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
 }
 
-private fun hasNotificationPermission(context: Context): Boolean {
-    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    }
-    return true
+@Composable
+private fun SettingsLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+    )
 }
 
-private fun canScheduleExact(context: Context): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
-    val alarmManager = context.getSystemService(AlarmManager::class.java)
-    return alarmManager.canScheduleExactAlarms()
-}
+@Composable
+private fun okColor(): Color = if (LocalDarkTheme.current) DarkSuccess else Success
+
+@Composable
+private fun warnColor(): Color = if (LocalDarkTheme.current) DarkWarning else Warning

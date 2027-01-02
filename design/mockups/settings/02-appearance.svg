@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Giao diện</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Chọn chế độ hiển thị phù hợp</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="122" width="361" height="150" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="134" width="112" height="126" rx="12" fill="#F8F0DC" stroke="#BDA77D"/>
+  <rect x="38" y="146" width="92" height="38" rx="8" fill="#E8D5AE"/><text x="48" y="170" font-family="'Noto Serif',Georgia,serif" font-size="18" font-weight="700" fill="#102239">10</text><text x="76" y="166" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7" fill="#806D53">Tháng 2</text>
+  <rect x="38" y="194" width="92" height="16" rx="5" fill="#D3B887" opacity=".55"/><rect x="38" y="216" width="68" height="12" rx="4" fill="#D3B887" opacity=".4"/>
+  <text x="160" y="156" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#102239">Sáng</text>
+  <text x="160" y="176" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Giấy vàng cổ · chữ navy · đỏ son</text>
+  <text x="160" y="198" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Phù hợp ban ngày và ngoài trời.</text>
+  <circle cx="352" cy="150" r="11" fill="none" stroke="#BDA77D" stroke-width="2"/>
+
+  <g filter="url(#shadow)"><rect x="16" y="284" width="361" height="150" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="296" width="112" height="126" rx="12" fill="#171A1D" stroke="#4A4239"/>
+  <rect x="38" y="308" width="92" height="38" rx="8" fill="#22272B"/><text x="48" y="332" font-family="'Noto Serif',Georgia,serif" font-size="18" font-weight="700" fill="#F0E6D4">10</text><text x="76" y="328" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7" fill="#C0B39D">Tháng 2</text>
+  <rect x="38" y="356" width="92" height="16" rx="5" fill="#35312A"/><rect x="38" y="378" width="68" height="12" rx="4" fill="#35312A"/>
+  <text x="160" y="318" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#102239">Tối</text>
+  <text x="160" y="338" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Nền than · giấy tối · đỏ son dịu</text>
+  <text x="160" y="360" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Không dùng đen tuyệt đối.</text>
+  <circle cx="352" cy="312" r="11" fill="none" stroke="#BDA77D" stroke-width="2"/>
+
+  <g filter="url(#shadow)"><rect x="16" y="446" width="361" height="150" rx="16" fill="#F3E7CA" stroke="#A52624" stroke-width="2"/></g>
+  <rect x="28" y="458" width="112" height="126" rx="12" fill="#F8F0DC" stroke="#BDA77D"/>
+  <path d="M84 458h56v126h-56z" fill="#171A1D"/>
+  <rect x="38" y="470" width="40" height="38" rx="8" fill="#E8D5AE"/><rect x="90" y="470" width="40" height="38" rx="8" fill="#22272B"/>
+  <text x="48" y="494" font-family="'Noto Serif',Georgia,serif" font-size="18" font-weight="700" fill="#102239">10</text><text x="100" y="494" font-family="'Noto Serif',Georgia,serif" font-size="18" font-weight="700" fill="#F0E6D4">10</text>
+  <rect x="38" y="518" width="40" height="16" rx="5" fill="#D3B887" opacity=".55"/><rect x="90" y="518" width="40" height="16" rx="5" fill="#35312A"/>
+  <text x="160" y="480" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#102239">Theo hệ thống</text>
+  <text x="160" y="500" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Tự chuyển theo cài đặt Android</text>
+  <text x="160" y="522" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Đang chọn</text>
+  <circle cx="352" cy="474" r="11" fill="#A52624"/><path d="M346 474l4 4 7-8" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g filter="url(#shadow)"><rect x="16" y="612" width="361" height="92" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="30" y="638" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Nguyên tắc chế độ tối</text>
+  <text x="30" y="660" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Đỏ son và navy được điều chỉnh độ sáng để giữ nhận diện.</text>
+  <text x="30" y="680" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Chữ chính #F0E6D4, chữ phụ #C0B39D trên nền #171A1D.</text>
+
+  <text x="196" y="746" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Lựa chọn được áp dụng ngay và lưu trong SharedPreferences.</text>
+</svg>

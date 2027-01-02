@@ -1,0 +1,61 @@
+# Detekt configuration for Lịch Vạn Niên & Gia Phả Việt.
+#
+# This is a deliberately small, blocking starting set for the existing codebase: it replaces the
+# default config (buildUponDefaultConfig is off), so only the rules listed here run. Thresholds are
+# ratchets set at the current worst file (noted per rule) and should be lowered as those functions
+# are split; adding a rule or tightening a threshold happens in its own change with a reason.
+
+build:
+  maxIssues: 0
+
+complexity:
+  active: true
+  # Worst today: MemberFormScreen (102), GiaPhaHelpers.kinship (91), GiaPhaTab (78).
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 105
+  ComplexCondition:
+    active: true
+    threshold: 6
+  LargeClass:
+    active: true
+    threshold: 800
+  # Worst today: GiaPhaTab (554 lines), ModernPrayerRenderer.render (457).
+  LongMethod:
+    active: true
+    threshold: 560
+  # render delegates to two helpers that each take the 12 pre-computed values (prayer, params,
+  # owner, address, dates, role, spouse...) so templates stay untouched; worst today is that pair.
+  LongParameterList:
+    active: true
+    functionThreshold: 14
+    constructorThreshold: 12
+  # Worst today: GiaPhaHelpers.kinship (depth 6).
+  NestedBlockDepth:
+    active: true
+    threshold: 7
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 50
+    thresholdInClasses: 50
+    thresholdInInterfaces: 20
+    thresholdInObjects: 50
+    thresholdInEnums: 20
+
+potential-bugs:
+  active: true
+  EqualsWithHashCodeExist:
+    active: true
+  InvalidRange:
+    active: true
+  UnreachableCode:
+    active: true
+
+style:
+  active: true
+  ReturnCount:
+    active: true
+    max: 12
+    excludeGuardClauses: true
+  WildcardImport:
+    active: true

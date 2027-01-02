@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2400" viewBox="0 0 1080 2400">
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9D2B25"/><stop offset=".48" stop-color="#F8E9C9"/><stop offset="1" stop-color="#9D2B25"/></linearGradient>
+ <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF8E7" stop-opacity=".2"/><stop offset="1" stop-color="#A52624" stop-opacity=".12"/></linearGradient>
+ <pattern id="fibres" width="96" height="78" patternUnits="userSpaceOnUse">
+  <path d="M-8 18 Q18 7 48 18 T104 17 M-12 55 Q24 43 56 55 T108 54" fill="none" stroke="#E8D5AE" stroke-opacity=".11" stroke-width="1.5"/>
+  <path d="M20 0 Q26 20 18 38 T24 78 M78 0 Q70 24 80 42 T74 78" fill="none" stroke="#FFFFFF" stroke-opacity=".13" stroke-width="1"/>
+  <circle cx="14" cy="38" r="1.5" fill="#E8D5AE" opacity=".13"/><circle cx="65" cy="12" r="1.2" fill="#E8D5AE" opacity=".12"/>
+ </pattern>
+ <g id="cloud" fill="none" stroke="#E8D5AE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 72c34 0 42-30 72-30 20 0 26 18 12 28-12 8-24-4-14-14 14-14 36-8 48 10 13 20 38 22 52 4 14-18 35-24 50-10 10 10-2 24-16 17-13-7-7-25 12-25 24 0 36 20 60 20"/>
+  <path d="M32 90c34 8 54-3 76-16 22 13 52 22 84 10 20-8 34-18 50-30" opacity=".6"/>
+ </g>
+ <g id="lotus" fill="none" stroke="#A52624" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 12c20 22 24 48 0 70-24-22-20-48 0-70z"/>
+  <path d="M42 40c25-18 48-12 60 31-34 14-54-1-60-31zM98 40c-25-18-48-12-60 31 34 14 54-1 60-31z"/>
+  <path d="M18 67c27-10 49 0 52 39-34 3-51-10-52-39zM122 67c-27-10-49 0-52 39 34 3 51-10 52-39z"/>
+  <path d="M20 111c27 21 73 21 100 0"/>
+ </g>
+ <g id="plum" fill="none" stroke="#382D25" stroke-width="7" stroke-linecap="round">
+  <path d="M-12 130Q70 90 126 25T245-20M65 96Q105 105 144 140M126 25Q170 18 196-20"/>
+  <g fill="#A52624" stroke="#A52624" stroke-width="2">
+   <circle cx="72" cy="80" r="8"/><circle cx="88" cy="61" r="7"/><circle cx="106" cy="78" r="8"/><circle cx="126" cy="44" r="8"/><circle cx="151" cy="22" r="7"/><circle cx="171" cy="2" r="8"/><circle cx="144" cy="133" r="7"/><circle cx="164" cy="148" r="8"/>
+   <path d="M80 53l7-16 7 16-7 13zM115 91l7-15 7 15-7 13zM156 41l7-15 7 15-7 13z"/>
+  </g>
+ </g>
+</defs>
+<rect width="1080" height="2400" fill="url(#paper)"/><rect width="1080" height="2400" fill="url(#shade)"/><rect width="1080" height="2400" fill="url(#fibres)"/>
+<g fill="none" stroke="#E8D5AE" opacity=".22"><circle cx="540" cy="1150" r="520" stroke-width="22"/><circle cx="540" cy="1150" r="450" stroke-width="8"/><circle cx="540" cy="1150" r="370" stroke-width="5"/><path d="M540 630V1670M20 1150H1060M172 782l736 736M908 782l-736 736" stroke-width="5"/></g><use href="#cloud" x="-30" y="270" width="250" height="100"/>
+<!-- outer frame -->
+<rect x="26" y="24" width="1028" height="2352" rx="34" fill="none" stroke="#A52624" stroke-width="7"/>
+<rect x="42" y="40" width="996" height="2320" rx="26" fill="none" stroke="#E8D5AE" stroke-width="2.5" opacity=".8"/>
+<!-- header ornament and calendar panels -->
+<path d="M190 174H430M650 174H890" stroke="#A52624" stroke-width="3"/>
+
+<rect x="48" y="785" width="984" height="565" rx="34" fill="#FFF7E5" fill-opacity=".68" stroke="#A52624" stroke-width="6"/>
+<rect x="61" y="798" width="958" height="539" rx="25" fill="none" stroke="#E8D5AE" stroke-width="2.5"/>
+<path d="M540 885V1190M90 1198H990" stroke="#A52624" stroke-width="3"/>
+<circle cx="540" cy="1198" r="22" fill="#F4E3C1" stroke="#A52624" stroke-width="3"/>
+<path d="M540 1180v36M522 1198h36M528 1186l24 24M552 1186l-24 24" stroke="#A52624" stroke-width="2.5"/>
+<rect x="48" y="1400" width="470" height="340" rx="26" fill="#FFF7E5" fill-opacity=".76" stroke="#A52624" stroke-width="3"/>
+<rect x="562" y="1400" width="470" height="340" rx="26" fill="#FFF7E5" fill-opacity=".76" stroke="#A52624" stroke-width="3"/>
+<rect x="62" y="1414" width="442" height="74" rx="18" fill="#102239"/>
+<rect x="576" y="1414" width="442" height="74" rx="18" fill="#102239"/>
+<rect x="86" y="1780" width="908" height="106" rx="28" fill="#A52624" stroke="#E8D5AE" stroke-width="5"/>
+<rect x="100" y="1793" width="880" height="80" rx="20" fill="none" stroke="#F8F0DC" stroke-width="2"/>
+<g fill="none" stroke="#E8D5AE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".98">
+ <path d="M235 2020Q540 1810 845 2020Q760 1990 700 1970Q540 1888 380 1970Q320 1990 235 2020Z"/>
+ <path d="M275 2018Q540 1850 805 2018M315 2005Q540 1882 765 2005M365 1984Q540 1900 715 1984"/>
+ <path d="M280 2022H800M310 2040H770"/>
+ <path d="M345 2035V2220M735 2035V2220M395 2040V2220M685 2040V2220"/>
+ <path d="M455 2220V2085Q540 1988 625 2085V2220M485 2220V2100Q540 2045 595 2100V2220"/>
+ <path d="M515 2220V2130Q540 2100 565 2130V2220"/>
+ <path d="M250 2220H830M220 2240H860M185 2260H895"/>
+ <path d="M430 2055h220M450 2075h180M470 2095h140"/>
+ <path d="M290 2020l-28-24 30-12M790 2020l28-24-30-12"/>
+ <path d="M480 1950l60-45 60 45M500 1940l40-30 40 30"/>
+ </g>
+ <g fill="none" stroke="#102239" stroke-width="2" opacity=".6">
+ <path d="M330 2030l-22 20M360 2018l-18 22M720 2018l18 22M750 2030l22 20"/>
+ <path d="M505 2050v24M525 2045v28M545 2045v28M565 2050v24"/>
+ <path d="M450 2140h180M450 2170h180"/>
+ </g>
+ <!-- bottom landscape -->
+<path d="M0 2080Q140 1970 270 2060T540 2050T810 2040T1080 2020V2400H0Z" fill="#E8D5AE" fill-opacity=".18"/>
+<path d="M0 2200Q180 2100 330 2180T650 2180T1080 2140V2400H0Z" fill="#102239" fill-opacity=".13"/>
+<g fill="none" stroke="#A52624" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+ <path d="M150 2220v-155l28-24 28 24v155M178 2041l-28 24h56zM135 2220h86M143 2180h70"/>
+ <path d="M310 2230v-220l75-58 75 58v220M294 2010h182M320 2030h150M350 2050v180M420 2050v180M295 2230h180"/>
+ <path d="M282 2012q103-115 206 0M305 1994q80-90 160 0M340 1972q45-50 90 0"/>
+ <path d="M690 2250q70-80 145-20t150-8M700 2275q65-42 126-12t159-5"/>
+ <path d="M70 2250q65-90 120-32M60 2280q80-48 140-12M920 2240q55-75 110-20"/>
+</g>
+<g fill="none" stroke="#A52624" stroke-width="3" opacity=".9">
+ <path d="M0 2320q90-55 180 0t180 0t180 0t180 0t180 0t180 0"/>
+ <path d="M0 2355q90-55 180 0t180 0t180 0t180 0t180 0t180 0"/>
+</g>
+<use href="#lotus" x="70" y="2150" width="150" height="120"/>
+<use href="#lotus" x="850" y="2135" width="170" height="135"/>
+</svg>

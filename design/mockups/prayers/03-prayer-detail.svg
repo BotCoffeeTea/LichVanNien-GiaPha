@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#172D49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#102239">Văn khấn</text>
+  <g transform="translate(324 44)" fill="none" stroke="#172D49" stroke-width="1.8" stroke-linecap="round"><path d="M6 6c5-3 11-3 16 0v22c-5-3-11-3-16 0-5-3-11-3-16 0V6c5-3 11-3 16 0zM6 6v22"/></g>
+  <g transform="translate(359 44)" fill="none" stroke="#172D49" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M9 11v8M4 19l5-4 5 4"/></g>
+
+  <rect x="16" y="86" width="72" height="26" rx="13" fill="#172D49"/>
+  <text x="52" y="103" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#F8F0DC">Gia tiên</text>
+  <text x="102" y="103" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Gia tiên · Đọc ngắn</text>
+
+  <text x="16" y="146" font-family="'Noto Serif',Georgia,serif" font-size="25" font-weight="700" fill="#102239">Văn khấn gia tiên</text>
+  <text x="16" y="172" font-family="'Noto Serif',Georgia,serif" font-size="25" font-weight="700" fill="#102239">ngày thường</text>
+  <text x="16" y="196" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#806D53">Dùng khi thắp hương bàn thờ gia tiên vào ngày thường.</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="214" width="361" height="402" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <g transform="translate(30 228)" font-family="'Be Vietnam Pro',Arial,sans-serif">
+    <rect width="62" height="28" rx="9" fill="#F3E7CA" stroke="#BDA77D"/>
+    <text x="13" y="18" font-size="11" font-weight="700" fill="#172D49">A−</text>
+    <rect x="68" width="62" height="28" rx="9" fill="#F3E7CA" stroke="#BDA77D"/>
+    <text x="83" y="18" font-size="11" font-weight="700" fill="#172D49">A+</text>
+    <text x="142" y="18" font-size="9.5" fill="#806D53">Cỡ chữ 16 · Dễ đọc</text>
+  </g>
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif" fill="#102239" font-size="13.2">
+    <text x="32" y="286" font-size="14.5" font-weight="600">Nam mô A Di Đà Phật (3 lần).</text>
+    <text x="32" y="307" fill="#76502F">Con kính lạy chín phương Trời,</text>
+    <text x="32" y="328" fill="#76502F">mười phương Chư Phật, Chư Phật mười phương.</text>
+    <text x="32" y="349" fill="#76502F">Con kính lạy Hoàng thiên Hậu Thổ, chư vị Tôn thần.</text>
+    <text x="32" y="370" fill="#76502F">Con kính lạy các cụ Tổ khảo, Tổ tỷ,</text>
+    <text x="32" y="391" fill="#76502F">chư vị Hương linh gia tiên nội ngoại</text>
+    <text x="32" y="412" fill="#76502F">họ [họ của gia đình].</text>
+    <text x="32" y="433">Hôm nay là ngày [ngày] tháng [tháng] năm [năm],</text>
+    <text x="32" y="454">con là [họ tên gia chủ], ngụ tại [địa chỉ],</text>
+    <text x="32" y="475">thành tâm sắm lễ, hương hoa trà quả,</text>
+    <text x="32" y="496">thắp nén tâm hương dâng lên trước án.</text>
+    <text x="32" y="517">Con cúi xin chư vị Tổ tiên, Hương linh</text>
+    <text x="32" y="538">gia tiên nội ngoại chứng giám lòng thành,</text>
+    <text x="32" y="559">thụ hưởng lễ vật, phù hộ độ trì…</text>
+  </g>
+  <text x="196" y="606" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Cuộn để đọc toàn bộ nội dung gốc</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="628" width="361" height="66" rx="14" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="652" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#A52624">GHI CHÚ</text>
+  <text x="30" y="672" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#76502F">Thay các phần trong dấu [ ] bằng tên, địa chỉ và vai vế.</text>
+  <text x="30" y="686" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#76502F">Nội dung mang tính tham khảo văn hóa truyền thống.</text>
+
+  <rect x="16" y="708" width="174" height="44" rx="12" fill="#A52624"/>
+  <text x="103" y="736" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#F8F0DC">Sao chép</text>
+  <rect x="200" y="708" width="177" height="44" rx="12" fill="#172D49"/>
+  <text x="288" y="736" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#F8F0DC">Chia sẻ</text>
+  <text x="196" y="776" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Chưa có tính năng yêu thích trong mã nguồn hiện tại</text>
+</svg>

@@ -1,0 +1,32 @@
+# Security Report (BOTAI audit)
+
+Scope: app module `com.lichvannien.giapha` and imported package `com.lichviet.offline`.
+
+## Findings verified in code
+- No network permission, no accounts, no secrets in repository. All data stays on device.
+- `FileProvider` authority `${applicationId}.fileprovider` is not exported and (after this cycle) only
+  exposes `cache/exports/`; sharing uses read-grant flags.
+- `GiReminderReceiver` is `exported="false"`. Both boot receivers are exported for the protected
+  `BOOT_COMPLETED` broadcast only; they perform no privileged action from intent data. `WallpaperDayReceiver`
+  is `exported="false"` and ignores intents with any other action; the exact midnight alarm is guarded by
+  `canScheduleExactAlarms()` with an inexact while-idle fallback.
+- Print export loads local HTML in a `WebView` with `javaScriptEnabled = false`; the document title is
+  HTML-escaped and the view reference is dropped once the print adapter is created.
+- Notification calls check `POST_NOTIFICATIONS` (and notification-enabled state) directly before
+  notifying; Android lint's `MissingPermission` gate now enforces this in CI. The lock-screen calendar
+  notification is a public-visibility ongoing bar with only today's calendar and next event/giỗ/holiday
+  title, shown on the lock screen by explicit user switch; the `ACTION_USER_PRESENT` receiver is registered
+  with `RECEIVER_NOT_EXPORTED`.
+- Reminder/file data is written through temp-file rename inside `filesDir`/`noBackupFilesDir`.
+- Notification tap extras (`eventId`, `openWallpaper`, `openFamily`) are consumed from the intent so
+  stale extras cannot retrigger navigation.
+
+## Residual risks
+- Local JSON data (sổ giỗ, gia phả, ảnh đính kèm base64) is unencrypted and `allowBackup` is true.
+- Imported `MemberDetail`/`GiaPhaViews` start external `tel:`, `https://zalo.me`, and user-entered social
+  URLs via `Intent`; values come from local user input only.
+- Static analysis: Android lint runs in CI on the debug variant and blocks on errors; warnings are triaged
+  and the remaining ones are dependency/targetSdk version notices (TD-10). detekt and ktlint
+  (`:app:detekt`, `:app:ktlintCheck` with curated rules) also run in CI and block on findings.
+
+Verdict: no blocking security issue found in the audited changes.

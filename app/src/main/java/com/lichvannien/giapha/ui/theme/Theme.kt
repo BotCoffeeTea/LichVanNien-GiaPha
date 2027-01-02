@@ -10,73 +10,81 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.lichvannien.giapha.data.model.ThemeMode
 
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
 private val LightColors = lightColorScheme(
-    primary = Jade,
-    onPrimary = Color.White,
-    primaryContainer = JadeMist,
-    onPrimaryContainer = JadeDeep,
-    secondary = Gold,
-    onSecondary = Color.White,
-    secondaryContainer = GoldSoft,
-    onSecondaryContainer = Color(0xFF4B3513),
-    tertiary = Terracotta,
-    onTertiary = Color.White,
-    tertiaryContainer = TerracottaSoft,
-    onTertiaryContainer = Color(0xFF5A1F12),
-    background = RicePaper,
-    onBackground = Ink,
-    surface = Paper,
-    onSurface = Ink,
-    surfaceVariant = Parchment,
-    onSurfaceVariant = MutedInk,
-    outline = Line,
-    outlineVariant = Line.copy(alpha = 0.55f),
-    error = Terracotta,
-    onError = Color.White,
-    errorContainer = TerracottaSoft,
-    onErrorContainer = Color(0xFF5A1F12),
+    primary = CinnabarRed,
+    onPrimary = LightPaper,
+    primaryContainer = Color(0xFFF1D6D2),
+    onPrimaryContainer = DeepRed,
+    secondary = NavyBlue,
+    onSecondary = LightPaper,
+    secondaryContainer = Color(0xFFD5DCE6),
+    onSecondaryContainer = DeepNavy,
+    tertiary = InkBrown,
+    onTertiary = LightPaper,
+    tertiaryContainer = Color(0xFFE4D4B2),
+    onTertiaryContainer = Color(0xFF3E2A10),
+    background = HeritagePaper,
+    onBackground = DeepNavy,
+    surface = RicePaper,
+    onSurface = DeepNavy,
+    surfaceVariant = LightPaper,
+    onSurfaceVariant = MutedText,
+    outline = Divider,
+    outlineVariant = Color(0x8CD3B887),
+    error = CinnabarRed,
+    onError = LightPaper,
+    errorContainer = Color(0xFFF1D6D2),
+    onErrorContainer = DeepRed,
+    scrim = Color(0x73102239),
+    surfaceTint = Color.Transparent,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = NightJade,
-    onPrimary = Color(0xFF123326),
-    primaryContainer = NightJadeContainer,
-    onPrimaryContainer = Color(0xFFC6EAD8),
-    secondary = NightGold,
-    onSecondary = Color(0xFF3F2D10),
-    secondaryContainer = NightGoldContainer,
-    onSecondaryContainer = Color(0xFFF6E3BF),
-    tertiary = Color(0xFFE6A08E),
-    onTertiary = Color(0xFF4E1D12),
-    tertiaryContainer = Color(0xFF5A2A20),
-    onTertiaryContainer = Color(0xFFFBD9D0),
-    background = Night,
-    onBackground = NightInk,
-    surface = NightSurface,
-    onSurface = NightInk,
-    surfaceVariant = NightSurfaceHigh,
-    onSurfaceVariant = NightMuted,
-    outline = NightLine,
-    outlineVariant = NightLine.copy(alpha = 0.7f),
-    error = Color(0xFFFFB4A8),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF7A2A1E),
+    primary = DarkCinnabar,
+    onPrimary = DarkBackground,
+    primaryContainer = Color(0xFF5A2A24),
+    onPrimaryContainer = Color(0xFFFBD9D2),
+    secondary = DarkNavyAccent,
+    onSecondary = Color(0xFF101820),
+    secondaryContainer = Color(0xFF26384D),
+    onSecondaryContainer = Color(0xFFD6E3F5),
+    tertiary = Color(0xFFC9A77A),
+    onTertiary = Color(0xFF2A1C0C),
+    tertiaryContainer = Color(0xFF4A3820),
+    onTertiaryContainer = Color(0xFFF6E3BF),
+    background = DarkBackground,
+    onBackground = DarkPrimaryText,
+    surface = DarkSurface,
+    onSurface = DarkPrimaryText,
+    surfaceVariant = DarkPaper,
+    onSurfaceVariant = DarkSecondaryText,
+    outline = DarkOutline,
+    outlineVariant = DarkDivider,
+    error = DarkError,
+    onError = Color(0xFF2A0E0B),
+    errorContainer = Color(0xFF5C231D),
     onErrorContainer = Color(0xFFFFDAD4),
+    scrim = Color(0x8C171A1D),
+    surfaceTint = Color.Transparent,
 )
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(26.dp),
 )
 
 @Composable
@@ -94,19 +102,22 @@ fun LichGiaTheme(
         SideEffect {
             val activity = view.context.findActivity() ?: return@SideEffect
             val controller = WindowCompat.getInsetsController(activity.window, view)
-            controller.isAppearanceLightStatusBars = !darkTheme
+            // Headers are navy or cinnabar, so status bar content stays light.
+            controller.isAppearanceLightStatusBars = false
             controller.isAppearanceLightNavigationBars = !darkTheme
         }
     }
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = AppTypography,
-        shapes = AppShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }
 
-private fun Context.findActivity(): Activity? {
+internal fun Context.findActivity(): Activity? {
     var current: Context? = this
     while (current is ContextWrapper) {
         if (current is Activity) return current

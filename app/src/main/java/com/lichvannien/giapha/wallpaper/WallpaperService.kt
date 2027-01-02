@@ -13,6 +13,8 @@ import androidx.core.content.ContextCompat
 import com.lichvannien.giapha.core.calendar.DayInfoProvider
 import com.lichvannien.giapha.core.events.EventSchedule
 import com.lichvannien.giapha.data.EventRepository
+import com.lichvannien.giapha.data.SettingsRepository
+import com.lichvannien.giapha.data.model.WallpaperTemplate
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDate
@@ -27,16 +29,42 @@ data class WallpaperResult(
 class WallpaperService(
     private val context: Context,
     private val eventRepository: EventRepository,
+    private val settingsRepository: SettingsRepository,
     private val dayInfoProvider: DayInfoProvider = DayInfoProvider(),
 ) {
     fun renderFor(date: LocalDate = LocalDate.now()): Bitmap {
-        val events = eventRepository.events.value
-        val today = date
-        val upcoming = events.mapNotNull { event ->
-            EventSchedule.nextOccurrence(event, today)?.let { date -> WallpaperEvent(event.title, date) }
-        }.minByOrNull { it.date }
-        return WallpaperRenderer.render(dayInfoProvider.dayInfo(today), upcoming)
+        val settings = settingsRepository.settings.value
+        val aspect = settings.wallpaperAspect
+        return renderForTemplate(date, settings.wallpaperTemplate, aspect.width, aspect.height)
     }
+
+    fun lines(date: LocalDate = LocalDate.now()) = WallpaperRenderer.lines(dayInfoProvider.dayInfo(date), upcoming(date))
+
+    private fun upcoming(today: LocalDate): List<WallpaperEvent> = eventRepository.events.value.mapNotNull { event ->
+        EventSchedule.nextOccurrence(event, today)?.let { WallpaperEvent(event.title, it, event.kind) }
+    }.sortedBy { it.date }.take(3)
+
+    fun renderForTemplate(
+        date: LocalDate = LocalDate.now(),
+        template: WallpaperTemplate,
+        width: Int = 1080,
+        height: Int = 2400,
+    ): Bitmap {
+        val today = date
+        val upcoming = upcoming(today)
+        return WallpaperRenderer.render(
+            context = context,
+            dayInfo = dayInfoProvider.dayInfo(today),
+            upcomingEvents = upcoming,
+            template = template,
+            width = width,
+            height = height,
+        )
+    }
+
+    /** Small 9:20 preview used by the template chooser (same ratio as the full wallpaper). */
+    fun renderTemplatePreview(template: WallpaperTemplate, date: LocalDate = LocalDate.now()): Bitmap =
+        renderForTemplate(date, template, width = 270, height = 600)
 
     fun saveToGallery(bitmap: Bitmap, date: LocalDate = LocalDate.now()): String? {
         val name = "lich_van_nien_${date}.png"
@@ -91,26 +119,27 @@ class WallpaperService(
     fun setLockScreen(bitmap: Bitmap): Boolean {
         return runCatching {
             val manager = WallpaperManager.getInstance(context)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                manager.setBitmap(
-                    bitmap,
-                    null,
-                    true,
-                    WallpaperManager.FLAG_LOCK,
-                )
-            } else {
-                manager.setBitmap(bitmap)
-            }
+            manager.setBitmap(
+                bitmap,
+                null,
+                true,
+                WallpaperManager.FLAG_LOCK,
+            )
             true
         }.getOrDefault(false)
     }
 
     fun generateAndSet(date: LocalDate = LocalDate.now()): WallpaperResult {
-        val bitmap = renderFor(date)
-        val savedUri = saveToGallery(bitmap, date)
+        val settings = settingsRepository.settings.value
+        val template = settings.wallpaperTemplate
+        val aspect = settings.wallpaperAspect
+        val bitmap = renderForTemplate(date, template, aspect.width, aspect.height)
         val lockSet = setLockScreen(bitmap)
+        val savedUri = if (template == WallpaperTemplate.CUSTOM) null
+            else saveToGallery(bitmap, date)
         val message = when {
             lockSet -> "Đã đặt ảnh lịch làm màn hình khóa."
+            template == WallpaperTemplate.CUSTOM -> "Không thể đặt màn hình khóa. Chọn Lưu ảnh vào thư viện để đặt thủ công."
             savedUri != null -> "Thiết bị không cho đặt màn hình khóa. Ảnh đã được lưu."
             else -> "Không thể đặt màn hình khóa hoặc lưu ảnh trên thiết bị này."
         }

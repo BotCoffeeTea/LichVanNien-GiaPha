@@ -1,0 +1,38 @@
+name: Export paper textures
+
+on:
+  push:
+    paths:
+      - "design/assets/paper/*.svg"
+      - "design/scripts/export_paper_webp.sh"
+      - ".github/workflows/design-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install SVG and WebP tools
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin webp
+
+      - name: Export paper WebP textures
+        run: bash design/scripts/export_paper_webp.sh
+
+      - name: Commit generated WebP files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/assets/paper/*.webp
+          if git diff --cached --quiet; then
+            echo "WebP textures are up to date."
+          else
+            git commit -m "chore(design): export paper WebP textures"
+            git push
+          fi

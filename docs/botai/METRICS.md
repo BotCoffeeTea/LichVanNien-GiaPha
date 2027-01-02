@@ -1,0 +1,70 @@
+# Metrics — Lịch Vạn Niên & Gia Phả Việt
+
+Baseline measured on 2027-01-01 from the repository at commit `11f99c6` (branch
+`design/heritage-modern`) with repository search/file tools and GitHub Actions history. No shell,
+emulator or device is available in this environment, so runtime metrics and coverage are marked
+"no baseline yet" rather than guessed.
+
+## Indicators and baseline
+
+| # | Indicator | Direction | Baseline | How to reproduce |
+|---|---|---|---|---|
+| M1 | JVM unit test methods (`@Test`) | higher | 146 in 26 files | `grep -rE '^\s*@Test' app/src/test \| wc -l` (here: search `@Test` in `app/src/test`) |
+| M2 | Test Kotlin files | higher | 26 | `find app/src/test -name '*.kt' \| wc -l` |
+| M3 | Main Kotlin source files | context | 99 | `find app/src/main -name '*.kt' \| wc -l` |
+| M4 | Files over the 800-line convention | lower | 0 (largest `SoGioTab.kt`, 774 lines) | `wc -l $(find app/src/main -name '*.kt') \| sort -n \| tail` |
+| M5 | TODO/FIXME/XXX/HACK markers in Kotlin sources | lower | 0 | `grep -rnE '\b(TODO\|FIXME\|XXX\|HACK)\b' app/src/main --include='*.kt'` |
+| M6 | Duplicate Sổ Giỗ JSON readers | lower | 1 (`GioBookRepository.read`; the lock-screen bar now uses it too — AIC-2) | search `lv_anniversary_book_v1.json` readers in `app/src/main` |
+| M7 | Event backup import size bound | bounded | 2,000,000 chars (`EventBackup.readLimited`, AIC-3) | `EventBackup.kt`, `EventBackupControls.kt` |
+| M8 | README references to non-existent packages/files | lower | 0 (was 3: `ui/family`, `ui/prayers`, `family_members.json` — fixed in AIC-1) | compare README structure/data sections with `app/src/main/java/com/lichvannien/giapha/ui` and JSON store names |
+| M9 | Shared icon-only controls without accessibility label | lower | 0 (was 2: legacy `AppHeader` back and `FavoriteStar` — fixed in AIC-4) | review `com.lichviet.offline.ui.Theme.kt` and `ui/vankhan/VanKhanScreen.kt` |
+| M10 | Android lint warnings | lower | 25 (all dependency/version notices) at run 53163701439 | CI log `Lint report summary`, artifact `android-lint-report` |
+| M10b | Detekt findings (curated rule set in `config/detekt/detekt.yml`) | lower | 0 at the ratcheted thresholds (runs 53173274590 / 53173336103; `LongParameterList` 12 → 14 for the split render helpers); first run found 12 complexity findings (worst: MemberFormScreen 102, GiaPhaTab 554 lines, kinship 91, ModernPrayerRenderer 457 lines — split in AIC-15) | CI step `Static analysis (detekt)`, report `app/build/reports/detekt/detekt.txt` |
+| M10c | Instrumented Compose UI tests | higher | 5 test methods in 4 files (`LichTopBarTest` ×2, `AppHeaderTest`, `VanKhanFavoritesTest`, `ClassicalPrayerFillTest`), all pass on an API 30 emulator (runs 53232535070, 53232566831, 53238311790, 53238334081) | CI job `instrumented`, report artifact `android-instrumented-test-report` |
+| M11 | Android lint errors | lower | 0 | same as M10 |
+| M12 | CI job durations | lower | build job 6m03s (unit + APK, JaCoCo, detekt, ktlint, lint) in run 53239690047; instrumented job 5m29s (emulator API 30); earlier: build 4m31s–5m06s in runs 53238311790 / 53238334081 and 3m51s in run 53173336103 before ktlint | GitHub Actions run page / checks |
+| M13 | Debug APK size | lower | no baseline yet (artifact uploaded, size not read here) | download `lich-van-nien-debug-apk` artifact from the run page |
+| M14 | Cold start time / memory | lower | no baseline yet (no device) | Android Studio profiler or Macrobenchmark on a device |
+| M15 | Unit test coverage (JaCoCo, debug unit tests) | higher | LINE 13.7% (1749/12811), BRANCH 7.5% (915/12225), INSTRUCTION 9.2% (14987/163770), COMPLEXITY 8.5% — run 53239690047; **ratchet floor in CI: LINE ≥ 11.0%**; earlier baselines: LINE 13.0% (`0b7370e`), 11.3% (`1353bfc`), 11.2% (`8fc3830`) | `./gradlew :app:jacocoTestReport`, numbers printed in the CI `Code coverage (JaCoCo)` step and job summary; report artifact `android-coverage-report` |
+| M16 | Dependency vulnerabilities | lower | no offline scanner; Dependabot configured (weekly `gradle` and `github-actions` checks, max 5 PRs each) in `.github/dependabot.yml` | GitHub Insights → Dependency graph / Dependabot alerts |
+| M17 | Runtime dependencies | lower | 15 `implementation` entries (one Compose BOM platform); no dynamic versions; upgraded to AGP 8.9.1, Kotlin 2.1.20, Compose BOM 2025.05.00, compileSdk/targetSdk 36 | `app/build.gradle.kts`, `gradle/libs.versions.toml` |
+| M18 | SDK level | higher | compileSdk/targetSdk 36 (was 35), minSdk 26; Gradle 8.14.3 (was 8.11.1, AIC-12) | `app/build.gradle.kts`, `gradle/wrapper/gradle-wrapper.properties` |
+| M19 | Kotlin style rules gated by ktlint | higher | 2 curated rules enabled (`no-wildcard-imports`, `no-trailing-spaces`) in `.editorconfig` via ktlint plugin 15.0.1; `ktlintFormat` available; remaining standard rules staged (TD-13) | `./gradlew :app:ktlintCheck`, CI step `Kotlin style (ktlint)` |
+
+## Protected indicators (must not regress)
+
+- P1: every `@Test` in `app/src/test` passes in GitHub Actions.
+- P2: `:app:assembleDebug` builds and uploads the APK artifact.
+- P3: `:app:lintDebug`, `:app:detekt` and `:app:ktlintCheck` pass (no lint errors, no detekt findings,
+  curated ktlint rules clean; lint warning count is read from the CI log — 25 before the SDK 36
+  upgrade, not re-read after it), and the `instrumented` job's Compose tests pass on API 30.
+- P4: public behaviour and stored data formats stay compatible (events JSON, Sổ Giỗ JSON, Gia phả
+  JSON/CSV, preferences keys, exported backup JSON); no feature is removed.
+- P5: no new runtime dependency without an explicit reason and risk note.
+- P6: no secrets committed.
+
+## Accept-bar for a change ("better" definition)
+
+A change is kept only if it improves at least one indicator above, does not worsen P1–P6, survives
+the adversarial review in `IMPROVEMENT_LOG.md`, and carries before/after evidence from a real CI run
+(or an exact static count when no runtime measurement applies).
+
+## Cycle results
+
+| Cycle | Axis | Indicator move | CI evidence |
+|---|---|---|---|
+| AIC-1 | DX / docs | M8 stale README references 3 → 0; commands listed 1 → 3; README 62 → 100 lines | docs commit `3b760af`, run 53169069955 PASS |
+| AIC-2 | Code quality / reliability | M6 duplicate Sổ Giỗ readers 2 → 1; `LockscreenCalendar.kt` 254 → 235 lines | commit `943465d`, run 53169186389 PASS |
+| AIC-3 | Reliability / input boundary | M7 import read unbounded → 2,000,000 chars; M1 135 → 137 | commit `dc9ef57`, run 53169636289 PASS |
+| AIC-4 | Accessibility | M9 unlabeled shared icon-only controls 2 → 0 | commit `8938704`, run 53169666333 PASS |
+| AIC-5 | Tooling: coverage + static analysis | M15 baseline measured (LINE 11.2%); M10b detekt 12 → 0; wildcard imports 5 → 0 | commits `4832c09`, `297aba8`, `8fc3830`, `e8b8cee`; builds in runs 53171821862 (failed, config), 53172500981 (failed, findings), 53173274590 PASS |
+| AIC-6 | Testing: instrumentation | M10c 0 → 2 Compose tests passing on emulator API 30 | commit `fc40cd1`, run 53173298743 PASS (build + instrumented) |
+| AIC-7 | Build: TD-10 upgrade | M18 compileSdk/targetSdk 35 → 36; AGP 8.9.1 / Kotlin 2.1.20 / Gradle 8.11.1 / Compose BOM 2025.05.00; M15 LINE 11.3% | commit `1353bfc`, run 53173336103 PASS (build + instrumented) |
+| AIC-8 | Testing: prayer renderer + warnings | M15 LINE 11.3% → 13.0% (BRANCH 6.4% → 7.0%); M1 137 → 146; compiler warnings 4 → 0 | commits `0b7370e`, `7ae99eb`, runs 53175977498 and 53176863465 PASS (build + instrumented) |
+| AIC-9 | CI/security guardrails | coverage ratchet floor LINE ≥ 11.0%; M16 Dependabot configured for Gradle + Actions | commit `cdc6b49`, run 53175995928 PASS (build + instrumented) |
+| AIC-10 | Testing: favorites flow | M10c 2 → 4 instrumented tests (3 files); favorites star/chip flow verified on emulator | commit `b166e33`, run 53232535070 PASS (build + instrumented) |
+| AIC-11 | CI maintenance | GitHub Actions at Node 24 majors; CI annotations 2 → 1 | commit `04e72fc`, run 53232566831 PASS (build + instrumented) |
+| AIC-12 | Build maintenance | M18 Gradle 8.11.1 → 8.14.3 with AGP 8.9.1 unchanged | commit `b783ca2`, run 53238289745 PASS (build + instrumented) |
+| AIC-13 | Code style tooling | ktlint 15.0.1 added; M19 2 curated rules gated + formatter tasks | commit `9eae953`, run 53238311790 PASS (build + instrumented) |
+| AIC-14 | Testing: prayer profile fill | M10c 4 → 5 instrumented tests (4 files); fill/restore flow verified on emulator | commit `76002fb`, run 53238334081 PASS (build + instrumented) |
+| AIC-15 | Code quality: complexity (TD-12) | `ModernPrayerRenderer.render` 457 lines → 14 + two helpers; templates unchanged; detekt thresholds +2 params; M15 LINE measured 13.7% | commits `d2ff9f8` (compile failure), `be88450` (fix), run 53239690047 PASS (build + instrumented) |

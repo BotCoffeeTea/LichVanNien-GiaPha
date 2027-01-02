@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#171A1D"/>
+  <rect width="1200" height="120" fill="#22272B"/>
+  <text x="42" y="56" font-family="'Noto Serif',Georgia,serif" font-size="30" font-weight="700" fill="#F0E6D4">DARK MODE · GIỮ TINH THẦN CỔ</text>
+  <text x="44" y="88" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#C0B39D">KHÔNG ĐEN TUYỆT ĐỐI · ĐỎ SON DỊU · NAVY SÁNG HƠN</text>
+
+  <!-- Dark phone mockup, self-contained -->
+  <g transform="translate(42 150)">
+    <rect width="330" height="714" rx="18" fill="#171A1D" stroke="#4A4239"/>
+    <rect width="330" height="84" rx="18" fill="#102239"/>
+    <rect y="70" width="330" height="14" fill="#102239"/>
+    <rect y="83" width="330" height="2" fill="#6E6254"/>
+    <text x="16" y="20" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#F0E6D4">9:41</text>
+    <rect x="14" y="38" width="32" height="32" rx="8" fill="#D36A5D"/>
+    <g transform="translate(30 54)" fill="none" stroke="#171A1D" stroke-width="1.4" stroke-linecap="round">
+      <circle r="9" opacity=".5"/><path d="M0-6c3 3 4 6 0 9-4-3-3-6 0-9z"/><path d="M-6-1c4-2 8-1 9 5-5 2-8-1-9-5zM6-1c-4-2-8-1-9 5 5 2 8-1 9-5z"/>
+    </g>
+    <text x="58" y="54" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#F0E6D4">Lịch Vạn Niên</text>
+    <text x="58" y="69" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7" letter-spacing="1.2" fill="#C0B39D">CHẾ ĐỘ TỐI · GIẤY CỔ</text>
+    <rect x="14" y="98" width="302" height="40" rx="10" fill="#22272B" stroke="#4A4239"/>
+    <text x="165" y="124" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#F0E6D4">Tháng 2 · 2024</text>
+    <rect x="14" y="148" width="302" height="254" rx="14" fill="#22272B" stroke="#4A4239"/>
+    <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#C0B39D" text-anchor="middle">
+      <text x="42" y="170">T2</text><text x="83" y="170">T3</text><text x="124" y="170">T4</text><text x="165" y="170">T5</text><text x="206" y="170">T6</text><text x="247" y="170">T7</text><text x="288" y="170" fill="#D36A5D">CN</text>
+    </g>
+    <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" text-anchor="middle" fill="#F0E6D4">
+      <text x="42" y="204" opacity=".4">29</text><text x="83" y="204" opacity=".4">30</text><text x="124" y="204" opacity=".4">31</text><text x="165" y="204">1</text><text x="206" y="204">2</text><text x="247" y="204">3</text><text x="288" y="204" fill="#D36A5D">4</text>
+      <text x="42" y="244">5</text><text x="83" y="244">6</text><text x="124" y="244">7</text><text x="165" y="244">8</text><text x="206" y="244">9</text>
+      <circle cx="247" cy="239" r="14" fill="#D36A5D"/><text x="247" y="244" fill="#171A1D" font-weight="700">10</text>
+      <text x="288" y="244" fill="#D36A5D">11</text>
+      <text x="42" y="284">12</text><text x="83" y="284">13</text><text x="124" y="284">14</text><text x="165" y="284">15</text><text x="206" y="284">16</text><text x="247" y="284">17</text><text x="288" y="284" fill="#D36A5D">18</text>
+      <text x="42" y="324">19</text><text x="83" y="324">20</text><text x="124" y="324">21</text><text x="165" y="324">22</text><text x="206" y="324">23</text><text x="247" y="324">24</text><text x="288" y="324" fill="#D36A5D">25</text>
+      <text x="42" y="364">26</text><text x="83" y="364">27</text><text x="124" y="364">28</text><text x="165" y="364">29</text>
+    </g>
+    <rect x="14" y="414" width="302" height="116" rx="14" fill="#35312A" stroke="#6E6254"/>
+    <rect x="14" y="414" width="5" height="116" rx="2.5" fill="#D36A5D"/>
+    <text x="32" y="438" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" font-weight="700" letter-spacing="1" fill="#C0B39D">NGÀY ĐANG CHỌN</text>
+    <text x="30" y="490" font-family="'Noto Serif',Georgia,serif" font-size="46" font-weight="700" fill="#F0E6D4">10</text>
+    <text x="92" y="458" font-family="'Noto Serif',Georgia,serif" font-size="14" font-weight="700" fill="#F0E6D4">Mùng 1 Tết Nguyên Đán</text>
+    <text x="92" y="478" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#C0B39D">Thứ Bảy · Tháng 2, 2024</text>
+    <text x="92" y="496" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#7892B2">Ngày Giáp Thìn · Tiết Lập xuân</text>
+    <text x="32" y="518" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#D36A5D">Xem chi tiết ngày →</text>
+    <rect x="14" y="538" width="302" height="90" rx="12" fill="#22272B" stroke="#4A4239"/>
+    <text x="26" y="558" font-family="'Noto Serif',Georgia,serif" font-size="13" font-weight="700" fill="#F0E6D4">Sắp tới</text>
+    <text x="26" y="579" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#F0E6D4">Rằm tháng Giêng</text>
+    <text x="26" y="594" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" fill="#C0B39D">24/02/2024 · Còn 14 ngày</text>
+    <path d="M26 602h278" stroke="#4A4239"/>
+    <text x="26" y="620" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" font-weight="600" fill="#F0E6D4">Giỗ Tổ Hùng Vương</text>
+    <rect y="652" width="330" height="62" fill="#22272B"/>
+    <path d="M0 652h330" stroke="#4A4239"/>
+    <g font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="8" font-weight="600" text-anchor="middle">
+      <text x="33" y="696" fill="#D36A5D">Lịch</text><text x="99" y="696" fill="#C0B39D">Gia phả</text><text x="165" y="696" fill="#C0B39D">Sự kiện</text><text x="231" y="696" fill="#C0B39D">Văn khấn</text><text x="297" y="696" fill="#C0B39D">Cài đặt</text>
+    </g>
+  </g>
+
+  <g font-family="'Be Vietnam Pro',Arial,sans-serif">
+    <text x="430" y="184" font-size="16" font-weight="700" letter-spacing="2" fill="#C0B39D">TOKEN CHẾ ĐỘ TỐI</text>
+    <g font-size="14" text-anchor="middle" font-weight="600">
+      <rect x="430" y="204" width="160" height="80" rx="12" fill="#171A1D" stroke="#6E6254"/><text x="510" y="270" fill="#F0E6D4">Background</text>
+      <rect x="604" y="204" width="160" height="80" rx="12" fill="#22272B" stroke="#6E6254"/><text x="684" y="270" fill="#F0E6D4">Surface</text>
+      <rect x="778" y="204" width="160" height="80" rx="12" fill="#35312A" stroke="#6E6254"/><text x="858" y="270" fill="#F0E6D4">PaperDark</text>
+      <rect x="952" y="204" width="190" height="80" rx="12" fill="#D36A5D"/><text x="1047" y="270" fill="#171A1D">Cinnabar #D36A5D</text>
+      <rect x="430" y="300" width="160" height="80" rx="12" fill="#7892B2"/><text x="510" y="366" fill="#101820">NavyAccent</text>
+      <rect x="604" y="300" width="210" height="80" rx="12" fill="#22272B" stroke="#6E6254"/><text x="709" y="366" fill="#F0E6D4">PrimaryText #F0E6D4</text>
+      <rect x="828" y="300" width="210" height="80" rx="12" fill="#22272B" stroke="#6E6254"/><text x="933" y="366" fill="#C0B39D">SecondaryText #C0B39D</text>
+    </g>
+    <text x="430" y="438" font-size="16" font-weight="700" letter-spacing="2" fill="#C0B39D">NGUYÊN TẮC</text>
+    <text x="430" y="474" font-size="15" fill="#F0E6D4">• Nền than ấm, không dùng #000000.</text>
+    <text x="430" y="504" font-size="15" fill="#F0E6D4">• Đỏ son sáng hơn (#D36A5D) để giữ vai trò hành động chính.</text>
+    <text x="430" y="534" font-size="15" fill="#F0E6D4">• Navy chuyển thành #7892B2 cho icon và liên kết.</text>
+    <text x="430" y="564" font-size="15" fill="#F0E6D4">• Thẻ dùng PaperDark #35312A, viền #6E6254.</text>
+    <text x="430" y="594" font-size="15" fill="#F0E6D4">• Texture giấy tối chỉ phủ rất nhẹ, không giảm tương phản.</text>
+    <text x="430" y="624" font-size="15" fill="#F0E6D4">• Trạng thái chọn vẫn dùng đỏ son + vòng sáng.</text>
+    <text x="430" y="654" font-size="15" fill="#F0E6D4">• Không đảo màu máy móc từ bảng màu sáng.</text>
+  </g>
+</svg>

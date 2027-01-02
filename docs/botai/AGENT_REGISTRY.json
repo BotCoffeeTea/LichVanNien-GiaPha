@@ -1,0 +1,30 @@
+{
+  "mode": "role-based single-agent execution",
+  "note": "Roles are executed sequentially by one agent; no parallel agents were actually run.",
+  "roles": [
+    {"id": "01", "name": "Chief Orchestrator", "scope": "task graph, priorities, integration decisions"},
+    {"id": "02", "name": "Chief Architect", "scope": "module boundaries, navigation, packages"},
+    {"id": "03", "name": "Technical Strategist", "scope": "roadmap and tradeoff analysis"},
+    {"id": "04", "name": "System Analyst", "scope": "requirements and repository survey"},
+    {"id": "05", "name": "Research Scientist", "scope": "comparative research of approaches"},
+    {"id": "06", "name": "Principal Engineer", "scope": "implementation of cross-cutting changes"},
+    {"id": "07", "name": "Algorithm Specialist", "scope": "lunar calendar, schedule, kinship rules"},
+    {"id": "08", "name": "Data Engineer", "scope": "JSON stores, import of content and family data"},
+    {"id": "09", "name": "Integration Engineer", "scope": "imported suites wired into tabs and routes"},
+    {"id": "10", "name": "Product Strategist", "scope": "feature value and scope control"},
+    {"id": "11", "name": "UI/UX Designer", "scope": "heritage design system, screens, wallpaper"},
+    {"id": "12", "name": "Accessibility Specialist", "scope": "semantics, touch targets, text sizing"},
+    {"id": "13", "name": "Platform Specialist", "scope": "Android 13, edge-to-edge, insets, receivers"},
+    {"id": "14", "name": "Performance Engineer", "scope": "startup loading, rendering cost"},
+    {"id": "15", "name": "Database Engineer", "scope": "filesDir JSON durability and migration"},
+    {"id": "16", "name": "DevOps Engineer", "scope": "GitHub Actions build and APK artifacts"},
+    {"id": "17", "name": "Reliability Engineer", "scope": "reminders, WorkManager, alarms, retries"},
+    {"id": "18", "name": "Red Team", "scope": "adversarial review of new changes"},
+    {"id": "19", "name": "Security Engineer", "scope": "FileProvider, WebView, exported components"},
+    {"id": "20", "name": "QA Engineer", "scope": "unit tests and regression checks"},
+    {"id": "21", "name": "Independent Auditor", "scope": "verifies claims against CI evidence"},
+    {"id": "22", "name": "Technical Debt Specialist", "scope": "dead code, duplication, stale docs"},
+    {"id": "23", "name": "Evolution Researcher", "scope": "next improvement candidates"},
+    {"id": "24", "name": "Release Manager", "scope": "commits, APK runs, release notes"}
+  ]
+}

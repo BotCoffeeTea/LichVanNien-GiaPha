@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#172D49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#102239">Tìm văn khấn</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="92" width="361" height="42" rx="13" fill="#F8F0DC" stroke="#A52624" stroke-width="1.5"/></g>
+  <g fill="none" stroke="#172D49" stroke-width="1.7" stroke-linecap="round"><circle cx="38" cy="113" r="5"/><path d="M42 117l5 5"/></g>
+  <text x="56" y="117" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#102239">gia tiên</text>
+  <path d="M344 106l10 14M354 106l-10 14" fill="none" stroke="#806D53" stroke-width="1.7" stroke-linecap="round"/>
+
+  <text x="18" y="162" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#806D53">3 bài phù hợp · Tìm trong tiêu đề, dịp và mô tả</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="178" width="361" height="92" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="192" width="42" height="42" rx="11" fill="#A52624"/>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.5"><path d="M40 216c5-2 10-2 15 0 5-2 10-2 15 0v-16c-5-2-10-2-15 0-5-2-10-2-15 0zM55 200v16"/></g>
+  <text x="82" y="204" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#102239">Văn khấn gia tiên ngày thường</text>
+  <text x="82" y="222" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Gia tiên · Thắp hương bàn thờ gia tiên ngày thường</text>
+  <rect x="82" y="234" width="84" height="20" rx="10" fill="#A52624" opacity=".11"/><text x="124" y="248" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9" font-weight="600" fill="#A52624">Từ khóa: gia tiên</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="280" width="361" height="92" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="294" width="42" height="42" rx="11" fill="#172D49"/>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.5"><circle cx="49" cy="309" r="6"/><path d="M37 326c4-7 20-7 24 0"/></g>
+  <text x="82" y="306" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#102239">Văn khấn mùng 1 đầu tháng</text>
+  <text x="82" y="324" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Gia tiên · Cầu bình an đầu tháng</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="382" width="361" height="92" rx="15" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="28" y="396" width="42" height="42" rx="11" fill="#76502F"/>
+  <g fill="none" stroke="#F8F0DC" stroke-width="1.5"><path d="M48 408c6 6 7 12 0 18-7-6-6-12 0-18zM37 416c7-4 14-3 17 8-9 4-15-1-17-8zM59 416c-7-4-14-3-17 8 9 4 15-1 17-8z"/></g>
+  <text x="82" y="408" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#102239">Văn khấn Lễ Vu Lan</text>
+  <text x="82" y="426" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Gia tiên · Rằm tháng Bảy, báo hiếu</text>
+
+  <text x="196" y="516" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Tìm kiếm không thay đổi nội dung gốc của thư viện.</text>
+
+  <!-- Empty state reference -->
+  <g filter="url(#shadow)"><rect x="16" y="540" width="361" height="196" rx="16" fill="#F8F0DC" stroke="#BDA77D" stroke-dasharray="5 4"/></g>
+  <text x="30" y="568" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A52624">TRẠNG THÁI KHÔNG CÓ KẾT QUẢ</text>
+  <g transform="translate(160 588)" fill="none" stroke="#806D53" stroke-width="1.5" stroke-linecap="round" opacity=".65">
+    <circle cx="37" cy="28" r="16"/><path d="M49 40l12 12M28 28h18M37 19v18"/>
+  </g>
+  <text x="196" y="676" text-anchor="middle" font-family="'Noto Serif',Georgia,serif" font-size="17" font-weight="700" fill="#102239">Không có bài phù hợp</text>
+  <text x="196" y="696" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Thử từ khóa khác hoặc xóa tìm kiếm.</text>
+  <text x="196" y="718" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="600" fill="#A52624">Xóa tìm kiếm</text>
+</svg>

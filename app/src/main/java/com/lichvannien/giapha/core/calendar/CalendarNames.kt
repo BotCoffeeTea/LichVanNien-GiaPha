@@ -35,7 +35,7 @@ object CalendarNames {
         DayOfWeek.THURSDAY to "Thứ Năm",
         DayOfWeek.FRIDAY to "Thứ Sáu",
         DayOfWeek.SATURDAY to "Thứ Bảy",
-        DayOfWeek.SUNDAY to "Chủ nhật",
+        DayOfWeek.SUNDAY to "Chủ Nhật",
     )
 
     val solarTerms = listOf(
@@ -68,6 +68,17 @@ object CalendarNames {
             val start = if (index == 0) 23 else index * 2 - 1
             AuspiciousHour(chi[index], start, (start + 2) % 24)
         }
+
+    private val lunarMonthNames = listOf(
+        "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu",
+        "Bảy", "Tám", "Chín", "Mười", "Mười một", "Mười hai",
+    )
+
+    /** Vietnamese lunar month name, e.g. 1 -> "Giêng", 2 -> "Hai". */
+    fun lunarMonthName(month: Int, isLeap: Boolean = false): String {
+        val name = lunarMonthNames.getOrNull(month - 1) ?: "tháng $month"
+        return if (isLeap) "$name nhuận" else name
+    }
 }
 
 object CalendarFormat {
@@ -87,6 +98,10 @@ object CalendarFormat {
 
     fun hour(hour: Int, minute: Int): String =
         "%02d:%02d".format(hour, minute)
+
+    /** Long lunar date, e.g. "Mùng 1 tháng Giêng, năm Giáp Thìn". */
+    fun lunarLong(lunar: LunarDate, yearCanChi: String): String =
+        "${dayLabel(lunar)} tháng ${CalendarNames.lunarMonthName(lunar.month, lunar.isLeapMonth)}, năm $yearCanChi"
 
     fun hourRange(start: Int, end: Int): String {
         val from = "%02d:00".format(start)

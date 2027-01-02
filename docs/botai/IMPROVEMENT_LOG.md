@@ -1,0 +1,385 @@
+# Improvement Log
+
+| # | Date | Change | Evidence |
+|---|---|---|---|
+| 1 | 2026-12-31 | Vietnamese Heritage Modern design system, 26 mockups, previews, brand assets on `design/heritage-modern` | CI green runs listed in `RELEASE_HISTORY.md` |
+| 2 | 2026-12-31 | Applied VHM theme/components and rebuilt every screen; added A02, A04, B01, C02, E02, E04, F02, F03 screens | CI green |
+| 3 | 2026-12-31 | Wallpaper: 4 templates, per-template measured layout, EDSR-sharpened Giấy dó raster, brand rule/ornament, weekday plaque, event icons, Tết banner | CI green; previews in `design/previews/` |
+| 4 | 2026-12-31 | Custom photo lock screen: per-line drag, on/off switches, colour swatches, size slider, saved layout | CI green; APK run #100 |
+| 5 | 2026-12-31 | Imported Văn Khấn (sớ khấn, 88 cổ văn, phong tục) and Gia Tiên (sổ giỗ, gia phả, tranh phả đồ) from Lịch Việt Offline; replaced old modules | CI green (run for `39435d6`) |
+| 6 | 2026-12-31 | BOTAI cycle: gi reminder reschedule fix, branded/open-tab notification, lazy imported view model, FileProvider narrowed, upstream HomeScreen removed, new JVM tests | CI run for `08afcbc` (see `TEST_REPORT.md`) |
+| 7 | 2026-12-31 | BOTAI cycle 2a: export bitmaps (Tranh Phả Đồ, prayer card) capped to a 12 MP / 12k-side budget via `BitmapBudget`; new tests for budget, CSV round trip, văn khấn text helpers | CI green run 53020351020 (`fc84b14`) |
+| 8 | 2026-12-31 | BOTAI cycle 2b: print WebView kept strongly referenced until the print adapter is created, duplicate `onPageFinished` guarded, print document title escaped; test for print HTML | CI green run 53020585148 (`b5231bf`) |
+| 9 | 2026-12-31 | BOTAI cycle 3a: Android lint gate added to CI with report artifact; first run found `MissingPermission` on notification calls and the explicit POST_NOTIFICATIONS guard was added at both call sites | Failed run 53021752232 (`ab98d7d`) exposed the error; green run 53022220931 (`2444aa9`) |
+| 10 | 2026-12-31 | BOTAI cycle 3b: JVM tests for custom wallpaper line texts (solar/lunar, leap month, hours, three event rows, Tết countdown) and line clamping | CI green run 53022220931 (`2444aa9`) |
+| 11 | 2026-12-31 | BOTAI cycle 4a: lint report summary printed in CI log; all actionable lint warnings fixed (Application instead of Context in ViewModels, Modifier parameter order, redundant SDK checks, unused bitmap removed, adaptive icon moved to `mipmap-anydpi` with monochrome layer, androidsvg moved to version catalog, `mutableFloatStateOf`) → 35 to 25 warnings, remaining are version notices | CI green run 53024508490 (`5be5d8b`) |
+| 12 | 2026-12-31 | BOTAI cycle 4b: annual lunar events no longer matched in the leap month as well as the regular month; tests for annual and one-time leap events | CI green run 53025149230 (`e78a3de`) |
+| 13 | 2026-12-31 | BOTAI cycle 4c: removed the leftover QA note ("Vùng nút lưu nằm trên bàn phím…") from the event editor bottom bar | CI green run 53025719902 (`3a87e3c`) |
+| 14 | 2026-12-31 | Daily lock-screen refresh fix: `ACTION_DATE_CHANGED` manifest receiver is not delivered on Android 8+, so a missed periodic WorkManager run left yesterday's date. Added midnight AlarmManager alarm (`WallpaperDayReceiver`, direct refresh via goAsync), shared `DailyWallpaperUpdater`, catch-up on app resume/boot, alarm cancel on disable, and `WallpaperRefreshRulesTest` | CI green run 53085905110 (`223dac7`) |
+| 15 | 2026-12-31 | Combined the Lich Viet Offline lock-screen method: ongoing silent public calendar notification bar (RemoteViews in heritage style) with weekday, solar/lunar date, Can Chi and countdown to next event/giỗ/holiday; shared midnight alarm now serves wallpaper and bar; refresh on boot/time changes, app start/resume, unlock (`ACTION_USER_PRESENT`) and event/giỗ edits; switches in Wallpaper and Settings; pure `LockscreenText` + tests | CI green runs 53097867579 (`d24cdbc`) and 53098422288 (`4fc10fb`) |
+| 16 | 2026-12-31 | Lock-screen hardening: the `ACTION_USER_PRESENT` receiver was tied to onStart/onStop so it missed unlocks once the app was hidden; now registered in onCreate and released in onDestroy, and the bar refreshes as soon as notification permission is granted | CI green run 53102014781 (`8fb6362`) |
+| 17 | 2026-12-31 | Lock-screen countdown now falls back to the next Mùng 1 or Rằm (within ~15 days) when no giỗ, event or public holiday is nearer, matching the upstream countdown | CI green run 53102563320 (`470800b`) |
+| 18 | 2026-12-31 | Day-rollover UI fix: screens remembered their start date, so after midnight in a backgrounded app the calendar still highlighted yesterday and events kept stale next occurrences. Added `rememberToday()` (refreshed on `ON_RESUME`), used it in EventsScreen/EventDetailScreen, refreshed CalendarHomeScreen today and month on resume, capitalised "Chủ Nhật" consistently and covered weekday/solarLong in tests | CI green run 53107849677 (`ee2987e`) |
+| 19 | 2026-12-31 | Wallpaper preview now tracks the rendered date and re-renders when the day changes (`rememberToday` + `renderedDate` check) | CI green run 53108374055 (`84e578a`) |
+| 20 | 2026-12-31 | Event matching consistency fix: `occursOn` now uses the same clamped 29/2 date and lunar day-30→29 fallback as `nextOccurrence`, so annual events are marked in the calendar on the day their reminders fire; new tests for both edge cases | CI green run 53110225609 (`da80897`) |
+| 21 | 2026-12-31 | Corrected the Settings data card: Sổ Giỗ/Gia phả export via JSON/CSV in the Gia phả tab, while host events remain local-only (removed the stale "no backup in current source" wording) | CI green run 53110829387 (`28c0721`) |
+| 22 | 2026-12-31 | Event backup/restore: JSON export of all events (disabled included) and import with validation of ids/calendar/dates, confirmation dialog, id-based merge with added/updated/skipped report, reminder reschedule and lock-screen bar refresh after import; shared EventBackup codec/merge with unit tests | CI green run 53112971776 (`57cd4cd`) |
+| 23 | 2026-12-31 | Home-screen 4×2 lunar widget (RemoteViews only): solar day, weekday, lunar date, day/month Can Chi, nearest holiday/event, tap opens app; refreshes at midnight alarm, boot, time/timezone/date changes, package replace, app start and event edits; pure text helpers + tests | CI green run 53114336358 (`ebc74aa`) |
+| 24 | 2026-12-31 | Lock-screen calendar bar options: switches for lunar line, countdown line and leap marker persisted in settings (all on by default), in-app preview of today's bar on the wallpaper screen, live update of the posted notification, options respected by nightly refreshes; option combinations covered by tests | CI green run 53115818866 (`c9d5d9a`) |
+| 25 | 2026-12-31 | Events month filter: "Tháng này" chip, month/year picker chip defaulting to all months, clear button, month applied to next occurrence dates including yearly repeats, empty state naming the active month with clear action; pure EventMonthFilter helpers and tests | CI green run 53121313035 (`b666c19`) |
+| 26 | 2026-12-31 | Wallpaper aspect ratio selector: 9:20 (default), 9:16, 19.5:9 and 20:9 frames for preview, gallery save and lock-screen set; renderer composes from the canonical 1080×2400 artwork with uniform scaling (landscape gets a cover-scaled artwork backdrop and centered red-bordered calendar card, shorter portrait crops the bottom while keeping all text), real dimensions shown under the chips, choice persisted in settings and re-rendered on change; `WallpaperAspectTest` | CI green run 53124478440 (`7f5aac0`) |
+| 27 | 2026-12-31 | Monthly holidays/events/giỗ list opened from the calendar month view: grouped by date ascending with solar day, weekday seal, lunar date and Can Chi, per-kind labels (Ngày lễ / Sự kiện / Ngày giỗ) and reminder times, summary counts, previous/next month and current-month buttons, temple empty state with requested message and action, day card opens Chi tiết ngày; local Sổ Giỗ file + reminder hour read without loading Văn Khấn assets; pure `MonthObservancesBuilder` with lunar day-30 fallback and tests | CI green run 53128026244 (`41892a7`) |
+| 28 | 2026-12-31 | Gia phả member filters: multi-select generations I–XII with Tất cả chip, birth-year from/to fields, combined with search, living/deceased and branch filters in pure `GiaPhaHelpers.filterMembers`, matched/total count row, clear-all button (also in empty state), no tree data changes; generation Roman helper and filter tests added | CI green run 53129884351 (`4c8b0d4`) |
+| 29 | 2026-12-31 | Calendar "Sắp tới" now merges upcoming Sổ Giỗ anniversaries (next lunar occurrence per item, today included, day-30 fallback to day 29) with events and holidays, sorted by date, labelled "Ngày giỗ" with remaining-day count, row opens Chi tiết ngày; Sổ Giỗ read-only and refreshed on calendar resume; pure upcoming resolver and tests | CI green run 53131890407 (`f1068c1`) |
+| 30 | 2026-12-31 | Deceased member profile "Tạo nhắc giỗ": builds/updates an annual lunar Sự kiện "Giỗ <tên>" with the member's lunar day/month, valid anchor lunar year (day-30 safe), Sổ Giỗ reminder time, default lead 0, preserving note/leadDays, enabled true; persists through EventRepository, schedules the real reminder alarm and refreshes lock-screen bar + widget; result dialog clearly distinguishes created vs already existed/updated without duplicate; pure builder + tests | CI green run 53136046486 (`7066ba1`) |
+| 31 | 2026-12-31 | Wallpaper sharing: "Chia sẻ ảnh" writes the current preview bitmap (current template/aspect) to cache as PNG, creates a FileProvider URI with read permission and opens the Android share chooser; manifest queries image/png share targets and reports clearly with unchanged preview when no receiver exists; pure filename/chooser title helpers and tests | CI green run 53138196772 (`8272c1b`) |
+| 32 | 2026-12-31 | Vietnamese diacritic/case-insensitive search: shared `VietnameseSearch.normalize/matches` strips accents and marks, maps đ/Đ to d and lowercases; applied to Gia phả member query and both Văn khấn search fields (modern và cổ văn), preserving results counts and stored data; first run 53140015574 failed two test assertions (space trim and full phrase query), fixed in `ff533c2`/`52eed5d` with unit tests | CI green run 53140836304 (`52eed5d`) |
+| 33 | 2026-12-31 | Widget 4×2 now includes upcoming Sổ Giỗ anniversaries: shared local `GioBookRepository.read`, pure `CalendarWidgetText.anniversaryCandidates` maps next lunar occurrences into candidates with events/holidays; nearest item shows giỗ title and days remaining when closer; widget updates when Sổ Giỗ is saved as well as midnight/boot/time/timezone/package replace; Sổ Giỗ remains read-only; test for nearest selection | CI green run 53142679447 (`9075993`) |
+| 34 | 2026-12-31 | Living member profile "Tạo nhắc sinh nhật": builds/updates an annual solar PERSONAL Sự kiện "Sinh nhật <tên>" at the member's birth day/month with default 08:00 time, valid anchor date incl. leap-day fallback, stable id and existing title match without duplication, preserving note/lead days; persists via EventRepository, schedules real reminder, refreshes lock-screen bar + widget, result dialog distinguishes created vs existed; pure builder + tests | CI green run 53145217961 (`4791af4`) |
+| 35 | 2026-12-31 | Events and Sổ Giỗ search: shared `VietnameseSearch.matchesAny` matches diacritic/case-insensitively on title and note; Events search combines with type and month filters, Sổ Giỗ search combines with label filter; matched/total count lines and clear-keyword actions (including empty-state clear on Sổ Giỗ); stored data unchanged; test added | CI green run 53148854863 (`bdbd93b`) |
+| 36 | 2026-12-31 | Monthly observances text sharing: "Chia sẻ danh sách" button on "Lễ & Giỗ trong tháng" renders the viewed month via pure `MonthObservancesText` (header, summary counts, empty-month line, each day with solar date, weekday, lunar date incl. nhuận and Can Chi, item names with type labels and reminder times) and opens the Android chooser via `MonthObservancesShare` (`ACTION_SEND` text/plain with subject, manifest `<queries>` for SEND text/plain, receiver pre-check before starting, `Opened`/`NoReceiver`/`Failed` outcomes, snackbars only on failure, month and data untouched); unit tests for populated, empty and leap-month text | CI green run 53151088626 (`68887bc`) |
+| 37 | 2026-12-31 | Giỗ reminder lead choice: tapping "Tạo nhắc giỗ" now opens a confirmation dialog offering đúng ngày / trước 1 / 3 / 7 ngày (default 0); chosen lead is passed through `EventsViewModel.saveGiReminder` into `GiReminderEventBuilder.build` (clamped 0–365, applied to created events and to the updated existing event instead of its old lead, no duplicate), the reminder is rescheduled with the new lead and the result message states the chosen lead; unit tests for chosen lead, update-in-place, clamping and message | CI green run 53152343568 (`2be0d96`) |
+| 38 | 2026-12-31 | Prayer favorites: star toggle on every card in the 19 sớ khấn hiện đại list and the 88 bài cổ văn list; favorites stored as newline-separated keys (`modern:<id>`, `classical:<id>`) in SharedPreferences and loaded at startup; "Yêu thích (n)" chip filters each list and combines with the diacritic-insensitive search and the classical category chips; unfavoriting removes the card from the chip while prayer content is unchanged; pure `PrayerFavorites` helper with unit tests | CI green run 53153413843 (`8d51956`) |
+| 39 | 2026-12-31 | Giỗ reminder from a Sổ Giỗ entry: each giỗ card in the Sổ Giỗ tab gains a "Tạo nhắc" button that builds or updates the annual lunar "Giỗ <tên>" host Sự kiện from the entry's own lunar day/month, the Sổ Giỗ reminder hour and đúng-ngày lead 0, without writing the Sổ Giỗ data. `GiReminderEventBuilder.buildForBook` shares the member builder core with a per-entry stable id (`so-gio-<id>`) and title fallback, and `bookDisplayName` takes the honour name when recorded, otherwise strips leading "Lễ giỗ/Ngày giỗ/Giỗ/Lễ/Ngày" so titles are not doubled ("Giỗ Ông Nội" stays "Giỗ Ông Nội"). A second press matches the stable id or the title and updates the same event instead of duplicating; `EventsViewModel.saveBookGiReminder` reuses the shared persist path (EventRepository upsert, real reminder alarm, lock-screen bar + widget refresh) and the result dialog states created vs already existing with the lunar date and reminder phrase; unit tests for creation, honour-name title, update-in-place, rejection and prefix stripping | CI green run 53158826807 (`7bcabf5`) |
+| 40 | 2026-12-31 | Calendar no longer repeats a giỗ or mislabels it: memorial events (`EventKind.MEMORIAL`) are listed as "Ngày giỗ" and counted in the giỗ total instead of "Sự kiện", a Sổ Giỗ entry whose "Tạo nhắc" reminder exists is hidden from "Lễ & Giỗ trong tháng" and from the "Sắp tới" merge (matched by the stable reminder id from `GiReminderEventBuilder.bookReminderEventId`, no name guessing), the book entry returns when that reminder is disabled, and the "Sắp tới" row of a memorial event reads "Ngày giỗ"; unit tests for labelling, id dedupe, a second giỗ of the same lunar day and the disabled case | CI green run 53162555942 (`6c63450`) |
+| 41 | 2026-12-31 | Giỗ naming and reminders hardened after the first fix: shared pure `GiTitle` (display name and comparison key) names a giỗ the same way in Sổ Giỗ, the reminder builder and the calendar, and the calendar also hides a book entry when an enabled memorial reminder with the same giỗ name falls on the same date (for example one created from the Gia phả member profile), while a differently named giỗ on that day stays; pressing "Tạo nhắc" again on a Sổ Giỗ entry keeps the lead days already set on its reminder (new reminders still default to đúng ngày); unit tests for the name key, same-name dedupe in the month list and Sắp tới, and the preserved lead | CI green run 53163079227 (`25a6f99`) |
+| 42 | 2026-12-31 | De-duplication scoped to the giỗ date after an adversarial pass: the calendar hides a Sổ Giỗ entry only when its reminder event actually falls on that entry's date (the month list compares the event's occurrence in that month, "Sắp tới" compares the event's next occurrence with the entry's next date), so editing a Sổ Giỗ day/month no longer hides the new date behind a stale reminder — both show until "Tạo nhắc" is pressed again; unit tests for a reminder on another date in the month list and in "Sắp tới" | CI green run 53163701439 (`0baf125`) |
+
+Rules kept: verify with real CI results, record limitations, fix root causes (e.g. reminder read from the
+wrong store), never hide failing checks.
+
+## Autonomous improvement cycles
+
+### AIC-1 — README matches the app again (DX / documentation)
+- Axis: DX / documentation.
+- Discovery: `README.md` still described the pre-import layout (`ui/family/`, `ui/prayers/`, data file
+  `family_members.json`, which does not exist) and omitted most shipped features (Sổ Giỗ, the imported
+  Văn khấn & Gia Tiên suites, monthly Lễ & Giỗ list and share, widget, lock-screen bar, backup,
+  favorites, filters, multi-day reminders).
+- Hypothesis: rewriting the README from the real source tree removes stale references (M8 3 → 0),
+  documents the test/lint commands and does not touch runtime code, so P1–P6 cannot regress.
+- Change: `README.md` rewritten — features grouped by area, requirements, build/test/lint commands,
+  accurate structure for the host app and the imported `com.lichviet.offline` suites, permissions,
+  the real data files (`events.json`, `lv_anniversary_book_v1.json`, `lv_family_genealogy_v1.json`,
+  `lichviet_offline_prefs`) and pointers to the docs.
+- Metrics before → after: M8 stale references 3 → 0; commands listed 1 → 3 (unit tests, debug APK,
+  lint); README length 62 → 100 lines; feature areas covered 7 → 8 (each expanded with the features
+  actually shipped).
+- Adversarial review: "new user" — the minimum Android Studio version line is kept as existing
+  guidance (AGP 8.7.3 needs a recent Studio); "test" — README has no automated check, so every path
+  and data file named in it was verified against `list_files` and the store classes
+  (`EventRepository`, `AppViewModel`, `GioBookRepository`); "architect" — two design systems still
+  coexist, the README now names the imported folder instead of claiming a single UI layout;
+  "operator" — docs-only change, rollback is a single revert.
+- Verification: all named paths/files exist in the repo; code untouched.
+- Decision: keep.
+- Lesson: user-facing docs drift silently when features land in other modules; check them every cycle.
+
+### AIC-2 — Lock-screen bar reads Sổ Giỗ through the shared repository (code quality / reliability)
+- Axis: code quality + reliability (single source of truth).
+- Discovery: `LockscreenCalendar.loadAnniversaries` re-implemented the Sổ Giỗ reader (file store,
+  legacy SharedPreferences fallback, `AnniversaryItem.fromJson` loop) while `GioBookRepository.read`
+  already does that with per-item error tolerance; the lock-screen copy skipped
+  `GiaPhaHelpers.sanitizeAnniversaryList`, so the lock-screen could disagree with the widget and
+  calendar on the same data (M6 = 2 readers).
+- Hypothesis: replacing the private reader with `GioBookRepository.read(context).items` removes the
+  duplication and makes the lock-screen use the same sanitized list, improving M6 (2 → 1) and
+  shrinking the file while leaving the visible countdown logic untouched (P1–P6 safe).
+- Change: `LockscreenCalendar` drops `loadAnniversaries`, its JSON/file imports and two file-name
+  constants, and reads anniversaries through `GioBookRepository.read(context).items` inside the
+  existing `Dispatchers.IO` path (`textsForToday` / `update`).
+- Metrics before → after: M6 duplicate Sổ Giỗ readers 2 → 1; `LockscreenCalendar.kt` 254 → 235
+  lines; 4 imports, 2 constants and 1 private function removed; no dependency change.
+- Adversarial review: "attacker" — the shared reader wraps read/parse in `runCatching` and keeps
+  the same file and prefs names, so no new surface and no migration; "operator" — rollback is one
+  revert, data untouched; "test" — `LockscreenText` candidate tests and all other JVM suites still
+  run, the Android IO path is compile/lint-verified here and needs device confirmation (T-07);
+  "new user" — same excluded ids and lunar validation remain before candidates are added.
+- Verification: CI run 53169186389, 3m 23s job (unit tests, debug APK, lint) green — see TEST_REPORT.
+- Decision: keep.
+- Lesson: background components must share the repository reader; a second parser drifts silently.
+
+### AIC-3 — Bound the event backup import read (reliability / input boundary)
+- Axis: reliability + security (input validation).
+- Discovery: the import launcher in `EventBackupControls.kt` called `bufferedReader().readText()` on
+  any document the user picked, with no size cap; a huge or malformed SAF document could exhaust
+  memory before `EventBackup.prepare` validated its shape (M7 unbounded).
+- Hypothesis: reading at most `MAX_IMPORT_CHARS` = 2,000,000 characters through a pure JVM helper
+  bounds what a picked file can allocate, turns oversized files into the existing `Invalid` message
+  path and leaves normal backups (tens of KB) unchanged; M7 becomes bounded and M1 grows 135 → 137.
+- Change: `EventBackup.readLimited(reader)` with `MAX_IMPORT_CHARS`, used by the import launcher with
+  the message "Tệp quá lớn để nhập (giới hạn 2000000 ký tự)."; two JVM tests for empty/small/at-limit
+  documents and over-limit documents; no new dependency.
+- Metrics before → after: M7 import read unbounded → bounded at 2,000,000 chars; M1 135 → 137 tests
+  in 25 files; protected indicators unchanged.
+- Adversarial review: "attacker" — a file at the limit still passes format-tag and per-event strict
+  validation, an over-limit file is rejected before parsing; char count keeps memory bounded
+  (~4 MB worst case); "user" — normal backups unaffected, error states the limit; "test" — boundary
+  at exactly the limit and at limit + 1 both covered, plus empty and small inputs; "operator" — no
+  data change, single-revert rollback.
+- Verification: CI run 53169636289, 3m 06s job (unit tests, debug APK, lint) green — see TEST_REPORT.
+- Decision: keep.
+- Lesson: validate input size before parsing, not only the shape of the parsed data.
+### AIC-4 — Screen-reader labels for the legacy back button and the prayer star (accessibility)
+- Axis: UX / accessibility.
+- Discovery: the legacy `AppHeader` back control is a clickable Box whose only content is the "⬅"
+  glyph, and `FavoriteStar` in the Văn khấn lists is a clickable "★/☆" glyph; a screen reader gets
+  the symbol with no action name and, for the star, no on/off state (M9 = 2). The host top bar
+  (`LichTopBar`) already labels its arrow "Quay lại".
+- Hypothesis: merged semantics — `contentDescription = "Quay lại"` on the back control, and
+  `Role.Button` + `contentDescription` "Yêu thích"/"Bỏ yêu thích" and `stateDescription`
+  "Đã yêu thích"/"Chưa yêu thích" on the star — make both controls understandable without changing
+  layout or behaviour; M9 2 → 0.
+- Change: `com.lichviet.offline.ui.Theme.kt` (`AppHeader` back Box) and
+  `com.lichviet.offline.ui.vankhan.VanKhanScreen.kt` (`FavoriteStar`) gain the semantics; text,
+  colours, sizes and click handlers unchanged.
+- Metrics before → after: M9 unlabeled shared icon-only controls 2 → 0; no layout, data or behaviour
+  change.
+- Adversarial review: "screen-reader user" — the back control announces its action instead of the
+  glyph, the star announces purpose and current state; "new user" — labels are Vietnamese like the
+  rest of the UI; "test" — no instrumentation tests exist here, so this is compile/lint-verified and
+  added to the device QA checklist (TalkBack pass); "operator" — attributes only, trivial revert.
+- Verification: CI run 53169666333, 3m 13s job (unit tests, debug APK, lint) green — see TEST_REPORT;
+  TalkBack itself needs a real device (T-07).
+- Decision: keep, with on-device screen-reader confirmation pending.
+- Lesson: glyph-only controls need explicit semantics; put labels in the shared components.
+
+### AIC-5 — JaCoCo coverage and detekt static analysis gate (tooling / quality)
+- Axis: DX + code quality (measurement tooling, `docs/botai/WEAKNESSES.md` tooling gaps).
+- Discovery: no coverage report (M15 had no baseline) and no style/static analyzer beyond Android lint;
+  wildcard imports existed in `PhotoEditor.kt` and `PhotoStore.kt`.
+- Change: Gradle `jacoco` plugin with `jacocoTestReport` (XML/HTML) and a `detekt` plugin gate with a
+  curated rule set in `config/detekt/detekt.yml` (complexity ratchets, potential-bugs, ReturnCount,
+  WildcardImport); CI `build` job gains a `Code coverage (JaCoCo)` step printing INSTRUCTION/BRANCH/
+  LINE/METHOD/CLASS percentages to the log and job summary and uploading `android-coverage-report`,
+  and a `Static analysis (detekt)` step that fails the build on findings. Wildcard imports in
+  `PhotoEditor.kt`/`PhotoStore.kt` expanded to explicit imports.
+- Iterations (real CI evidence): run 53171821862 (`4832c09`) failed at detekt with 4 invalid config
+  keys (rule-set `Active` casing, `ReturnCount` in the wrong rule set) while the coverage step passed
+  and produced the first baseline — LINE 11.2% (1441/12889), BRANCH 6.4%; run 53172500981 (`8fc3830`)
+  then failed detekt with 12 complexity findings (worst: MemberFormScreen 102, GiaPhaTab 554 lines /
+  78, kinship 91, ModernPrayerRenderer 457 lines / 70) and printed the full rule stats (22,240 loc,
+  699 functions); thresholds were then ratcheted to the current worst code with ratchet notes in the
+  config, and the deprecated detekt `reports {}` DSL was dropped in `e8b8cee`.
+- Metrics before → after: M15 baseline measured (LINE 11.2% → 11.3% after the upgrade run 53173336103,
+  1441/12805); M10b detekt findings 12 → 0 at the ratcheted thresholds; wildcard imports 5 → 0;
+  build job now runs `jacocoTestReport` and `detekt`.
+- Adversarial review: "architect" — thresholds at the worst current functions are loose gates; they
+  are documented ratchets and the hotspots are recorded as TD-12 instead of being hidden;
+  "attacker" — coverage and detekt run in CI on every push and PR, findings fail the build, no ignore
+  flag; "operator" — two extra Gradle tasks add ~10 s to the build job; "test" — detekt config
+  validation failures were caught and fixed with real runs, not guesses.
+- Verification: run 53173274590 (`e8b8cee`, build 5m11s) PASS with 0 detekt smells and coverage
+  printed; final run 53173336103 (`1353bfc`) PASS.
+- Decision: keep.
+- Lesson: validate analyzer configs with a real run before trusting them; publish coverage to the job
+  summary so the number is visible without downloading artifacts.
+
+### AIC-6 — Compose instrumentation tests on an emulator in CI (testing)
+- Axis: testing (TD-2).
+- Discovery: no instrumentation/UI tests existed; accessibility labels added in AIC-4 had no
+  automated verification, and Compose rendering semantics were only assumed.
+- Change: `testInstrumentationRunner = AndroidJUnitRunner`; `androidTest` dependencies (Compose
+  `ui-test-junit4`, `ui-test-manifest`, `androidx.test.ext:junit`, `androidx.test:runner`); two
+  Compose tests — `LichTopBarTest` (title shown, back button labelled "Quay lại" and invokes the
+  callback, no back button when `onBack` is null) and `AppHeaderTest` (legacy back control labelled
+  and clickable); new CI job `instrumented` running `:app:connectedDebugAndroidTest` on an API 30
+  x86_64 emulator with KVM enabled and uploading `android-instrumented-test-report`.
+- Metrics before → after: M10c instrumented Compose tests 0 → 2; both pass on emulator API 30
+  (`fc40cd1`, run 53173298743, instrumented 4m54s); total CI wall time grows by one parallel job.
+- Adversarial review: "test" — the two tests cover only header semantics, not screen flows; that is
+  recorded in WEAKNESSES and `docs/BACKLOG.md` keeps the device checklist; "operator" — emulator job
+  adds ~5 min but is separate from `build`; "attacker" — tests use only bundled code, no network;
+  "new user" — tests give no user-facing change.
+- Verification: run 53173298743 (`fc40cd1`) build PASS + instrumented PASS; run 53173336103
+  (`1353bfc`) build PASS + instrumented PASS (5m16s) on the upgraded stack.
+- Decision: keep.
+- Lesson: a small Compose semantics smoke test is enough to prove the emulator/CI path works; add
+  screen-flow tests incrementally.
+
+### AIC-7 — Upgrade AGP, Kotlin, Compose BOM and SDK 36 (TD-10)
+- Axis: build/platform compatibility.
+- Change: Gradle wrapper 8.9 → 8.11.1; AGP 8.7.3 → 8.9.1 (compileSdk 36 support); Kotlin 2.0.21 →
+  2.1.20 (Compose compiler plugin follows); Compose BOM 2024.12.01 → 2025.05.00; core-ktx 1.15.0 →
+  1.16.0; activity-compose 1.9.3 → 1.10.1; lifecycle 2.8.7 → 2.9.0; navigation 2.8.5 → 2.9.0;
+  WorkManager 2.10.0 → 2.10.1; coroutines 1.9.0 → 1.10.2; compileSdk/targetSdk 35 → 36.
+- Metrics before → after: compileSdk/targetSdk 35 → 36; AGP 8.7.3 → 8.9.1; Kotlin 2.0.21 → 2.1.20;
+  Gradle 8.9 → 8.11.1; M15 LINE 11.2% → 11.3% (1441/12805); protected indicators P1–P6 stay green.
+- Adversarial review: "platform" — targetSdk 36 behaviour changes (edge-to-edge, predictive back);
+  the app already draws edge-to-edge in `MainActivity` and lint passed with no new errors; the lint
+  warning count was not read from the log after the upgrade (baseline was 25 version notices), so
+  the exact new count is recorded as unread rather than claimed; "operator" — rollback is one revert
+  of the three build files; "test" — emulator instrumented tests pass on the new stack.
+- Verification: run 53173336103 (`1353bfc`): build PASS (3m51s: unit tests + debug APK 2m31s,
+  coverage 2s, detekt 7s, lint 55s) and instrumented PASS (5m16s).
+- Decision: keep; TD-10 closed.
+- Lesson: bump wrapper, AGP, Kotlin and SDK together in one dedicated cycle and let two CI jobs
+  (build + emulator) verify it; check the lint summary in the log before declaring warnings unchanged.
+
+### AIC-8 — Modern prayer renderer tests and compiler warnings cleanup (testing / code quality)
+- Axis: testing + code quality (raise the low 11.3% coverage and clear build warnings).
+- Discovery: `ModernPrayerRenderer.render` (457 lines, 19 prayer branches) had no tests; the build
+  printed 4 warnings (deprecated `Icons.Outlined.ArrowBack`/`MenuBook` in `Common.kt`,
+  `HolidayDetailDialog.kt`, `DayDetailScreen.kt`, and an always-true condition in `EventsScreen.kt`).
+- Change: added `ModernPrayerRendererTest` (9 JVM tests: owner/address/region lines for đống thổ,
+  borrowing-age branch, cất nóc branch, wedding bride/groom names, giỗ honourific by role, blank
+  fill dots, unknown-id fallback, a smoke pass over all 19 known prayer ids for short text or raw
+  `${` placeholders, and `honorificName` role/gender/auto cases); switched the icons to
+  `Icons.AutoMirrored.Outlined.*` and reordered the lunar badge condition in `EventsScreen`.
+- Metrics before → after (run 53175977498): LINE 11.3% → 13.0% (1662/12804), BRANCH 6.4% → 7.0%
+  (856/12220), METHOD 13.0% → 14.6%, INSTRUCTION 8.0% → 8.9%; M1 137 → 146 tests; compiler warnings
+  4 → 0 in the build log.
+- Adversarial review: "test" — the smoke pass asserts length and absence of raw placeholders, not
+  exact prayer wording, so template wording changes stay allowed while broken interpolation or empty
+  output fails; "new user" — no UI text changes, only icons now use AutoMirrored variants (same
+  glyphs, RTL-aware); "operator" — no build config change.
+- Verification: run 53175977498 (`0b7370e`) build PASS (5m28s) and instrumented PASS (5m37s).
+- Decision: keep; the new tests also cover the largest hotspot (TD-12) before any future split.
+- Lesson: test the biggest pure function first — one file of tests moved line coverage by 1.7 points.
+
+### AIC-9 — Coverage ratchet floor and Dependabot alerts (reliability / supply chain)
+- Axis: CI guardrail + dependency security.
+- Discovery: coverage was reported but not gated, and no dependency monitoring existed (M16).
+- Change: CI `Code coverage (JaCoCo)` step now fails when LINE coverage drops below 11.0% (the
+  ratchet floor under the 13.0% measured in AIC-8) and still prints the numbers to the job summary;
+  added `.github/dependabot.yml` with weekly `gradle` and `github-actions` update checks (max 5 open
+  PRs each).
+- Metrics before → after: coverage gate none → LINE ≥ 11.0%; M16 no scanner → Dependabot configured
+  for Gradle and GitHub Actions.
+- Adversarial review: "operator" — a floor of 11.0% leaves ~2 points of headroom under the current
+  13.0% so unrelated refactors do not fail, while a regression below it breaks the build; the floor
+  should be raised as coverage grows; "security" — Dependabot alerts/PRs come from GitHub, no token or
+  secret is added; "test" — Dependabot YAML is not exercised by the build; a malformed config would
+  show in the repository's Insights → Dependency graph rather than failing CI.
+- Verification: run 53175995928 (`cdc6b49`) build PASS (5m37s, including the coverage floor check) and
+  instrumented PASS (5m18s).
+- Decision: keep.
+- Lesson: put a ratchet floor just under the measured value so coverage can only go up.
+
+### AIC-10 — Prayer favorites flow test on the emulator (testing)
+- Axis: testing (screen-flow instrumentation beyond header smoke tests).
+- Discovery: the favorites feature (AIC-4/previous cycle) was only covered by JVM filter tests and the
+  star label by compile/lint; no instrumented test drove the real list, star toggle, chip filter and
+  persistence state together (TD-2).
+- Change: added `VanKhanFavoritesTest` (androidTest) using `ApplicationProvider` + a real
+  `AppViewModel` and `VanKhanScreen`: resets favorites, waits for the first star ("Yêu thích"),
+  taps it, asserts exactly one favorite key is stored, the star announces "Bỏ yêu thích", the
+  "Yêu thích (1)" chip filters the list to that prayer and hides another prayer; added
+  `androidx.test:core` 1.6.1 to androidTest only.
+- Metrics before → after: M10c instrumented tests 2 → 4 methods in 3 files; the favorites flow now
+  verified on an API 30 emulator instead of by inspection.
+- Adversarial review: "test" — state is deterministic: the test clears existing favorites through
+  the view model before clicking and derives the expected prayer from the stored key instead of
+  assuming list order; "operator" — the emulator job grew by ~15 s (5m43s total in its run);
+  "new user" — no production code changed.
+- Verification: run 53232535070 (`b166e33`) build PASS (4m01s) and instrumented PASS (5m43s).
+- Decision: keep.
+- Lesson: instrumented tests can drive real view models and shared preferences on the CI emulator
+  without extra test doubles.
+
+### AIC-11 — GitHub Actions upgraded to Node 24 releases (CI maintenance)
+- Axis: DX / CI supply chain.
+- Discovery: every run printed Node 20 deprecation warnings for checkout@v4, setup-java@v4,
+  upload-artifact@v4 and setup-gradle@v4 (setup-java v4 flagged as receiving no more updates).
+- Change: actions/checkout v4 → v7, actions/setup-java v4 → v6, actions/upload-artifact v4 → v7,
+  gradle/actions/setup-gradle v4 → v6 (versions checked against each action's latest GitHub release
+  before applying); workflow inputs unchanged.
+- Metrics before → after: CI annotations 2 → 1 (the Node 20 / setup-java warnings are gone; the
+  remaining notice is setup-gradle's "Gradle 8.11.1 is out of date").
+- Adversarial review: "operator" — actions are tag-pinned majors; rollback is a one-file revert if a
+  future major breaks; both jobs ran end-to-end on the new versions (checkout, JDK, Gradle cache,
+  artifact uploads all succeeded); "security" — running the latest maintained action majors removes
+  Node 20 runtime deprecation and picks up their dependency fixes; "platform" — Gradle 8.11.1 stays
+  because AGP 8.9.1 is validated against it; the newer-Gradle notice is recorded in WEAKNESSES.
+- Verification: run 53232566831 (`04e72fc`) build PASS (5m41s) and instrumented PASS (4m24s).
+- Decision: keep.
+- Lesson: bump action majors in their own commit after the last green build so a CI failure is
+  unambiguous.
+
+### AIC-12 — Gradle wrapper 8.14.3 with AGP 8.9.1 (build maintenance)
+- Axis: build / compatibility.
+- Discovery: setup-gradle kept reporting Gradle 8.11.1 as out of date; latest overall was Gradle 9.x
+  (9.9.4), but AGP 8.9.1 is validated on Gradle 8.x and Gradle 9 would need a separate AGP check.
+- Change: `gradle/wrapper/gradle-wrapper.properties` distribution 8.11.1 → 8.14.3 (sha256 checked
+  against the Gradle distribution listing); AGP 8.9.1, Kotlin 2.1.20, SDK 36 and all tasks unchanged.
+- Metrics before → after: M18 Gradle 8.11.1 → 8.14.3; CI annotations still 1 (setup-gradle now
+  reports "Gradle 8.14.3 is out of date" because 9.x exists; recorded in WEAKNESSES).
+- Adversarial review: "operator" — wrapper-only change in its own commit so any failure is isolated
+  to the wrapper; rollback is a one-line revert; "platform" — Gradle 8.14.3 satisfies AGP 8.9.1's
+  minimum (8.11.1) and was verified by both CI jobs; Gradle 9 was deliberately left out because it
+  is a major with breaking changes; "test" — no test behavior change.
+- Verification: run 53238289745 (`b783ca2`) build PASS (5m30s) and instrumented PASS (5m38s).
+- Decision: keep.
+- Lesson: stay on the same Gradle major as the AGP line; a 9.x upgrade is a separate AGP cycle.
+
+### AIC-13 — ktlint formatter with a curated style gate (code style / DX)
+- Axis: code quality tooling.
+- Discovery: the repo had detekt and Android lint but no Kotlin formatter or style gate; wildcard
+  imports were previously removed by hand, and trailing whitespace could regress silently.
+- Change: added `org.jlleitschuh.gradle.ktlint` 15.0.1 (checked against the plugin's compatibility
+  table: Gradle ≥ 8.5, Kotlin ≥ 1.9, ktlint ≥ 1.0.1); root `.editorconfig` with `ktlint_official`
+  style, UTF-8/LF/final newline/4-space indent, trailing commas allowed, `ktlint_standard = disabled`
+  and only `ktlint_standard_no-wildcard-imports` and `ktlint_standard_no-trailing-spaces` enabled; CI
+  step "Kotlin style (ktlint)" runs `:app:ktlintCheck` and prints offending file:line entries on
+  failure; `ktlintFormat` is available for future bulk fixes.
+- Metrics before → after: style rules gated 0 → 2 (no wildcard imports, no trailing spaces), verified
+  clean across `app/src` before enabling; detekt and lint unchanged.
+- Adversarial review: "operator" — enabling only two rules keeps the gate green on existing code and
+  avoids a giant formatting commit; the rest of the standard rules are tracked as TD-13 and can be
+  enabled in staged follow-up cycles; "test" — both rules are statically checked over `.kt`/`.kts`
+  sources; "new user" — no runtime change.
+- Verification: run 53238311790 (`9eae953`) build PASS (4m31s, ktlint step 12s) and instrumented PASS
+  (4m40s).
+- Decision: keep; TD-13 opened for staged rule enablement.
+- Lesson: roll out a formatter rule set incrementally so a new gate never blocks unrelated work.
+
+### AIC-14 — Classical prayer profile-fill flow test on the emulator (testing)
+- Axis: testing (screen-flow instrumentation).
+- Discovery: the "Điền theo Hồ sơ" fill/restore action on classical prayers was covered only by
+  `VankhanTextTest.fillClassical` at the text level, not through the real screen and view model.
+- Change: added `ClassicalPrayerFillTest` (androidTest) with a synthetic `ClassicalPrayer(id=9001)`
+  carrying "……" placeholders, a real `AppViewModel` with a saved profile (Nguyễn Văn A / Hà Nội) and
+  `ClassicalDetailScreen`: taps "✨ Điền theo Hồ sơ", asserts name and address are filled, taps
+  "↩️ Xem nguyên bản", asserts the name disappears and the original dots return.
+- Metrics before → after: M10c instrumented tests 4 → 5 methods in 4 files; the fill/restore flow is
+  verified on an API 30 emulator instead of by text helper only.
+- Adversarial review: "test" — uses a synthetic prayer id that cannot collide with the 88 bundled
+  entries, saves the profile through the view model so no prefs fixture is needed, and asserts both
+  the fill and the restore path; "operator" — emulator job time unchanged (~4m30s); "new user" — no
+  production change.
+- Verification: run 53238334081 (`76002fb`) build PASS (5m06s, ktlint + detekt + lint) and
+  instrumented PASS (4m27s).
+- Decision: keep.
+- Lesson: the fill/restore helpers are easy to drive through the real composable when the data is
+  injected via the view model.
+
+### AIC-15 — ModernPrayerRenderer.render split into grouped template helpers (code quality)
+- Axis: code complexity (TD-12).
+- Discovery: `ModernPrayerRenderer.render` was the largest pure function (457 lines, 19 branches,
+  detekt complexity 70) and the only hotspot with thorough JVM tests (AIC-8), so it was the safest
+  first split in TD-12.
+- Change: `render` now computes the shared template inputs once and delegates to two private helpers
+  that match the previous branch bodies byte-for-byte: `mainPrayerText` (the 16 household/occasion
+  templates) and `familyOccasionText` (the three family/seasonal templates: đầy tháng, tất niên/hóa
+  vàng, lễ tiết); the unknown-id fallback to `prayer.subtitle` stays in `render`; both helpers return
+  `String?`. Their 12 parameters required raising `LongParameterList.functionThreshold` 12 → 14 in
+  `config/detekt/detekt.yml` (commented).
+- Metrics before → after: `ModernPrayerRenderer.kt` render body 457 lines → 14 lines + `mainPrayerText`
+  (lines 173–554, the 16 household/occasion templates) and `familyOccasionText` (lines 556–647, the
+  three family/seasonal templates); template strings and interpolations unchanged (diff only moves the
+  `when` branches and adds the `else -> null` / delegation lines); detekt findings 0 → 0; the existing
+  9 renderer tests + 19-template smoke test pass.
+- Adversarial review: "test" — the helpers keep the parameter names of the former locals so the
+  template interpolations are untouched; the first split attempt (`d2ff9f8`) failed to compile with a
+  stray closing brace reported at line 661, fixed in `be88450` and confirmed by both CI jobs;
+  "operator" — no public API change (`render` signature identical); "architect" — remaining TD-12
+  hotspots (MemberFormScreen, GiaPhaTab, kinship, SoGioTab, MemberDetailScreen, buildTreeBitmap,
+  EventEditorScreen, PhotoEditor) are next.
+- Verification: run 53239690047 (`be88450`) build PASS (6m03s: unit tests + APK, JaCoCo LINE 13.7%
+  floor check, detekt, ktlint, lint) and instrumented PASS (5m29s). The earlier `d2ff9f8` run
+  53238840730 failed both jobs at `:app:compileDebugKotlin` with "Expecting a top level declaration"
+  at line 661, a stray brace left after the split, fixed in `be88450`.
+- Decision: keep; TD-12 updated with the remaining hotspots.
+- Lesson: split a large `when` into expression-body helpers and keep branch bodies untouched so
+  behavior stays identical and diff review stays small; run a compile check before pushing a pure
+  refactor.

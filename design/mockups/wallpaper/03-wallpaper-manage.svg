@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">
+  <defs>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#76502F" flood-opacity=".2"/></filter>
+    <radialGradient id="glow" cx="22%" cy="12%" r="90%"><stop offset="0" stop-color="#F8F0DC" stop-opacity=".55"/><stop offset=".6" stop-color="#E8D5AE" stop-opacity="0"/><stop offset="1" stop-color="#B99D70" stop-opacity=".25"/></radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3858"/><stop offset="1" stop-color="#102239"/></linearGradient>
+  </defs>
+  <rect width="393" height="852" fill="#E8D5AE"/><rect width="393" height="852" filter="url(#grain)"/><rect width="393" height="852" fill="url(#glow)"/>
+  <rect width="393" height="104" fill="url(#navy)"/><rect y="100" width="393" height="3" fill="#D3B887" opacity=".75"/>
+  <text x="20" y="23" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12" font-weight="600" fill="#F8F0DC">9:41</text>
+  <path d="M22 58l-7 7 7 7" fill="none" stroke="#F8F0DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="60" font-family="'Noto Serif',Georgia,serif" font-size="21" font-weight="700" fill="#F8F0DC">Quản lý ảnh lịch</text>
+  <text x="45" y="79" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#D3B887">Trạng thái và lần cập nhật gần nhất</text>
+
+  <!-- Preview strip -->
+  <g filter="url(#shadow)"><rect x="16" y="120" width="122" height="184" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <rect x="27" y="131" width="100" height="162" rx="11" fill="#E8D5AE"/>
+  <text x="41" y="178" font-family="'Noto Serif',Georgia,serif" font-size="34" font-weight="700" fill="#102239">10</text>
+  <text x="82" y="168" font-family="'Noto Serif',Georgia,serif" font-size="8" font-weight="700" fill="#172D49">Tháng Hai</text>
+  <text x="82" y="180" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="7" fill="#806D53">Mùng 1 Tết</text>
+  <text x="40" y="204" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="6.5" fill="#172D49">Giáp Thìn · Lập xuân</text>
+  <rect x="40" y="216" width="74" height="20" rx="6" fill="#F8F0DC" stroke="#BDA77D"/>
+  <text x="46" y="229" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="5" fill="#A52624">GIỜ HOÀNG ĐẠO</text>
+  <rect x="40" y="264" width="18" height="18" rx="4" fill="#A52624"/>
+
+  <g filter="url(#shadow)"><rect x="150" y="120" width="227" height="184" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="164" y="148" font-family="'Noto Serif',Georgia,serif" font-size="16" font-weight="700" fill="#172D49">Giấy dó cổ điển</text>
+  <text x="164" y="168" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Mẫu 1/4 · 1080 × 2400</text>
+  <rect x="164" y="184" width="94" height="26" rx="13" fill="#426B45" opacity=".13"/>
+  <text x="211" y="201" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" font-weight="600" fill="#426B45">Đã đặt khóa</text>
+  <text x="164" y="236" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" fill="#806D53">Cập nhật gần nhất</text>
+  <text x="164" y="254" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#102239">10/02/2024 · 06:00</text>
+  <text x="164" y="280" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Ảnh đã lưu vào thư viện hay chưa sẽ hiển thị đúng</text>
+  <text x="164" y="294" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">theo kết quả thao tác Android thực tế.</text>
+
+  <rect x="16" y="322" width="361" height="48" rx="13" fill="#A52624"/>
+  <text x="196" y="351" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="13" font-weight="700" fill="#F8F0DC">Đặt làm màn hình khóa</text>
+  <rect x="16" y="380" width="174" height="44" rx="12" fill="#172D49"/>
+  <text x="103" y="408" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#F8F0DC">Lưu ảnh</text>
+  <rect x="200" y="380" width="177" height="44" rx="12" fill="#F8F0DC" stroke="#76502F"/>
+  <text x="288" y="408" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="12.5" font-weight="600" fill="#172D49">Đổi mẫu ảnh</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="442" width="361" height="130" rx="16" fill="#F3E7CA" stroke="#BDA77D"/></g>
+  <text x="30" y="468" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Trạng thái thao tác</text>
+  <circle cx="38" cy="490" r="7" fill="#426B45"/><path d="M34 490l3 3 5-6" fill="none" stroke="#F8F0DC" stroke-width="1.7" stroke-linecap="round"/>
+  <text x="54" y="494" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#102239">Thành công: đã đặt màn hình khóa</text>
+  <circle cx="38" cy="518" r="7" fill="#A66A25"/><text x="38" y="522" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11" font-weight="700" fill="#F8F0DC">!</text>
+  <text x="54" y="522" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#102239">Thiết bị chặn đặt khóa: đã lưu ảnh, cần đặt thủ công</text>
+  <circle cx="38" cy="546" r="7" fill="#A52624"/><path d="M35 543l6 6M41 543l-6 6" fill="none" stroke="#F8F0DC" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="54" y="550" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="11.5" fill="#102239">Thất bại: chưa lưu được ảnh hoặc chưa đặt được khóa</text>
+
+  <g filter="url(#shadow)"><rect x="16" y="586" width="361" height="126" rx="16" fill="#F8F0DC" stroke="#BDA77D"/></g>
+  <text x="30" y="612" font-family="'Noto Serif',Georgia,serif" font-size="15" font-weight="700" fill="#172D49">Ghi chú kỹ thuật</text>
+  <text x="30" y="636" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">Màn hình này chỉ hiển thị dữ liệu thật từ WallpaperService,</text>
+  <text x="30" y="656" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">MediaStore và WallpaperManager. Không báo thành công</text>
+  <text x="30" y="676" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10.5" fill="#806D53">trước khi thao tác hệ thống hoàn tất.</text>
+  <text x="30" y="700" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="10" font-weight="600" fill="#A52624">Lần cập nhật đọc từ SharedPreferences “daily_wallpaper”.</text>
+
+  <text x="196" y="770" text-anchor="middle" font-family="'Be Vietnam Pro',Arial,sans-serif" font-size="9.5" fill="#806D53">Tự động đổi ảnh được cấu hình ở màn hình Cài đặt tự động.</text>
+</svg>

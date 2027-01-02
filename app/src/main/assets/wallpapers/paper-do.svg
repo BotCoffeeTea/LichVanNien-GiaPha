@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2400" viewBox="0 0 1080 2400">
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E6D0A5"/><stop offset=".48" stop-color="#F5E4C0"/><stop offset="1" stop-color="#E5CEA1"/></linearGradient>
+ <radialGradient id="glow" cx=".35" cy=".2" r=".9"><stop stop-color="#FFF4D8" stop-opacity=".72"/><stop offset="1" stop-color="#B68E58" stop-opacity=".16"/></radialGradient>
+ <pattern id="fibres" width="112" height="86" patternUnits="userSpaceOnUse">
+  <path d="M-8 20Q24 5 58 19T120 18M-10 63Q22 47 56 61T120 60" fill="none" stroke="#96764B" stroke-opacity=".13" stroke-width="1.5"/>
+  <path d="M24 0Q32 26 22 44T28 86M86 0Q78 25 88 48T82 86" fill="none" stroke="#FFF9E9" stroke-opacity=".24" stroke-width="1.2"/>
+  <circle cx="18" cy="42" r="1.5" fill="#927148" opacity=".18"/><circle cx="74" cy="15" r="1.3" fill="#927148" opacity=".16"/>
+ </pattern>
+ <g id="cloud" fill="none" stroke="#96764B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 76c34 0 42-32 74-32 22 0 28 18 13 29-13 9-26-4-15-15 15-15 38-8 51 11 14 21 40 23 55 4 15-19 37-25 53-10 11 10-2 25-17 18-14-7-7-26 13-26 25 0 38 21 63 21"/>
+  <path d="M34 96c36 8 56-4 80-18 24 14 54 23 88 10 21-8 36-19 52-31" opacity=".6"/>
+ </g>
+ <g id="blossom" stroke="#A52624" stroke-width="2" fill="#A52624">
+  <g><ellipse cx="0" cy="-13" rx="8" ry="13"/><ellipse cx="12" cy="-4" rx="8" ry="13" transform="rotate(72 12 -4)"/><ellipse cx="8" cy="10" rx="8" ry="13" transform="rotate(144 8 10)"/><ellipse cx="-8" cy="10" rx="8" ry="13" transform="rotate(216 -8 10)"/><ellipse cx="-12" cy="-4" rx="8" ry="13" transform="rotate(288 -12 -4)"/><circle r="4" fill="#E9C98E" stroke="none"/></g>
+ </g>
+ <g id="lotus" fill="none" stroke="#A52624" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 12c20 22 24 48 0 70-24-22-20-48 0-70z"/>
+  <path d="M42 40c25-18 48-12 60 31-34 14-54-1-60-31zM98 40c-25-18-48-12-60 31 34 14 54-1 60-31z"/>
+  <path d="M18 67c27-10 49 0 52 39-34 3-51-10-52-39zM122 67c-27-10-49 0-52 39 34 3 51-10 52-39z"/>
+  <path d="M20 111c27 21 73 21 100 0"/>
+ </g>
+ <g id="corner" fill="none" stroke="#76502F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 70V20Q0 0 20 0H70M12 70V24Q12 12 24 12H70M0 48H34V18M22 70V42H52V12"/>
+ </g>
+</defs>
+<rect width="1080" height="2400" fill="url(#paper)"/><rect width="1080" height="2400" fill="url(#glow)"/><rect width="1080" height="2400" fill="url(#fibres)"/>
+<!-- Quiet upper clock area: deliberately no lettering or clock artwork. -->
+<use href="#cloud" x="-28" y="112" width="260" height="120" opacity=".75"/>
+<use href="#cloud" x="-55" y="355" width="200" height="92" opacity=".58"/>
+<!-- Plum branch in the upper-right corner. -->
+<g fill="none" stroke="#302820" stroke-width="11" stroke-linecap="round"><path d="M720 320Q830 265 900 165T1095 45M850 235Q915 245 965 305M930 150Q1000 150 1045 100"/></g>
+<g><use href="#blossom" transform="translate(842 248) scale(.8)"/><use href="#blossom" transform="translate(896 192) scale(.9)"/><use href="#blossom" transform="translate(953 130) scale(.75)"/><use href="#blossom" transform="translate(1008 91) scale(.95)"/><use href="#blossom" transform="translate(1001 275) scale(.8)"/><use href="#blossom" transform="translate(1060 203) scale(.7)"/></g>
+<use href="#cloud" x="900" y="490" width="230" height="100" opacity=".62"/>
+<!-- Main calendar frame and red weekday plaque. -->
+<rect x="42" y="790" width="996" height="560" rx="30" fill="#F8EBCF" fill-opacity=".42" stroke="#76502F" stroke-width="6"/>
+<rect x="58" y="806" width="964" height="528" rx="22" fill="none" stroke="#8E2926" stroke-width="2.5"/>
+<use href="#corner" transform="translate(48 796) scale(.72)"/><use href="#corner" transform="translate(1032 1342) rotate(180) scale(.72)"/>
+<path d="M58 820h962M58 1320h962" stroke="#8E2926" stroke-width="2" opacity=".65"/>
+<rect x="268" y="700" width="544" height="112" rx="42" fill="#A52624" stroke="#76502F" stroke-width="6"/>
+<rect x="283" y="713" width="514" height="86" rx="34" fill="none" stroke="#F8F0DC" stroke-width="3"/>
+<!-- Decorative cloud knots beside the plaque. -->
+<use href="#cloud" x="110" y="700" width="160" height="80" opacity=".95"/><use href="#cloud" x="810" y="700" width="160" height="80" opacity=".95"/>
+<path d="M540 890V1180M92 1190H988" stroke="#76502F" stroke-width="3"/>
+<circle cx="540" cy="1190" r="26" fill="#F4E3C1" stroke="#76502F" stroke-width="4"/>
+<path d="M540 1168v44M518 1190h44M524 1174l32 32M556 1174l-32 32" stroke="#76502F" stroke-width="3"/>
+<!-- Two lower information panels. -->
+<rect x="42" y="1400" width="476" height="340" rx="26" fill="#F8EBCF" fill-opacity=".66" stroke="#76502F" stroke-width="4"/>
+<rect x="562" y="1400" width="476" height="340" rx="26" fill="#F8EBCF" fill-opacity=".66" stroke="#76502F" stroke-width="4"/>
+<rect x="58" y="1414" width="444" height="76" rx="24" fill="#172D49" stroke="#E8D5AE" stroke-width="3"/>
+<rect x="578" y="1414" width="444" height="76" rx="24" fill="#172D49" stroke="#E8D5AE" stroke-width="3"/>
+<path d="M540 1410V1738" stroke="#76502F" stroke-width="3"/>
+<!-- Tet countdown plaque. -->
+<rect x="160" y="1780" width="760" height="108" rx="42" fill="#A52624" stroke="#76502F" stroke-width="6"/>
+<rect x="176" y="1794" width="728" height="80" rx="32" fill="none" stroke="#F8F0DC" stroke-width="3"/>
+<use href="#cloud" x="38" y="1792" width="125" height="72"/><use href="#cloud" x="918" y="1792" width="125" height="72"/>
+<!-- Temple, hills and lotus pond. -->
+<path d="M0 2040Q160 1940 290 2035T560 2020T830 2035T1080 1995V2400H0Z" fill="#9A7950" fill-opacity=".23"/>
+<path d="M0 2160Q180 2080 340 2155T650 2150T1080 2110V2400H0Z" fill="#172D49" fill-opacity=".16"/>
+<g fill="none" stroke="#302820" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M260 2200v-200l280-150 280 150v200M230 2000h620M280 1975q260-190 520 0M315 1950q225-145 450 0"/>
+ <path d="M335 2200v-170l205-125 205 125v170M310 2030h460M370 2008q170-125 340 0"/>
+ <path d="M455 2200v-175q85-110 170 0v175M490 2200v-155q50-65 100 0v155M520 2200v-85q25-35 50 0v85"/>
+ <path d="M220 2200h640M190 2230h700M155 2260h770"/>
+ <path d="M80 2140q50-100 120-80t110 90M95 2170q65-65 145-30M920 2160q60-110 130-70"/>
+ <path d="M65 2070l-30-45 40-20 20-70 35 30 30-15 35 75M940 2070l20-55 40-18 20-50 30 25"/>
+</g>
+<g fill="none" stroke="#172D49" stroke-width="5" stroke-linecap="round"><path d="M760 1990q45-55 80 0q-40-18-80 0M850 1940q38-48 70-3q-34-15-70 3M920 1985q35-45 65-4q-32-13-65 4"/></g>
+<use href="#lotus" x="28" y="2160" width="140" height="118"/><use href="#lotus" x="900" y="2150" width="150" height="126"/>
+<g fill="none" stroke="#172D49" stroke-width="8" stroke-linecap="round"><path d="M0 2310q90-70 180 0t180 0t180 0t180 0t180 0t180 0M0 2350q90-70 180 0t180 0t180 0t180 0t180 0t180 0"/></g>
+</svg>

@@ -40,6 +40,7 @@ object NotificationChannels {
             description = context.getString(R.string.channel_wallpaper_description)
         }
         manager.createNotificationChannels(listOf(events, wallpaper))
+        LockscreenCalendar.ensureChannel(context)
     }
 
     fun notifyEvent(
@@ -51,13 +52,19 @@ object NotificationChannels {
         occurrence: LocalDate,
     ) {
         if (!canNotify(context)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
         val content = when {
             leadDays > 0 -> "Còn $leadDays ngày · ${CalendarFormat.solar(occurrence)}"
             else -> "Hôm nay · ${CalendarFormat.solar(occurrence)}"
         } + if (note.isNotBlank()) " · $note" else ""
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("eventId", eventId)
+            putExtra(MainActivity.EXTRA_EVENT_ID, eventId)
         }
         val pending = PendingIntent.getActivity(
             context,
@@ -79,9 +86,15 @@ object NotificationChannels {
 
     fun notifyWallpaper(context: Context, message: String) {
         if (!canNotify(context)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("openWallpaper", true)
+            putExtra(MainActivity.EXTRA_OPEN_WALLPAPER, true)
         }
         val pending = PendingIntent.getActivity(
             context,

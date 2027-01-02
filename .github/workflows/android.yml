@@ -8,26 +8,164 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
       - name: Unit tests and debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        run: |
+          set +e
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace 2>&1 | tee gradle.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Failure summary"
+            grep -nE "^e: |^w: .*error|FAILED|AssertionError|expected:|but was:|Caused by:|error:|Exception" gradle.log | head -n 120 || true
+            echo "::endgroup::"
+          fi
+          exit $status
+
+      - name: Code coverage (JaCoCo)
+        run: |
+          ./gradlew :app:jacocoTestReport --stacktrace
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          LINE_FLOOR = 11.0
+          report = pathlib.Path("app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml")
+          if not report.exists():
+              print("coverage: report missing")
+              raise SystemExit(1)
+          root = ET.parse(report).getroot()
+          line_percent = None
+          for counter in root.findall("counter"):
+              kind = counter.get("type")
+              missed = int(counter.get("missed"))
+              covered = int(counter.get("covered"))
+              total = missed + covered
+              percent = (100.0 * covered / total) if total else 0.0
+              if kind == "LINE":
+                  line_percent = percent
+              print(f"coverage {kind}: {percent:.1f}% ({covered}/{total})")
+          if line_percent is None or line_percent < LINE_FLOOR:
+              print(f"coverage: LINE {line_percent} fell below the {LINE_FLOOR}% floor")
+              raise SystemExit(1)
+          PY
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-coverage-report
+          path: app/build/reports/jacoco/jacocoTestReport
+          if-no-files-found: ignore
+
+      - name: Static analysis (detekt)
+        run: |
+          set +e
+          ./gradlew :app:detekt --stacktrace 2>&1 | tee detekt.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Detekt findings"
+            if [ -f app/build/reports/detekt/detekt.txt ]; then
+              head -n 160 app/build/reports/detekt/detekt.txt
+            fi
+            echo "::endgroup::"
+          fi
+          exit $status
+
+      - name: Kotlin style (ktlint)
+        run: |
+          set +e
+          ./gradlew :app:ktlintCheck --stacktrace 2>&1 | tee ktlint.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::ktlint findings"
+            grep -nE "\.kts?:[0-9]+" ktlint.log | head -n 120 || true
+            echo "::endgroup::"
+          fi
+          exit $status
+
+      - name: Android lint
+        run: |
+          set +e
+          ./gradlew :app:lintDebug --stacktrace 2>&1 | tee lint.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Lint failure summary"
+            grep -nE "Error:|FAILED|Caused by:|Exception" lint.log | head -n 120 || true
+            echo "::endgroup::"
+          fi
+          report=app/build/reports/lint-results-debug.txt
+          if [ -f "$report" ]; then
+            echo "::group::Lint report summary"
+            echo "errors: $(grep -c ': Error:' "$report" || true), warnings: $(grep -c ': Warning:' "$report" || true)"
+            grep -n ": Warning:" "$report" | head -n 80 || true
+            echo "::endgroup::"
+          fi
+          exit $status
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lich-van-nien-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  instrumented:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instrumented UI tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          script: ./gradlew :app:connectedDebugAndroidTest --stacktrace
+
+      - name: Upload instrumentation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-instrumented-test-report
+          path: app/build/reports/androidTests/connected
+          if-no-files-found: ignore
