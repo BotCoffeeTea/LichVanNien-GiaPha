@@ -59,6 +59,19 @@ class WidgetDataResolverTest {
     }
 
     @Test
+    fun monthGrid_usesFourRowsWhenShortMonthStartsOnMonday() {
+        val model = WidgetDataResolver.build(
+            LocalDateTime.of(2021, 2, 1, 8, 0),
+            emptyList(),
+            emptyList(),
+        )
+        val weeks = model.monthGrid.weeks
+        assertEquals(4, weeks.size)
+        assertEquals(LocalDate.of(2021, 2, 1), weeks.first().first().date)
+        assertEquals(LocalDate.of(2021, 2, 28), weeks.last().last().date)
+    }
+
+    @Test
     fun events_mergeHolidayPersonalAndMemorialWithCategoriesAndSorting() {
         val today = LocalDate.of(2026, 2, 11)
         val events = listOf(
